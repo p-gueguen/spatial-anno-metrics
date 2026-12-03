@@ -640,3 +640,43 @@ def test_heldout_auc_scores_are_depth_normalised():
     none = {"A": {"partner": None}, "B": {"partner": None}}
     sig, pair = em._separation(a, "cell_type", "sample", "counts", P, plab, psmp, np.zeros((3, 5)), none)
     assert sig == {"A": 0.5, "B": 0.5} and pair == {"A": None, "B": None}
+
+
+def test_isc_blacklist_filters_nuisance_genes_and_improves_iscg():
+    """scTypeEval black_list: excluding donor-variable TCR/Ig/Y genes leaves clean cell-type signal."""
+    from spatial_anno_metrics import isc as em
+
+    a = _isc_adata(consistent=True, n_per=30, n_types=3, n_samples=5, n_genes=30, seed=7)
+    base = em.inter_sample_consistency(a, "cell_type", "sample")
+    assert base["n_blacklisted_genes"] == 0
+
+    # Append donor-specific Y/TCR/Ig nuisance genes (high in samples 0..2, 0 in 3..4)
+    rng = np.random.default_rng(7)
+    nuisance_names = ["TRAV1-2", "IGHG1", "RPS4Y1", "Ddx3y"]
+    nuis = np.zeros((a.n_obs, len(nuisance_names)), dtype="float32")
+    is_male = a.obs["sample"].isin(["S0", "S1", "S2"]).to_numpy()
+    nuis[is_male] = rng.normal(12.0, 0.5, size=(int(is_male.sum()), len(nuisance_names)))
+    b = anndata.AnnData(
+        X=np.hstack([a.X, nuis]).astype("float32"),
+        obs=a.obs.copy(),
+        var=pd.DataFrame(index=list(a.var_names) + nuisance_names),
+    )
+
+    no_bl = em.inter_sample_consistency(b, "cell_type", "sample", blacklist=None)
+    with_bl = em.inter_sample_consistency(b, "cell_type", "sample", blacklist="default")
+    assert no_bl["n_blacklisted_genes"] == 0
+    assert with_bl["n_blacklisted_genes"] == 4
+    assert with_bl["iscg"] > no_bl["iscg"] + 0.05
+    assert with_bl["iscg"] == pytest.approx(base["iscg"], abs=1e-12)
+
+    # Category subset and explicit gene names
+    y_only = em.inter_sample_consistency(b, "cell_type", "sample", blacklist=["y_genes"])
+    assert y_only["n_blacklisted_genes"] == 2
+    explicit = em.inter_sample_consistency(a, "cell_type", "sample", blacklist=[str(a.var_names[0]), str(a.var_names[1])])
+    assert explicit["n_blacklisted_genes"] == 2
+
+    # Over-filtering leaves < 2 genes -> skipped cleanly
+    tiny = b[:, ["TRAV1-2", "IGHG1", "RPS4Y1", str(a.var_names[0])]].copy()
+    sk = em.inter_sample_consistency(tiny, "cell_type", "sample", blacklist="default")
+    assert sk["status"] == "skipped" and sk["n_blacklisted_genes"] == 3
+    assert sk["iscg"] is None and sk["iscl"] is None

@@ -5,13 +5,65 @@ Reference-free, needs biological replicates. The ISCG / ISCL axes and per-type r
 """
 from __future__ import annotations
 
+import re
+
 import numpy as np
 import scipy.sparse as sp
 
 from ._validate import _all_finite, check_labels, get_counts, matrix_name, skip
 from .thresholds import value as _thr
 
-__all__ = ["inter_sample_consistency", "isc_regime"]
+__all__ = ["ISC_BLACKLIST_PATTERNS", "inter_sample_consistency", "isc_regime"]
+
+# scTypeEval-style variable nuisance genes (TCR/IG receptor genes and Y-chromosome sex genes, human + mouse)
+ISC_BLACKLIST_PATTERNS: dict[str, tuple[str, ...]] = {
+    "tcr": (r"^(TRA|TRB|TRG|TRD)[VDJC]",),
+    "ig": (r"^(IGH|IGK|IGL)[VDJC]", r"^IG(HA|HD|HE|HG|HM|KC|LC)"),
+    "y_genes": (
+        r"^(RPS4Y1|DDX3Y|KDM5D|USP9Y|UTY|ZFY|EIF1AY|TMSB4Y|NLGN4Y|PRKY|TXLNGY|SRY|EIF2S3Y|ZFY1|ZFY2|RBMY|RBMY1A1)$",
+    ),
+}
+_DEFAULT_BLACKLIST_CATEGORIES = ("tcr", "ig", "y_genes")
+
+
+def _resolve_blacklist_mask(var_names, blacklist) -> tuple[np.ndarray, int]:
+    """Return boolean keep-mask over ``var_names`` and count of excluded genes."""
+    names = np.asarray([str(g) for g in var_names], dtype=object)
+    if blacklist is None:
+        return np.ones(len(names), dtype=bool), 0
+
+    if isinstance(blacklist, str):
+        key = blacklist.strip().lower()
+        if key in ("default", "sctypeeval"):
+            cats = _DEFAULT_BLACKLIST_CATEGORIES
+            explicit: set[str] = set()
+        elif key in ISC_BLACKLIST_PATTERNS:
+            cats = (key,)
+            explicit = set()
+        else:
+            raise ValueError(
+                f"blacklist string must be 'default', 'sctypeeval', or a category in {sorted(ISC_BLACKLIST_PATTERNS)}, got {blacklist!r}"
+            )
+    else:
+        cats_list = []
+        explicit = set()
+        for item in blacklist:
+            s = str(item)
+            low = s.strip().lower()
+            if low in ISC_BLACKLIST_PATTERNS:
+                if low not in cats_list:
+                    cats_list.append(low)
+            else:
+                explicit.add(s)
+        cats = tuple(cats_list)
+
+    regexes = [re.compile(pat, re.IGNORECASE) for cat in cats for pat in ISC_BLACKLIST_PATTERNS[cat]]
+    drop = np.zeros(len(names), dtype=bool)
+    for i, g in enumerate(names):
+        if g in explicit or any(rx.search(g) for rx in regexes):
+            drop[i] = True
+    keep = ~drop
+    return keep, int(drop.sum())
 
 
 # --------------------------------------------------------------------------- #
@@ -385,7 +437,7 @@ def inter_sample_consistency(adata, label_key: str, sample_key: str, metric: str
                              min_cells: int = _thr("isc", "min_cells"), min_samples: int = _thr("isc", "min_samples"),
                              layer: str | None = None, thresholds: dict | None = None,
                              reduction: str | None = "pca", n_pcs: int = _thr("isc", "n_pcs"),
-                             rcm_genes=None) -> dict:
+                             rcm_genes=None, blacklist=None) -> dict:
     """Score how reproducible each cell type is across biological samples.
 
     scTypeEval inter-sample consistency (Garnica, Andreatta & Carmona 2026, bioRxiv 10.64898/2026.06.10.731285),
@@ -423,6 +475,10 @@ def inter_sample_consistency(adata, label_key: str, sample_key: str, metric: str
         Genes of the reciprocal classifier. ``None`` (default): every gene. ``"markers"``: SingleR's classic
         marker union of each training sample (the paper's classifier, without fine-tuning). A list of var names
         (e.g. HVGs): those genes. ISCG always uses every gene.
+    blacklist : None, "default", "sctypeeval", or sequence of str
+        Optional gene filter applied before pseudobulking (scTypeEval ``black_list``). ``"default"`` /
+        ``"sctypeeval"`` excludes TCR, immunoglobulin, and Y-chromosome genes (``ISC_BLACKLIST_PATTERNS``).
+        A sequence may mix category keys (``"tcr"``, ``"ig"``, ``"y_genes"``) and explicit gene symbols.
 
     Returns
     -------
@@ -524,14 +580,27 @@ def inter_sample_consistency(adata, label_key: str, sample_key: str, metric: str
 
     if reduction not in ("pca", None):
         raise ValueError(f"reduction must be 'pca' or None, got {reduction!r}")
+    keep_mask, n_blacklisted = _resolve_blacklist_mask(adata.var_names, blacklist)
+    adata_use = adata if n_blacklisted == 0 else adata[:, keep_mask]
+    if adata_use.n_vars < 2:
+        return {**skip("need >= 2 genes after blacklist filtering"),
+                "consistency": None, "iscg": None, "iscl": None, "integrated": None,
+                "n_profiles": 0, "dropped_types": {}, "n_blacklisted_genes": n_blacklisted}
     P, plabels, psamples, dropped, matrix = _pseudobulk_profiles(
-        adata, label_key, sample_key, min_cells=min_cells, min_samples=min_samples, layer=layer)
+        adata_use, label_key, sample_key, min_cells=min_cells, min_samples=min_samples, layer=layer)
     genes = rcm_genes
     if rcm_genes is not None and not isinstance(rcm_genes, str):
         rcm_list = list(rcm_genes)
+        if n_blacklisted > 0:
+            kept_set = set(map(str, adata_use.var_names))
+            orig_set = set(map(str, adata.var_names))
+            unknown_rcm = [g for g in rcm_list if str(g) not in orig_set]
+            if unknown_rcm:
+                raise KeyError(f"rcm_genes not in adata.var_names: {unknown_rcm[:5]}")
+            rcm_list = [g for g in rcm_list if str(g) in kept_set]
         if len(rcm_list) < 2:
             raise ValueError(f"rcm_genes must contain >= 2 genes, got {len(rcm_list)}")
-        genes = adata.var_names.get_indexer(rcm_list)
+        genes = adata_use.var_names.get_indexer(rcm_list)
         if (genes < 0).any():
             raise KeyError(f"rcm_genes not in adata.var_names: {[g for g, i in zip(rcm_list, genes) if i < 0][:5]}")
     elif rcm_genes not in (None, "markers"):
@@ -544,7 +613,8 @@ def inter_sample_consistency(adata, label_key: str, sample_key: str, metric: str
     if len(types) < 2 or len(plabels) <= len(types):
         return {**skip(f"need >= 2 types with >= {min_samples} samples of >= {min_cells} cells"),
                 "consistency": None, "iscg": None, "iscl": None, "integrated": None,
-                "n_profiles": int(len(plabels)), "dropped_types": dropped}
+                "n_profiles": int(len(plabels)), "dropped_types": dropped,
+                "n_blacklisted_genes": n_blacklisted}
 
     def _per_type(v):
         return {t: float(v[plabels == t].mean()) for t in types}
@@ -560,8 +630,8 @@ def inter_sample_consistency(adata, label_key: str, sample_key: str, metric: str
     loc = silhouette_samples(D_rcm, plabels, metric="precomputed")
     per_g, per_l = _per_type(glob), _per_type(loc)
     per_int = {t: per_g[t] * per_l[t] for t in types}
-    F = _sample_profiles(adata, sample_key, np.unique(psamples), layer=layer)
-    sig_auc, pair_auc = _separation(adata, label_key, sample_key, layer, P, plabels, psamples, F, partners)
+    F = _sample_profiles(adata_use, sample_key, np.unique(psamples), layer=layer)
+    sig_auc, pair_auc = _separation(adata_use, label_key, sample_key, layer, P, plabels, psamples, F, partners)
     merge = _merge_pairs({str(t): {**partners[str(t)], "partner_auc": pair_auc[t]} for t in types}, thr)
     floor, g_cal = _iscg_calibrated(P, plabels, F, reduction, n_pcs, thr["regime_floor_gap"], exclude=merge)
     evidence = {t: {"iscg_calibrated": g_cal[t], **partners[str(t)], "partner_auc": pair_auc[t],
@@ -579,4 +649,5 @@ def inter_sample_consistency(adata, label_key: str, sample_key: str, metric: str
         "thresholds": thr, "reduction": reduction, "n_pcs": k,
         "rcm_genes": "all" if rcm_genes is None else rcm_genes if isinstance(rcm_genes, str) else int(len(genes)),
         "n_profiles": int(len(plabels)), "dropped_types": dropped, "matrix": matrix,
+        "n_blacklisted_genes": n_blacklisted,
     }

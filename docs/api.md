@@ -30,6 +30,7 @@ Inter-sample consistency: is each cell type reproducible across biological sampl
 .. autosummary::
    :toctree: generated
 
+   ISC_BLACKLIST_PATTERNS
    inter_sample_consistency
    isc_regime
 ```

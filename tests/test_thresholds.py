@@ -71,6 +71,7 @@ DEFAULTS = {
     ("purity", "relative_pairwise_ct_expression", "min_cells"): ("purity", "rel_pairwise_min_cells"),
     ("spatial", "residual_spatial_autocorrelation", "n_neighs"): ("spatial", "residual_moran_n_neighs"),
     ("spatial", "residual_spatial_autocorrelation", "min_cells"): ("spatial", "residual_moran_min_cells"),
+    ("spatial", "residual_spatial_autocorrelation", "min_raw_moran"): ("spatial", "residual_moran_min_raw"),
     ("spatial", "spatial_organization_consistency", "n_neighs"): ("spatial", "org_consistency_n_neighs"),
     ("spatial", "spatial_organization_consistency", "min_cells"): ("spatial", "org_consistency_min_cells"),
     ("spatial", "spatial_organization_consistency", "min_samples"): ("spatial", "org_consistency_min_samples"),

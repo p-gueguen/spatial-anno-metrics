@@ -540,6 +540,7 @@ def residual_spatial_autocorrelation(
     layer: str | None = "counts",
     graph: str | None = None,
     exclude_controls: bool = True,
+    min_raw_moran: float = _thr("spatial", "residual_moran_min_raw"),
 ) -> dict:
     """Spatial autocorrelation remaining after subtracting per-cell-type mean expression.
 
@@ -547,9 +548,15 @@ def residual_spatial_autocorrelation(
     spatial coherence/PAS/CHAOS, whereas merging leaves unmodeled spatial autocorrelation in
     the within-label expression residuals (higher ``residual_median_moran``, lower
     ``explained_fraction``). Requires ``obsm['spatial']`` (or ``graph='obsp'``) and counts.
+    ``explained_fraction`` is gated on ``raw_median_moran > min_raw_moran`` (default 0.05) and
+    capped at 1.0 when ``residual_median_moran < 0`` (unclipped value is preserved in
+    ``explained_raw``).
     """
     from .purity import _lognorm_cols
     from .signal_qc import _control_mask
+
+    if min_raw_moran < 0:
+        raise ValueError(f"min_raw_moran must be >= 0, got {min_raw_moran}")
 
     labels = check_labels(adata, label_key)
     if len(np.unique(labels)) < 2:
@@ -600,9 +607,14 @@ def residual_spatial_autocorrelation(
 
     raw_med = float(np.nanmedian(I_raw)) if np.isfinite(I_raw).any() else float("nan")
     res_med = float(np.nanmedian(I_resid)) if np.isfinite(I_resid).any() else float("nan")
-    if np.isfinite(raw_med) and np.isfinite(res_med) and raw_med > 1e-12:
-        explained = float(1.0 - res_med / raw_med)
+    # Gate on raw_med > min_raw_moran (default 0.05) so weak/shuffled baseline Moran's I does not
+    # blow up 1 - res_med / raw_med, and clamp explained <= 1.0 when res_med < 0 (within-label
+    # spatial repulsion) would push 1 - res_med / raw_med above 1.0; keep raw value in explained_raw.
+    if np.isfinite(raw_med) and np.isfinite(res_med) and raw_med > max(float(min_raw_moran), 1e-12):
+        explained_raw = float(1.0 - res_med / raw_med)
+        explained = min(1.0, explained_raw) if res_med < 0 else explained_raw
     else:
+        explained_raw = float("nan")
         explained = float("nan")
 
     per_type: dict[str, float] = {}
@@ -623,6 +635,7 @@ def residual_spatial_autocorrelation(
         "raw_median_moran": raw_med,
         "residual_median_moran": res_med,
         "explained_fraction": explained,
+        "explained_raw": explained_raw,
         "per_type_residual_moran": per_type,
         "per_gene": per_gene,
         "n_genes": int(len(gene_names)),

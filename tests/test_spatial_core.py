@@ -99,3 +99,41 @@ def test_spatial_organization_consistency_across_replicates():
     # Single sample skips cleanly
     one = cohort[cohort.obs["sample"] == "S0"].copy()
     assert sp.spatial_organization_consistency(one, label_key="cell_type", sample_key="sample")["status"] == "skipped"
+
+
+def test_residual_spatial_autocorrelation_min_raw_gate_and_upper_clamp():
+    """MC-05: explained_fraction is NaN when raw_median_moran <= min_raw_moran (0.05) and clamped to <= 1.0."""
+    from spatial_anno_metrics import spatial as sp
+
+    a = _structured_expression_blocks(n_side=12, seed=0)
+    # Shuffled spatial coords collapse raw_median_moran below 0.05 -> explained_fraction must be NaN
+    shuf = a.copy()
+    shuf.obsm["spatial"] = shuf.obsm["spatial"][np.random.default_rng(1).permutation(shuf.n_obs)]
+    s_res = sp.residual_spatial_autocorrelation(shuf)
+    assert s_res["status"] == "ok"
+    assert s_res["raw_median_moran"] <= 0.05
+    assert np.isnan(s_res["explained_fraction"])
+    assert np.isnan(s_res["explained_raw"])
+
+    # Checkerboard expression inside uniform labels gives negative residual Moran's I -> clamped at 1.0
+    n_side = 10
+    xs, ys = np.meshgrid(np.arange(n_side), np.arange(n_side))
+    xy = np.column_stack([xs.ravel(), ys.ravel()]).astype(float)
+    # Two halves (A vs B) give high positive raw Moran's I across the boundary, while within each half
+    # a slight local checkerboard alternation can yield negative residual Moran's I.
+    n = xy.shape[0]
+    labels = np.where(xy[:, 0] < n_side // 2, "A", "B")
+    chk = ((xy[:, 0].astype(int) + xy[:, 1].astype(int)) % 2) == 0
+    X = np.zeros((n, 2), dtype=np.float32)
+    X[:, 0] = np.where(labels == "A", 10.0, 0.5) + np.where(chk, 3.0, 0.0)
+    X[:, 1] = np.where(labels == "B", 10.0, 0.5) + np.where(~chk, 3.0, 0.0)
+    b = anndata.AnnData(X=X, obs=pd.DataFrame({"cell_type": labels}), obsm={"spatial": xy})
+    b.layers["counts"] = X.copy()
+    res = sp.residual_spatial_autocorrelation(b, n_neighs=4)
+    assert res["raw_median_moran"] > 0.05
+    assert res["residual_median_moran"] < 0.0
+    assert res["explained_raw"] > 1.0
+    assert res["explained_fraction"] == pytest.approx(1.0)
+
+    with pytest.raises(ValueError, match="min_raw_moran"):
+        sp.residual_spatial_autocorrelation(a, min_raw_moran=-0.1)

@@ -110,46 +110,102 @@ AUGMENTATIONS: dict[str, dict[str, Any]] = {
 METRIC_CONTRACTS: dict[str, dict[str, Any]] = {
     "ext.macro_f1": {
         "orientation": 1,
-        "must_detect": {"label_noise": [0.0, 0.1, 0.25, 0.5], "merge": [0, 1, 2], "type_swap": [0, 1, 2]},
-        "must_be_invariant": {"nuisance_shuffle": [0, 1, 2], "coord_shuffle": [0.0, 0.5, 1.0]},
+        "must_detect": {
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+            "merge": [0, 1, 2],
+            "type_swap": [0, 1, 2],
+            "sibling_confusion": [0.0, 0.2, 0.5, 0.8],
+            "patch_error": [0.0, 0.2, 0.4, 0.6],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+            "depth_loss": [0.0, 0.25, 0.5, 0.75],
+            "ambient": [0.0, 0.05, 0.15, 0.3],
+        },
         "must_not_degrade": {},
         "known_caveats": {},
     },
     "iv.integrated": {
         "orientation": 1,
-        "must_detect": {"label_noise": [0.0, 0.1, 0.25, 0.5], "over_split": [0, 1, 2]},
-        "must_be_invariant": {"nuisance_shuffle": [0, 1, 2], "coord_shuffle": [0.0, 0.5, 1.0]},
+        "must_detect": {
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+            "over_split": [0, 1, 2],
+            "ambient": [0.0, 0.05, 0.15, 0.3],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+            "infiltration": [0.0, 0.25, 0.5, 0.8],
+        },
         "must_not_degrade": {},
-        "known_caveats": {"infiltration": "Embedding-only; invariant to spatial coordinates."},
+        "known_caveats": {
+            "sibling_confusion": "Mild drop (< rel_tol=0.02) when only one close expression pair is confused.",
+            "depth_loss": "Only degrades beyond rel_tol=0.02 when baseline depth is shallow enough for thinning to merge clusters.",
+        },
     },
     "fid.mean_auc": {
         "orientation": 1,
-        "must_detect": {"label_noise": [0.0, 0.1, 0.25, 0.5]},
-        "must_be_invariant": {"nuisance_shuffle": [0, 1, 2], "coord_shuffle": [0.0, 0.5, 1.0]},
+        "must_detect": {
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+            "infiltration": [0.0, 0.25, 0.5, 0.8],
+        },
         "must_not_degrade": {},
-        "known_caveats": {"over_split": "AUROC can remain flat when random halves keep markers."},
+        "known_caveats": {
+            "over_split": "AUROC can remain flat when random halves keep markers.",
+            "ambient": "Mild drop (< rel_tol=0.02) below ambient=0.3 when marker rank order survives.",
+            "depth_loss": "Rank-based marker AUROC stays flat (< rel_tol=0.02) under 75% thinning when markers have high SNR.",
+        },
     },
     "pmp": {
         "orientation": 1,
-        "must_detect": {"label_noise": [0.0, 0.1, 0.25, 0.5]},
-        "must_be_invariant": {"nuisance_shuffle": [0, 1, 2], "coord_shuffle": [0.0, 0.5, 1.0]},
+        "must_detect": {
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+            "ambient": [0.0, 0.05, 0.15, 0.3],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+        },
         "must_not_degrade": {},
-        "known_caveats": {"spillover": "Drops only on marker-gene panels with high spillover."},
+        "known_caveats": {
+            "spillover": "Drops only on marker-gene panels with high spillover.",
+            "depth_loss": "Binomial thinning removes rare off-target counts first, so PMP stays flat or rises slightly.",
+        },
     },
     "nmp": {
         "orientation": 1,
-        "must_detect": {"label_noise": [0.0, 0.1, 0.25, 0.5], "type_swap": [0, 1, 2]},
-        "must_be_invariant": {"nuisance_shuffle": [0, 1, 2], "coord_shuffle": [0.0, 0.5, 1.0]},
+        "must_detect": {
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+            "type_swap": [0, 1, 2],
+            "ambient": [0.0, 0.05, 0.15, 0.3],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+        },
         "must_not_degrade": {},
         "known_caveats": {"merge": "Skips merged types missing from the reference."},
     },
     "rel_pw_ct": {
         "orientation": 1,
-        "must_detect": {"label_noise": [0.0, 0.1, 0.25, 0.5], "type_swap": [0, 1, 2]},
-        "must_be_invariant": {"nuisance_shuffle": [0, 1, 2], "coord_shuffle": [0.0, 0.5, 1.0]},
+        "must_detect": {
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+            "type_swap": [0, 1, 2],
+            "depth_loss": [0.0, 0.25, 0.5, 0.75],
+            "ambient": [0.0, 0.15, 0.5, 1.0],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+        },
         "must_not_degrade": {},
         "known_caveats": {
-            "panel_growth": "Unweighted per-gene L1 normalization drifts when adding pure-noise genes."
+            "sibling_confusion": "Small shift (< rel_tol=0.02) when only one close expression pair is confused.",
         },
     },
     "resid_moran.explained": {
@@ -159,7 +215,7 @@ METRIC_CONTRACTS: dict[str, dict[str, Any]] = {
         "must_not_degrade": {},
         "known_caveats": {
             "infiltration": "Scattering a cluster lowers raw Moran so 1 - resid/raw can wobble slightly.",
-            "coord_shuffle": "Ratio 1 - resid/raw is unstable near raw <= 0; gate on raw_median_moran > 0.",
+            "coord_shuffle": "Gated on raw_median_moran > 0.05 (returns NaN once baseline spatial signal collapses).",
         },
     },
     "resid_moran.residual": {
@@ -172,40 +228,69 @@ METRIC_CONTRACTS: dict[str, dict[str, Any]] = {
     "spatial_org.corr": {
         "orientation": 1,
         "must_detect": {"coord_shuffle": [0.0, 0.25, 0.5, 1.0]},
-        "must_be_invariant": {"nuisance_shuffle": [0, 1, 2]},
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "depth_loss": [0.0, 0.25, 0.5, 0.75],
+            "ambient": [0.0, 0.05, 0.15, 0.3],
+        },
         "must_not_degrade": {},
         "known_caveats": {"merge": "Diagonal self-enrichment can stay correlated across replicates under merges."},
     },
     "spatial_org.offdiag": {
         "orientation": 1,
         "must_detect": {"coord_shuffle": [0.0, 0.25, 0.5, 1.0], "label_noise": [0.0, 0.1, 0.25, 0.5]},
-        "must_be_invariant": {"nuisance_shuffle": [0, 1, 2]},
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "depth_loss": [0.0, 0.25, 0.5, 0.75],
+            "ambient": [0.0, 0.05, 0.15, 0.3],
+        },
         "must_not_degrade": {},
         "known_caveats": {"merge": "May shift either way when merged pairs dominate background neighbors."},
     },
     "sc.mean_coherence": {
         "orientation": 1,
         "must_detect": {"label_noise": [0.0, 0.1, 0.25, 0.5], "coord_shuffle": [0.0, 0.25, 0.5, 1.0]},
-        "must_be_invariant": {"nuisance_shuffle": [0, 1, 2]},
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "depth_loss": [0.0, 0.25, 0.5, 0.75],
+            "ambient": [0.0, 0.05, 0.15, 0.3],
+        },
         "must_not_degrade": {},
         "known_caveats": {
             "merge": "Inverts (rises) when neighboring cell types are merged.",
             "infiltration": "False-alarms on correctly labeled infiltrating cells.",
+            "patch_error": "Blind/inverts on compact mislabeled border patches (neighbors share the wrong label).",
         },
     },
     "sc.pas": {
         "orientation": -1,
         "must_detect": {"label_noise": [0.0, 0.1, 0.25, 0.5], "coord_shuffle": [0.0, 0.25, 0.5, 1.0]},
-        "must_be_invariant": {"nuisance_shuffle": [0, 1, 2]},
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "depth_loss": [0.0, 0.25, 0.5, 0.75],
+            "ambient": [0.0, 0.05, 0.15, 0.3],
+        },
         "must_not_degrade": {},
-        "known_caveats": {"merge": "Inverts on adjacent-type merge.", "infiltration": "False-alarms on infiltration."},
+        "known_caveats": {
+            "merge": "Inverts on adjacent-type merge.",
+            "infiltration": "False-alarms on infiltration.",
+            "patch_error": "Blind/inverts on compact mislabeled border patches.",
+        },
     },
     "sc.chaos": {
         "orientation": -1,
         "must_detect": {"label_noise": [0.0, 0.1, 0.25, 0.5], "coord_shuffle": [0.0, 0.25, 0.5, 1.0]},
-        "must_be_invariant": {"nuisance_shuffle": [0, 1, 2]},
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "depth_loss": [0.0, 0.25, 0.5, 0.75],
+            "ambient": [0.0, 0.05, 0.15, 0.3],
+        },
         "must_not_degrade": {},
-        "known_caveats": {"merge": "Drops/inverts on merge.", "infiltration": "False-alarms on infiltration."},
+        "known_caveats": {
+            "merge": "Drops/inverts on merge.",
+            "infiltration": "False-alarms on infiltration.",
+            "patch_error": "Blind/inverts on compact mislabeled border patches.",
+        },
     },
     "isc.integrated": {
         "orientation": 1,
@@ -213,6 +298,64 @@ METRIC_CONTRACTS: dict[str, dict[str, Any]] = {
         "must_be_invariant": {"nuisance_shuffle": [0, 1, 2], "coord_shuffle": [0.0, 0.5, 1.0]},
         "must_not_degrade": {},
         "known_caveats": {"merge": "Can rise when noisy sibling labels are merged."},
+    },
+    "annotation_quality_index": {
+        "orientation": 1,
+        "must_detect": {
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+            "type_swap": [0, 1, 2],
+            "ambient": [0.0, 0.05, 0.15, 0.3],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "sibling_confusion": "At high confusion, the source type drops below min_type_n and leaves the macro set.",
+            "depth_loss": "Non-monotone at mild thinning because PMP retention slightly rises before marker AUC falls.",
+        },
+    },
+    "calibration_error": {
+        "orientation": -1,
+        "must_detect": {
+            "depth_loss": [0.0, 0.25, 0.5, 0.75],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "ambient": "ECE direction depends on baseline over- vs under-confidence under additive noise.",
+        },
+    },
+    "risk_coverage_aurc": {
+        "orientation": -1,
+        "must_detect": {
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+            "sibling_confusion": [0.0, 0.2, 0.5, 0.8],
+            "patch_error": [0.0, 0.2, 0.4, 0.6],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {},
+    },
+    "multiclass_brier_score": {
+        "orientation": -1,
+        "must_detect": {
+            "depth_loss": [0.0, 0.25, 0.5, 0.75],
+            "ambient": [0.0, 0.05, 0.15, 0.3],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {},
     },
 }
 
@@ -333,7 +476,7 @@ def perturb_anndata(
     label_key: str = "cell_type",
     sample_key: str | None = None,
     layer: str | None = "counts",
-    recompute_pca: bool = False,
+    recompute_pca: bool = True,
     **kwargs: Any,
 ) -> Any:
     """Apply a controlled data, label, spatial, or null perturbation to an ``AnnData`` copy.
@@ -713,7 +856,7 @@ def verify_metric_contracts(
     label_key: str = "cell_type",
     sample_key: str | None = None,
     layer: str | None = "counts",
-    recompute_pca: bool = False,
+    recompute_pca: bool = True,
     min_rho: float = 0.8,
     rel_tol: float = 0.02,
     abs_tol: float = 0.01,
@@ -752,9 +895,9 @@ def verify_metric_contracts(
     Returns
     -------
     dict[str, Any]
-        Result dictionary with ``status`` (``"ok"`` when ``n_failed == 0``, else ``"failed"``),
-        counts (``n_checks``, ``n_passed``, ``n_failed``, ``n_caveats``, ``n_skipped``),
-        ``summary`` DataFrame, and raw ``values`` DataFrame.
+        Result dictionary with ``status`` (``"ok"`` when ``n_failed == 0`` and ``n_passed > 0``,
+        else ``"failed"``), counts (``n_checks``, ``n_passed``, ``n_failed``, ``n_caveats``,
+        ``n_skipped``), ``summary`` DataFrame, and raw ``values`` DataFrame.
     """
     if not evaluators:
         return {"status": "skipped", "reason": "no evaluators provided"}
@@ -866,7 +1009,7 @@ def verify_metric_contracts(
     n_caveats = int((sum_df["verdict"] == "caveat_observed").sum()) if len(sum_df) else 0
     n_skipped = int((sum_df["verdict"] == "skipped").sum()) if len(sum_df) else 0
     return {
-        "status": "ok" if n_failed == 0 else "failed",
+        "status": "ok" if (n_failed == 0 and n_passed > 0) else "failed",
         "n_checks": int(len(sum_df)),
         "n_passed": n_passed,
         "n_failed": n_failed,

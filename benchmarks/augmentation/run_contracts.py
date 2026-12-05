@@ -23,6 +23,47 @@ import datasets as ds_reg  # noqa: E402
 import spatial_anno_metrics as sam  # noqa: E402
 
 
+def _spatial_coherence_with_fallback(target, label_key: str) -> dict:
+    """Run ``sam.spatial_coherence``, falling back to a 10-NN cKDTree graph if squidpy is absent."""
+    res = sam.spatial_coherence(target, label_key=label_key)
+    if res.get("status") == "skipped" and "squidpy" in res.get("reason", ""):
+        import scipy.sparse as sp
+        from scipy.spatial import cKDTree
+
+        xy = np.asarray(target.obsm["spatial"], dtype=np.float64)
+        k = min(10, target.n_obs - 1)
+        if k >= 1:
+            _, idx = cKDTree(xy).query(xy, k=k + 1)
+            rows = np.repeat(np.arange(target.n_obs), k)
+            cols = idx[:, 1:].ravel()
+            conn = sp.csr_matrix((np.ones(rows.size, dtype=float), (rows, cols)), shape=(target.n_obs, target.n_obs))
+            t_graph = target.copy()
+            t_graph.obsp["spatial_connectivities"] = conn
+            t_graph.uns.pop("spatial_neighbors", None)
+            res = sam.spatial_coherence(t_graph, label_key=label_key, graph="obsp")
+    return res
+
+
+def _marker_softmax_proba(adata, markers: dict[str, list[str]], layer: str | None) -> tuple[np.ndarray, list[str]]:
+    """Compute lightweight marker-expression softmax probabilities per cell for calibration/Brier/AURC contracts."""
+    import scipy.sparse as sp
+
+    mat = adata.layers[layer] if (layer and layer in adata.layers) else adata.X
+    X = mat.toarray() if sp.issparse(mat) else np.asarray(mat, dtype=np.float64)
+    tot = np.maximum(X.sum(axis=1, keepdims=True), 1.0)
+    log_norm = np.log1p(X / tot * 1e4)
+    var_idx = {str(g): i for i, g in enumerate(adata.var_names)}
+    classes = sorted(markers)
+    cols = []
+    for cls in classes:
+        g_idx = [var_idx[g] for g in markers[cls] if g in var_idx]
+        cols.append(log_norm[:, g_idx].mean(axis=1) if g_idx else np.zeros(adata.n_obs, dtype=np.float64))
+    logits = np.column_stack(cols)
+    logits = logits - logits.max(axis=1, keepdims=True)
+    exp_l = np.exp(2.0 * logits)
+    return exp_l / exp_l.sum(axis=1, keepdims=True), classes
+
+
 def _make_evaluator(cohort: dict) -> dict:
     label_key = cohort["label_key"]
     sample_key = cohort["sample_key"]
@@ -33,6 +74,7 @@ def _make_evaluator(cohort: dict) -> dict:
         out: dict[str, float] = {}
         if "truth" in a.obs:
             out["ext.macro_f1"] = float(sam.external_scores(y_true=a.obs["truth"], y_pred=a.obs[label_key])["macro_f1"])
+        iv = None
         if "X_pca" in a.obsm:
             iv = sam.internal_validity(a, label_key, embedding="X_pca", subsample=1000)
             out["iv.integrated"] = np.nan if iv.get("integrated") is None else float(iv["integrated"])
@@ -41,6 +83,16 @@ def _make_evaluator(cohort: dict) -> dict:
             out["fid.mean_auc"] = np.nan if fid.get("mean_auc") is None else float(fid["mean_auc"])
             pmp = sam.pmp(a, markers, label_key, layer=layer)
             out["pmp"] = np.nan if pmp.get("mean_pmp") is None else float(pmp["mean_pmp"])
+            aqi_res = sam.annotation_quality_index(a, label_key, markers, internal_validity_result=iv)
+            out["annotation_quality_index"] = np.nan if aqi_res.get("aqi") is None else float(aqi_res["aqi"])
+            if "truth" in a.obs and set(a.obs["truth"].astype(str)).issubset(markers.keys()):
+                proba, classes = _marker_softmax_proba(a, markers, layer)
+                y_t = a.obs["truth"].astype(str).to_numpy()
+                y_p = a.obs[label_key].astype(str).to_numpy()
+                ece_res = sam.calibration_error(proba, classes, y_t)
+                out["calibration_error"] = np.nan if ece_res.get("ece") is None else float(ece_res["ece"])
+                out["multiclass_brier_score"] = float(sam.multiclass_brier_score(y_t, proba, classes))
+                out["risk_coverage_aurc"] = float(sam.risk_coverage_aurc(y_t, y_p, proba.max(axis=1)))
         if ref is not None:
             nmp = sam.nmp(a, ref, label_key, "cell_type", n_permutations=10, layer=layer)
             out["nmp"] = np.nan if nmp.get("nmp") is None else float(nmp["nmp"])
@@ -58,6 +110,11 @@ def _make_evaluator(cohort: dict) -> dict:
             if sample_key and sample_key in a.obs:
                 sec0 = sorted(a.obs[sample_key].astype(str).unique())[0]
                 target = a[a.obs[sample_key].astype(str) == sec0].copy()
+            sc = _spatial_coherence_with_fallback(target, label_key=label_key)
+            if sc.get("status") == "ok":
+                out["sc.mean_coherence"] = float(sc["mean_coherence"])
+                out["sc.pas"] = float(sc["pas"])
+                out["sc.chaos"] = float(sc["chaos"])
             rm = sam.residual_spatial_autocorrelation(
                 target,
                 label_key=label_key,

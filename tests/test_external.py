@@ -467,3 +467,34 @@ def test_external_edge_case_validations_and_skips():
         em.deconvolution_rank_score({"a": {"rmse": 0.1}, "b": {"rmse": 0.2}}, metrics=())
     assert em.deconvolution_rank_score({"a": {"rmse": 0.1}, "b": {}}, metrics=("rmse",))["status"] == "skipped"
 
+
+def test_external_scores_truth_only_macro_f1_and_unassigned_rate():
+    """X-10: macro_f1/precision_macro/recall_macro evaluate over truth classes only;
+    spurious/unassigned tokens still penalize accuracy and surface in macro_f1_union & unassigned_rate."""
+    from spatial_anno_metrics import external as em
+
+    truth = np.array(["A", "A", "B", "B"])
+    pred = np.array(["A", "Unassigned", "B", "unknown"])
+    out = em.external_scores(y_true=truth, y_pred=pred)
+
+    # Truth classes only: A has TP=1, FP=0, FN=1 -> P=1.0, R=0.5, F1=2/3; same for B
+    assert out["macro_f1"] == pytest.approx(2 / 3)
+    assert out["precision_macro"] == pytest.approx(1.0)
+    assert out["recall_macro"] == pytest.approx(0.5)
+    assert set(out["per_class_f1"]) == {"A", "B"}
+    # Legacy union includes 2 spurious classes -> (2/3 + 2/3 + 0 + 0) / 4 = 1/3
+    assert out["macro_f1_union"] == pytest.approx(1 / 3)
+    assert out["accuracy"] == pytest.approx(0.5)
+    assert out["unassigned_rate"] == pytest.approx(0.5)
+
+    # Extra spurious non-unassigned predictions also do not dilute macro_f1
+    pred_spur = np.array(["A", "Spurious1", "B", "Spurious2"])
+    out_spur = em.external_scores(y_true=truth, y_pred=pred_spur)
+    assert out_spur["macro_f1"] == pytest.approx(2 / 3)
+    assert out_spur["macro_f1_union"] == pytest.approx(1 / 3)
+    assert out_spur["unassigned_rate"] == pytest.approx(0.0)
+
+    # Empty / nan-string / NA variants count in unassigned_rate
+    pred_toks = np.array(["", "nan", "NA", "A"])
+    assert em.external_scores(y_true=truth, y_pred=pred_toks)["unassigned_rate"] == pytest.approx(0.75)
+

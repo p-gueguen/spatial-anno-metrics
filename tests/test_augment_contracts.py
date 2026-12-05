@@ -247,3 +247,75 @@ def test_must_not_degrade_abs_tol_and_roi_glob(tmp_path: Path) -> None:
     inv = roi_inventory(tmp_path).set_index("rank")
     assert inv.loc[1, "local_status"] == "cached (1 files)"
     assert inv.loc[2, "local_status"] == "cached (1 files)"
+
+
+def test_mc08_contract_defaults_zero_passed_fails_and_coverage():
+    """MC-08: verify_metric_contracts defaults recompute_pca=True, fails when n_passed==0, and covers
+    all new perturbations and calibration/Brier/AURC/AQI contracts."""
+    import inspect
+
+    import spatial_anno_metrics as sam
+
+    # 1. Default recompute_pca is True
+    sig = inspect.signature(sam.verify_metric_contracts)
+    assert sig.parameters["recompute_pca"].default is True
+
+    # 2. verify_metric_contracts recomputes X_pca under count perturbations by default
+    a = _make_spatial_tissue(n=200, seed=0)
+    pca_orig = a.obsm["X_pca"].copy()
+    seen_pca = {}
+
+    def _capture_pca(x, r):
+        lv = x.uns.get("sam_augmentation", {}).get("level")
+        pert = x.uns.get("sam_augmentation", {}).get("perturbation")
+        if pert == "depth_loss" and lv == 0.75:
+            seen_pca["changed"] = not np.allclose(x.obsm["X_pca"], pca_orig)
+        return {"ext.macro_f1": 1.0}
+
+    sam.verify_metric_contracts(
+        a,
+        {"cap": _capture_pca},
+        contracts={
+            "ext.macro_f1": {
+                "orientation": 1,
+                "must_be_invariant": {"depth_loss": [0.0, 0.75]},
+                "must_detect": {},
+                "must_not_degrade": {},
+                "known_caveats": {},
+            }
+        },
+        seeds=(0,),
+    )
+    assert seen_pca.get("changed") is True
+
+    # 3. n_passed == 0 must return status == "failed" (never "ok")
+    no_spatial = a.copy()
+    del no_spatial.obsm["spatial"]
+    res_zero = sam.verify_metric_contracts(
+        no_spatial,
+        {"sc_only": lambda x, r: {"sc.mean_coherence": 0.5}},
+        contracts={
+            "sc.mean_coherence": {
+                "orientation": 1,
+                "must_detect": {"coord_shuffle": [0.0, 1.0]},
+                "must_be_invariant": {},
+                "must_not_degrade": {},
+                "known_caveats": {},
+            }
+        },
+        seeds=(0,),
+    )
+    assert res_zero["n_passed"] == 0
+    assert res_zero["status"] == "failed"
+
+    # 4. METRIC_CONTRACTS covers the new perturbations & metrics
+    all_perts = {
+        p
+        for spec in sam.METRIC_CONTRACTS.values()
+        for role in ("must_detect", "must_be_invariant", "must_not_degrade", "known_caveats")
+        for p in spec.get(role, {})
+    }
+    for p in ("sibling_confusion", "patch_error", "depth_loss", "ambient"):
+        assert p in all_perts
+    for m in ("annotation_quality_index", "calibration_error", "risk_coverage_aurc", "multiclass_brier_score"):
+        assert m in sam.METRIC_CONTRACTS

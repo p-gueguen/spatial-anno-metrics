@@ -109,6 +109,9 @@ Conformal prediction sets, calibration error and conformal novelty p-values for 
    conformal_prediction_sets
    calibration_error
    conformal_novelty
+   multiclass_brier_score
+   binary_top1_brier
+   risk_coverage_aurc
 ```
 
 ## `consensus`

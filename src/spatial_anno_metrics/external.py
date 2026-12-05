@@ -56,10 +56,20 @@ def avg_bio(adata, label_key: str, truth_key: str, embedding: str | None = "X_pc
 # --------------------------------------------------------------------------- #
 # External harness (needs ground truth)
 # --------------------------------------------------------------------------- #
+_UNASSIGNED_TOKENS = frozenset({
+    "", "unassigned", "unknown", "nan", "none", "na", "null",
+    "unlabeled", "unlabelled", "undetermined", "abstain", "ambiguous",
+})
+
+
 def external_scores(*, y_true, y_pred) -> dict:
     """Reference-based scores of ``y_pred`` vs ground-truth ``y_true`` (benchmarks only).
 
     Thin wrapper over ``sklearn.metrics`` plus ``element_centric_similarity``.
+    ``macro_f1``, ``precision_macro``, ``recall_macro``, and ``per_class_f1`` are evaluated
+    over ground-truth classes only (``sorted(set(y_true))``) so spurious or unassigned
+    prediction labels do not distort the macro denominator; they remain penalized in
+    ``accuracy`` and surfaced via ``macro_f1_union`` and ``unassigned_rate``.
 
     Parameters
     ----------
@@ -71,13 +81,14 @@ def external_scores(*, y_true, y_pred) -> dict:
     Returns
     -------
     dict
-        ``{status, accuracy, balanced_accuracy, macro_f1, weighted_f1, precision_macro, recall_macro,
-        per_class_f1, ari, ami, nmi, kappa, ecs}``.
+        ``{status, accuracy, balanced_accuracy, macro_f1, macro_f1_union, weighted_f1,
+        precision_macro, recall_macro, per_class_f1, unassigned_rate, ari, ami, nmi,
+        kappa, ecs}``.
     """
     from sklearn.metrics import (accuracy_score, adjusted_mutual_info_score,
-                                  adjusted_rand_score, balanced_accuracy_score, cohen_kappa_score,
-                                  f1_score, normalized_mutual_info_score, precision_score,
-                                  recall_score)
+                                 adjusted_rand_score, balanced_accuracy_score, cohen_kappa_score,
+                                 f1_score, normalized_mutual_info_score, precision_score,
+                                 recall_score)
 
     pred = check_labels(y_pred)
     truth = check_labels(y_true)
@@ -85,16 +96,21 @@ def external_scores(*, y_true, y_pred) -> dict:
         raise ValueError(f"y_true ({len(truth)}) and y_pred ({len(pred)}) must have the same length")
     if len(truth) == 0:
         return skip("need >= 1 cell, found 0")
-    labels = sorted(set(truth) | set(pred))
-    per_class = f1_score(truth, pred, average=None, labels=labels, zero_division=0)
+    truth_labels = sorted(set(truth))
+    union_labels = sorted(set(truth) | set(pred))
+    per_class = f1_score(truth, pred, average=None, labels=truth_labels, zero_division=0)
+    unassigned_rate = float(np.mean([str(p).strip().lower() in _UNASSIGNED_TOKENS for p in pred]))
     return {
-        "status": "ok", "accuracy": float(accuracy_score(truth, pred)),
+        "status": "ok",
+        "accuracy": float(accuracy_score(truth, pred)),
         "balanced_accuracy": float(balanced_accuracy_score(truth, pred)),
-        "macro_f1": float(f1_score(truth, pred, average="macro", labels=labels, zero_division=0)),
-        "weighted_f1": float(f1_score(truth, pred, average="weighted", labels=labels, zero_division=0)),
-        "precision_macro": float(precision_score(truth, pred, average="macro", labels=labels, zero_division=0)),
-        "recall_macro": float(recall_score(truth, pred, average="macro", labels=labels, zero_division=0)),
-        "per_class_f1": {c: float(v) for c, v in zip(labels, per_class)},
+        "macro_f1": float(f1_score(truth, pred, average="macro", labels=truth_labels, zero_division=0)),
+        "macro_f1_union": float(f1_score(truth, pred, average="macro", labels=union_labels, zero_division=0)),
+        "weighted_f1": float(f1_score(truth, pred, average="weighted", labels=truth_labels, zero_division=0)),
+        "precision_macro": float(precision_score(truth, pred, average="macro", labels=truth_labels, zero_division=0)),
+        "recall_macro": float(recall_score(truth, pred, average="macro", labels=truth_labels, zero_division=0)),
+        "per_class_f1": {c: float(v) for c, v in zip(truth_labels, per_class)},
+        "unassigned_rate": unassigned_rate,
         "ari": float(adjusted_rand_score(truth, pred)),
         "ami": float(adjusted_mutual_info_score(truth, pred)),
         "nmi": float(normalized_mutual_info_score(truth, pred)),

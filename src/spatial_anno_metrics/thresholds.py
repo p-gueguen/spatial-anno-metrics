@@ -172,6 +172,8 @@ THRESHOLDS: dict[str, dict[str, dict]] = {
                                         "(smallest p = 1/200)"),
         "residual_moran_n_neighs": _e(6, f"{_PKG}: spatial kNN graph for residual_spatial_autocorrelation"),
         "residual_moran_min_cells": _e(30, f"{_PKG}: minimum cells per cell type for per-type residual Moran's I"),
+        "residual_moran_min_raw": _e(0.05, f"{_PKG}: minimum positive raw median Moran's I before computing "
+                                           "explained_fraction (prevents near-zero denominator blow-up)"),
         "org_consistency_n_neighs": _e(10, f"{_PKG}: spatial kNN graph for spatial_organization_consistency"),
         "org_consistency_min_cells": _e(10, f"{_PKG}: minimum cells per (sample, type) for "
                                             "spatial_organization_consistency"),

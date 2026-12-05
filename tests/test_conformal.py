@@ -314,3 +314,82 @@ def test_conformal_parameter_and_input_validations():
     ref = np.random.default_rng(0).normal(size=(30, 4))
     empty_q = em.conformal_novelty(np.empty((0, 4)), ref)
     assert empty_q["status"] == "ok" and len(empty_q["pvalues"]) == 0 and empty_q["summary"]["n_novel"] == 0
+
+
+def test_multiclass_and_binary_brier_scores():
+    """X-11/HEA-09: canonical multiclass Brier scale ([0,1] normalized vs [0,2] raw), explicit
+    binary_top1_brier separation, and strict validation on None probs or misaligned classes."""
+    import pandas as pd
+
+    import spatial_anno_metrics as sam
+    from spatial_anno_metrics import conformal as cm
+
+    assert sam.multiclass_brier_score is cm.multiclass_brier_score
+    assert sam.binary_top1_brier is cm.binary_top1_brier
+
+    # 3-class maximally wrong prediction: raw = 2.0, normalized = 1.0
+    P_wrong = np.array([[0.0, 1.0, 0.0]])
+    y = np.array(["A"])
+    cls = ["A", "B", "C"]
+    assert cm.multiclass_brier_score(y, P_wrong, cls, normalize=False) == pytest.approx(2.0)
+    assert cm.multiclass_brier_score(y, P_wrong, cls, normalize=True) == pytest.approx(1.0)
+
+    # Binary K=2 normalized multiclass Brier matches binary_top1_brier when pred=argmax
+    P_bin = np.array([[0.8, 0.2], [0.4, 0.6], [0.9, 0.1]])
+    y_bin = np.array(["A", "A", "A"])
+    pred_bin = np.array(["A", "B", "A"])
+    conf_bin = np.array([0.8, 0.6, 0.9])
+    assert cm.multiclass_brier_score(y_bin, P_bin, ["A", "B"], normalize=True) == pytest.approx(
+        cm.binary_top1_brier(y_bin, pred_bin, conf_bin)
+    )
+
+    # DataFrame probs without explicit classes & integer y_true without explicit classes both work
+    df_p = pd.DataFrame(P_bin, columns=["A", "B"])
+    assert cm.multiclass_brier_score(y_bin, df_p) == pytest.approx(
+        cm.multiclass_brier_score(np.array([0, 0, 0]), P_bin)
+    )
+
+    # probs=None raises loudly rather than falling back to binary top-1 Brier
+    with pytest.raises(ValueError, match="probs must not be None"):
+        cm.multiclass_brier_score(y, None, cls)
+    # Misaligned classes (truth absent from classes or DataFrame column mismatch) raises cleanly
+    with pytest.raises(ValueError, match="not in classes"):
+        cm.multiclass_brier_score(np.array(["D"]), P_wrong, cls)
+    with pytest.raises(ValueError, match="do not match classes"):
+        cm.multiclass_brier_score(y_bin, df_p, classes=["B", "A"])
+    with pytest.raises(ValueError, match="classes must be provided"):
+        cm.multiclass_brier_score(y_bin, P_bin)
+    with pytest.raises(ValueError, match=r"\[0, 1\]"):
+        cm.binary_top1_brier(y_bin, pred_bin, np.array([0.8, np.nan, 0.9]))
+
+
+def test_risk_coverage_aurc_n1_tie_invariance_and_nan_last():
+    """X-12/HEA-10: n=1 returns float(error), tie blocks are strictly order-invariant, and NaNs rank last."""
+    import spatial_anno_metrics as sam
+    from spatial_anno_metrics import conformal as cm
+
+    assert sam.risk_coverage_aurc is cm.risk_coverage_aurc
+
+    # n=1 must return float(error): 1.0 when wrong, 0.0 when right (never 0.0 for all n=1)
+    assert cm.risk_coverage_aurc(["A"], ["B"], [0.9]) == pytest.approx(1.0)
+    assert cm.risk_coverage_aurc(["A"], ["A"], [0.9]) == pytest.approx(0.0)
+    assert cm.risk_coverage_aurc(["A"], ["B"], [np.nan]) == pytest.approx(1.0)
+
+    # Tie-order invariance: permuting errors within an equal-confidence tie block cannot change AURC
+    y_t = np.array(["A", "A", "A", "A", "A"])
+    y_p1 = np.array(["A", "B", "A", "A", "B"])
+    y_p2 = np.array(["B", "A", "A", "B", "A"])
+    conf_ties = np.array([0.9, 0.9, 0.9, 0.5, 0.5])
+    a1 = cm.risk_coverage_aurc(y_t, y_p1, conf_ties)
+    a2 = cm.risk_coverage_aurc(y_t, y_p2, conf_ties)
+    # Block 1 (len 3, 1 error -> risk 1/3 at k=1,2,3); block 2 (len 2, 1 more error -> risk 2/5 at k=4,5)
+    expected = (3 * (1 / 3) + 2 * (2 / 5)) / 5
+    assert a1 == pytest.approx(expected)
+    assert a2 == pytest.approx(expected)
+
+    # NaN confidence ranks last (-inf): wrong call with NaN conf ranks after confident right calls
+    y_t_nan = np.array(["A", "A", "A"])
+    y_p_nan = np.array(["A", "B", "A"])
+    aurc_nan = cm.risk_coverage_aurc(y_t_nan, y_p_nan, np.array([0.9, np.nan, 0.8]))
+    # Sorted: 0.9 (ok, r=0), 0.8 (ok, r=0), NaN (err, r=1/3) -> mean = 1/9
+    assert aurc_nan == pytest.approx(1 / 9)

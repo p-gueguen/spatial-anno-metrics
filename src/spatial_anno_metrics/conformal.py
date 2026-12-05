@@ -13,7 +13,14 @@ from ._utils import _dense
 from ._validate import check_labels, skip
 from .thresholds import value as _thr
 
-__all__ = ["conformal_prediction_sets", "calibration_error", "conformal_novelty"]
+__all__ = [
+    "conformal_prediction_sets",
+    "calibration_error",
+    "conformal_novelty",
+    "multiclass_brier_score",
+    "binary_top1_brier",
+    "risk_coverage_aurc",
+]
 _MIN_CAL = _thr("conformal", "min_class_calibration")
 _EMBED_Q = _thr("conformal", "clustered_quantiles")
 
@@ -277,6 +284,153 @@ def calibration_error(proba, classes, y_true, *, n_bins: int = _thr("conformal",
     return {"status": "ok", "ece": _binned_gap(conf, hit, n_bins), "classwise_ece": float(np.mean(list(per.values()))),
             "per_class_ece": per, "accuracy": float(hit.mean()), "mean_confidence": float(conf.mean()),
             "n": int(len(y))}
+
+
+def multiclass_brier_score(y_true, probs, classes=None, *, normalize: bool = True) -> float:
+    """Compute the multiclass Brier score over full class probability vectors.
+
+    Computes ``mean(sum_k (P_ik - Y_ik)^2)`` where ``Y`` is the one-hot ground-truth matrix.
+    Raw multiclass Brier lies in ``[0, 2]`` (0 = perfect, 2 = maximally wrong); when
+    ``normalize=True`` (default), the score is divided by 2 so it lies in ``[0, 1]`` and matches
+    binary Brier score for ``K=2``.
+
+    Unlike :func:`binary_top1_brier`, this requires full ``(n, K)`` class probabilities and
+    raises ``ValueError`` if ``probs`` is ``None`` or if ``y_true`` labels do not align with
+    ``classes`` (never leaving all-zero one-hot rows).
+
+    Parameters
+    ----------
+    y_true : array-like, shape (n,)
+        Ground-truth labels.
+    probs : array-like or DataFrame, shape (n, K)
+        Predicted class probabilities. Must not be ``None``.
+    classes : array-like, shape (K,), optional
+        Class names matching the columns of ``probs``. If ``None``, inferred from
+        ``probs.columns`` (when ``probs`` is a DataFrame) or ``0..K-1`` when ``y_true`` holds
+        integer class indices.
+    normalize : bool, default True
+        If ``True``, divide by 2 so the score lies in ``[0, 1]``; if ``False``, return the raw
+        ``[0, 2]`` multiclass Brier score.
+
+    Returns
+    -------
+    float
+        Multiclass Brier score (``[0, 1]`` when ``normalize=True``, ``[0, 2]`` when ``False``).
+    """
+    if probs is None:
+        raise ValueError("probs must not be None for multiclass_brier_score; use binary_top1_brier for top-1 confidence")
+
+    y_raw = np.asarray(y_true)
+    y = check_labels(y_true)
+    df_cols = [str(c) for c in probs.columns] if hasattr(probs, "columns") else None
+    P = np.asarray(probs, dtype=float)
+    if P.ndim != 2 or P.shape[0] != len(y) or P.shape[1] < 1:
+        raise ValueError(f"probs {P.shape} must be a 2D matrix with {len(y)} rows and >= 1 class column")
+    if not np.all(np.isfinite(P)) or (P < 0).any() or (P > 1.0 + 1e-6).any():
+        raise ValueError("probs must be finite and in [0, 1]")
+
+    if classes is None:
+        if df_cols is not None:
+            classes_arr = np.asarray(df_cols, dtype=str)
+        elif np.issubdtype(y_raw.dtype, np.integer) and int(y_raw.min()) >= 0 and int(y_raw.max()) < P.shape[1]:
+            classes_arr = np.asarray([str(i) for i in range(P.shape[1])], dtype=str)
+        else:
+            raise ValueError(
+                "classes must be provided when probs has no column names and y_true is not integer indices 0..K-1"
+            )
+    else:
+        classes_arr = np.asarray([str(c) for c in classes], dtype=str)
+        if df_cols is not None and df_cols != list(classes_arr):
+            raise ValueError("probs DataFrame columns do not match classes")
+
+    if len(classes_arr) != P.shape[1] or len(set(classes_arr)) != len(classes_arr):
+        raise ValueError("classes must be unique and match probs.shape[1]")
+    missing = sorted(set(y) - set(classes_arr))
+    if missing:
+        raise ValueError(f"y_true labels not in classes: {missing[:5]}")
+
+    cls_idx = {c: j for j, c in enumerate(classes_arr)}
+    Y = np.zeros_like(P, dtype=float)
+    Y[np.arange(len(y)), [cls_idx[c] for c in y]] = 1.0
+    raw = float(np.mean(np.sum((P - Y) ** 2, axis=1)))
+    return 0.5 * raw if normalize else raw
+
+
+def binary_top1_brier(y_true, y_pred, confidence) -> float:
+    """Compute the top-1 binary Brier score in ``[0, 1]``.
+
+    Evaluates ``mean((confidence - 1[y_pred == y_true])^2)`` over top-1 predictions. Kept
+    explicitly separate from :func:`multiclass_brier_score` so ``[0, 1]`` top-1 confidence
+    calibration is never conflated with full-simplex multiclass Brier scores.
+
+    Parameters
+    ----------
+    y_true : array-like, shape (n,)
+        Ground-truth labels.
+    y_pred : array-like, shape (n,)
+        Predicted top-1 labels.
+    confidence : array-like, shape (n,)
+        Confidence in ``[0, 1]`` attached to each top-1 prediction.
+
+    Returns
+    -------
+    float
+        Top-1 binary Brier score in ``[0, 1]`` (lower is better).
+    """
+    truth = check_labels(y_true)
+    pred = check_labels(y_pred)
+    conf = np.asarray(confidence, dtype=float)
+    if conf.ndim != 1 or len(truth) != len(pred) or len(conf) != len(truth):
+        raise ValueError(
+            f"y_true ({len(truth)}), y_pred ({len(pred)}), and confidence ({conf.shape}) must be 1D of equal length"
+        )
+    if not np.all(np.isfinite(conf)) or (conf < 0).any() or (conf > 1.0 + 1e-6).any():
+        raise ValueError("confidence must be finite and in [0, 1]")
+    correct = (truth == pred).astype(float)
+    return float(np.mean((conf - correct) ** 2))
+
+
+def risk_coverage_aurc(y_true, y_pred, confidence) -> float:
+    """Area Under the Risk-Coverage curve (AURC) with tie-block collapsing and NaN-last sorting.
+
+    Matches the canonical selective-risk definition: NaN confidences sort last (``-inf``),
+    stable descending sort orders predictions by confidence, equal-confidence tie blocks
+    evaluate cumulative risk at the end of each block (guaranteeing strict invariance to
+    input ordering of tied items), and ``n=1`` evaluates to ``float(error)`` (``1.0`` when
+    wrong, ``0.0`` when right).
+
+    Parameters
+    ----------
+    y_true : array-like, shape (n,)
+        Ground-truth labels.
+    y_pred : array-like, shape (n,)
+        Predicted labels.
+    confidence : array-like, shape (n,)
+        Confidence scores (higher = more confident; ``NaN`` ranks last).
+
+    Returns
+    -------
+    float
+        Area under the risk-coverage curve in ``[0, 1]`` (lower is better).
+    """
+    truth = check_labels(y_true)
+    pred = check_labels(y_pred)
+    conf = np.asarray(confidence, dtype=float)
+    if conf.ndim != 1 or len(truth) != len(pred) or len(conf) != len(truth):
+        raise ValueError(
+            f"y_true ({len(truth)}), y_pred ({len(pred)}), and confidence ({conf.shape}) must be 1D of equal length"
+        )
+    n = conf.size
+    corr = truth == pred
+    key = np.where(np.isnan(conf), -np.inf, conf)
+    order = np.argsort(-key, kind="stable")
+    k_sorted = key[order]
+    err_sorted = (~corr[order]).astype(float)
+    cum_err = np.cumsum(err_sorted)
+    last = np.r_[np.flatnonzero(k_sorted[1:] != k_sorted[:-1]), n - 1]
+    block_end = np.repeat(last, np.diff(np.r_[-1, last]))
+    risk = cum_err[block_end] / (block_end + 1)
+    return float(risk.mean())
 
 
 # --------------------------------------------------------------------------- #

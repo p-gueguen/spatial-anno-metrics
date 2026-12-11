@@ -20,6 +20,10 @@ __all__ = [
     "multiclass_brier_score",
     "binary_top1_brier",
     "risk_coverage_aurc",
+    "smooth_ece",
+    "signed_calibration_bias",
+    "top1_brier_skill_score",
+    "multiclass_brier_skill_score",
 ]
 _MIN_CAL = _thr("conformal", "min_class_calibration")
 _EMBED_Q = _thr("conformal", "clustered_quantiles")
@@ -286,6 +290,61 @@ def calibration_error(proba, classes, y_true, *, n_bins: int = _thr("conformal",
             "n": int(len(y))}
 
 
+def _prepare_multiclass_probs(y_true, probs, classes=None) -> tuple[np.ndarray, np.ndarray]:
+    """Validate multiclass probabilities and align ground truth into ``(P, Y)`` arrays."""
+    if probs is None:
+        raise ValueError("probs must not be None; use top-1 confidence helpers for 1D confidence")
+
+    y_raw = np.asarray(y_true)
+    y = check_labels(y_true)
+    df_cols = [str(c) for c in probs.columns] if hasattr(probs, "columns") else None
+    P = np.asarray(probs, dtype=float)
+    if P.ndim != 2 or P.shape[0] != len(y) or P.shape[1] < 1:
+        raise ValueError(f"probs {P.shape} must be a 2D matrix with {len(y)} rows and >= 1 class column")
+    if not np.all(np.isfinite(P)) or (P < 0).any() or (P > 1.0 + 1e-6).any():
+        raise ValueError("probs must be finite and in [0, 1]")
+
+    if classes is None:
+        if df_cols is not None:
+            classes_arr = np.asarray(df_cols, dtype=str)
+        elif len(y_raw) > 0 and np.issubdtype(y_raw.dtype, np.integer) and int(y_raw.min()) >= 0 and int(y_raw.max()) < P.shape[1]:
+            classes_arr = np.asarray([str(i) for i in range(P.shape[1])], dtype=str)
+        else:
+            raise ValueError(
+                "classes must be provided when probs has no column names and y_true is not integer indices 0..K-1"
+            )
+    else:
+        classes_arr = np.asarray([str(c) for c in classes], dtype=str)
+        if df_cols is not None and df_cols != list(classes_arr):
+            raise ValueError("probs DataFrame columns do not match classes")
+
+    if len(classes_arr) != P.shape[1] or len(set(classes_arr)) != len(classes_arr):
+        raise ValueError("classes must be unique and match probs.shape[1]")
+    missing = sorted(set(y) - set(classes_arr))
+    if missing:
+        raise ValueError(f"y_true labels not in classes: {missing[:5]}")
+
+    cls_idx = {c: j for j, c in enumerate(classes_arr)}
+    Y = np.zeros_like(P, dtype=float)
+    if len(y) > 0:
+        Y[np.arange(len(y)), [cls_idx[c] for c in y]] = 1.0
+    return P, Y
+
+
+def _validate_top1_confidence(y_true, y_pred, confidence) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Validate equal-length 1D labels and confidence values in ``[0, 1]``."""
+    truth = check_labels(y_true)
+    pred = check_labels(y_pred)
+    conf = np.asarray(confidence, dtype=float)
+    if conf.ndim != 1 or len(truth) != len(pred) or len(conf) != len(truth):
+        raise ValueError(
+            f"y_true ({len(truth)}), y_pred ({len(pred)}), and confidence ({conf.shape}) must be 1D of equal length"
+        )
+    if not np.all(np.isfinite(conf)) or (conf < 0).any() or (conf > 1.0 + 1e-6).any():
+        raise ValueError("confidence must be finite and in [0, 1]")
+    return truth, pred, conf
+
+
 def multiclass_brier_score(y_true, probs, classes=None, *, normalize: bool = True) -> float:
     """Compute the multiclass Brier score over full class probability vectors.
 
@@ -317,43 +376,33 @@ def multiclass_brier_score(y_true, probs, classes=None, *, normalize: bool = Tru
     float
         Multiclass Brier score (``[0, 1]`` when ``normalize=True``, ``[0, 2]`` when ``False``).
     """
-    if probs is None:
-        raise ValueError("probs must not be None for multiclass_brier_score; use binary_top1_brier for top-1 confidence")
-
-    y_raw = np.asarray(y_true)
-    y = check_labels(y_true)
-    df_cols = [str(c) for c in probs.columns] if hasattr(probs, "columns") else None
-    P = np.asarray(probs, dtype=float)
-    if P.ndim != 2 or P.shape[0] != len(y) or P.shape[1] < 1:
-        raise ValueError(f"probs {P.shape} must be a 2D matrix with {len(y)} rows and >= 1 class column")
-    if not np.all(np.isfinite(P)) or (P < 0).any() or (P > 1.0 + 1e-6).any():
-        raise ValueError("probs must be finite and in [0, 1]")
-
-    if classes is None:
-        if df_cols is not None:
-            classes_arr = np.asarray(df_cols, dtype=str)
-        elif np.issubdtype(y_raw.dtype, np.integer) and int(y_raw.min()) >= 0 and int(y_raw.max()) < P.shape[1]:
-            classes_arr = np.asarray([str(i) for i in range(P.shape[1])], dtype=str)
-        else:
-            raise ValueError(
-                "classes must be provided when probs has no column names and y_true is not integer indices 0..K-1"
-            )
-    else:
-        classes_arr = np.asarray([str(c) for c in classes], dtype=str)
-        if df_cols is not None and df_cols != list(classes_arr):
-            raise ValueError("probs DataFrame columns do not match classes")
-
-    if len(classes_arr) != P.shape[1] or len(set(classes_arr)) != len(classes_arr):
-        raise ValueError("classes must be unique and match probs.shape[1]")
-    missing = sorted(set(y) - set(classes_arr))
-    if missing:
-        raise ValueError(f"y_true labels not in classes: {missing[:5]}")
-
-    cls_idx = {c: j for j, c in enumerate(classes_arr)}
-    Y = np.zeros_like(P, dtype=float)
-    Y[np.arange(len(y)), [cls_idx[c] for c in y]] = 1.0
+    P, Y = _prepare_multiclass_probs(y_true, probs, classes=classes)
+    if len(P) == 0:
+        return float("nan")
     raw = float(np.mean(np.sum((P - Y) ** 2, axis=1)))
     return 0.5 * raw if normalize else raw
+
+
+def multiclass_brier_skill_score(y_true, probs, classes=None, *, normalize: bool = True) -> float:
+    """Compute the multiclass Brier Skill Score relative to the marginal class baseline.
+
+    Evaluates ``1 - BS / BS_ref`` where ``BS_ref`` is the multiclass Brier score of the
+    constant climatological predictor equal to the empirical ground-truth class frequencies.
+    Returns ``1.0`` for calibrated oracle probabilities, ``0.0`` at the marginal baseline,
+    negative values when worse than the baseline, and ``NaN`` if ground truth has a single
+    degenerate class (``BS_ref <= 1e-12``).
+    """
+    P, Y = _prepare_multiclass_probs(y_true, probs, classes=classes)
+    if len(P) == 0:
+        return float("nan")
+    raw_bs = float(np.mean(np.sum((P - Y) ** 2, axis=1)))
+    p_ref = np.mean(Y, axis=0)
+    raw_ref_bs = float(1.0 - np.sum(p_ref ** 2))
+    if raw_ref_bs <= 1e-12:
+        return float("nan")
+    bs = 0.5 * raw_bs if normalize else raw_bs
+    ref_bs = 0.5 * raw_ref_bs if normalize else raw_ref_bs
+    return float(1.0 - bs / ref_bs)
 
 
 def binary_top1_brier(y_true, y_pred, confidence) -> float:
@@ -377,17 +426,105 @@ def binary_top1_brier(y_true, y_pred, confidence) -> float:
     float
         Top-1 binary Brier score in ``[0, 1]`` (lower is better).
     """
-    truth = check_labels(y_true)
-    pred = check_labels(y_pred)
-    conf = np.asarray(confidence, dtype=float)
-    if conf.ndim != 1 or len(truth) != len(pred) or len(conf) != len(truth):
-        raise ValueError(
-            f"y_true ({len(truth)}), y_pred ({len(pred)}), and confidence ({conf.shape}) must be 1D of equal length"
-        )
-    if not np.all(np.isfinite(conf)) or (conf < 0).any() or (conf > 1.0 + 1e-6).any():
-        raise ValueError("confidence must be finite and in [0, 1]")
+    truth, pred, conf = _validate_top1_confidence(y_true, y_pred, confidence)
+    if len(truth) == 0:
+        return float("nan")
     correct = (truth == pred).astype(float)
     return float(np.mean((conf - correct) ** 2))
+
+
+def top1_brier_skill_score(y_true, y_pred, confidence) -> float:
+    """Compute top-1 Brier Skill Score relative to constant empirical-accuracy confidence.
+
+    Evaluates ``1 - BS / (acc * (1 - acc))`` where ``acc = mean(1[y_pred == y_true])``.
+    Any constant-confidence predictor scores ``<= 0.0``, perfectly discriminating oracle
+    confidences score ``1.0``, and degenerate ``acc in {0, 1}`` (``ref_bs <= 1e-12``) returns
+    ``NaN`` so collapsed zero-accuracy predictions with ``confidence = 0`` cannot score ``+1.0``.
+    """
+    truth, pred, conf = _validate_top1_confidence(y_true, y_pred, confidence)
+    if len(truth) == 0:
+        return float("nan")
+    correct = (truth == pred).astype(float)
+    bs = float(np.mean((conf - correct) ** 2))
+    acc = float(np.mean(correct))
+    ref_bs = acc * (1.0 - acc)
+    if ref_bs <= 1e-12:
+        return float("nan")
+    return float(1.0 - bs / ref_bs)
+
+
+def signed_calibration_bias(y_true, y_pred, confidence) -> float:
+    """Compute signed calibration bias ``mean(confidence - 1[y_pred == y_true])`` in ``[-1, 1]``.
+
+    Positive values indicate overconfidence (mean confidence exceeds empirical accuracy);
+    negative values indicate underconfidence.
+    """
+    truth, pred, conf = _validate_top1_confidence(y_true, y_pred, confidence)
+    if len(truth) == 0:
+        return float("nan")
+    correct = (truth == pred).astype(float)
+    return float(np.mean(conf - correct))
+
+
+def smooth_ece(
+    y_true,
+    y_pred,
+    confidence,
+    *,
+    n_grid: int = 256,
+    bandwidth: float | None = None,
+) -> float:
+    """Compute Smooth ECE (smECE) via reflection-padded Gaussian KDE on ``[0, 1]``.
+
+    Implements the binless smoothed expected calibration error of Blasiok & Nakkiran (2024):
+    when ``bandwidth`` is ``None``, solves the fixed point ``sigma = kernel_ece(sigma)`` on
+    ``[1e-6, 1.0]`` by bisection; when ``bandwidth`` is specified, returns ``kernel_ece`` at
+    that fixed Gaussian kernel width.
+    """
+    if n_grid < 2:
+        raise ValueError(f"n_grid must be >= 2, got {n_grid}")
+    if bandwidth is not None and (not np.isfinite(bandwidth) or bandwidth <= 0.0):
+        raise ValueError(f"bandwidth must be positive and finite, got {bandwidth}")
+
+    truth, pred, conf = _validate_top1_confidence(y_true, y_pred, confidence)
+    n = len(truth)
+    if n == 0:
+        return float("nan")
+
+    from scipy.ndimage import gaussian_filter1d
+
+    conf_c = np.clip(conf, 0.0, 1.0)
+    resid = conf_c - (truth == pred).astype(float)
+
+    grid_size = int(n_grid)
+    pos = conf_c * (grid_size - 1)
+    idx = np.clip(np.floor(pos).astype(int), 0, grid_size - 2)
+    frac = np.clip(pos - idx, 0.0, 1.0)
+    grid_w = (
+        np.bincount(idx, weights=resid * (1.0 - frac), minlength=grid_size)
+        + np.bincount(idx + 1, weights=resid * frac, minlength=grid_size)
+    ) / float(n)
+
+    def _kernel_ece(sigma: float) -> float:
+        smoothed = gaussian_filter1d(grid_w, sigma=sigma * (grid_size - 1), mode="reflect")
+        return float(np.sum(np.abs(smoothed)))
+
+    if bandwidth is not None:
+        return float(np.clip(_kernel_ece(float(bandwidth)), 0.0, 1.0))
+
+    lo, hi = 1e-6, 1.0
+    if _kernel_ece(lo) <= lo:
+        return float(max(0.0, _kernel_ece(lo)))
+    if _kernel_ece(hi) >= hi:
+        return 1.0
+
+    for _ in range(45):
+        mid = 0.5 * (lo + hi)
+        if _kernel_ece(mid) > mid:
+            lo = mid
+        else:
+            hi = mid
+    return float(np.clip(0.5 * (lo + hi), 0.0, 1.0))
 
 
 def risk_coverage_aurc(y_true, y_pred, confidence) -> float:

@@ -112,6 +112,10 @@ Conformal prediction sets, calibration error and conformal novelty p-values for 
    multiclass_brier_score
    binary_top1_brier
    risk_coverage_aurc
+   smooth_ece
+   signed_calibration_bias
+   top1_brier_skill_score
+   multiclass_brier_skill_score
 ```
 
 ## `consensus`

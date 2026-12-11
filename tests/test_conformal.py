@@ -393,3 +393,100 @@ def test_risk_coverage_aurc_n1_tie_invariance_and_nan_last():
     aurc_nan = cm.risk_coverage_aurc(y_t_nan, y_p_nan, np.array([0.9, np.nan, 0.8]))
     # Sorted: 0.9 (ok, r=0), 0.8 (ok, r=0), NaN (err, r=1/3) -> mean = 1/9
     assert aurc_nan == pytest.approx(1 / 9)
+
+
+def test_smooth_ece_properties_and_edge_cases():
+    """smECE is exported, zero for calibrated predictions, maximal on complete error, and catches Kahneman miscalibration."""
+    import spatial_anno_metrics as sam
+    from spatial_anno_metrics import conformal as cm
+
+    assert sam.smooth_ece is cm.smooth_ece
+
+    # Perfect calibration at identical confidence & opposite extremes
+    assert cm.smooth_ece(["A", "A"], ["A", "B"], [0.5, 0.5]) == pytest.approx(0.0, abs=1e-6)
+    assert cm.smooth_ece(["A", "B"], ["A", "C"], [1.0, 0.0]) == pytest.approx(0.0, abs=1e-6)
+
+    # Complete overconfidence / complete underconfidence
+    assert cm.smooth_ece(["A", "A", "A"], ["B", "B", "B"], [1.0, 1.0, 1.0]) == pytest.approx(1.0, abs=1e-5)
+    assert cm.smooth_ece(["A", "A", "A"], ["A", "A", "A"], [0.0, 0.0, 0.0]) == pytest.approx(1.0, abs=1e-5)
+
+    # Kahneman-style systematic 0.6/0.4 inversion -> nonzero smECE (small fixed bw captures ~0.4; adaptive solves fixed point)
+    y_t = np.array(["A"] * 100)
+    y_p = np.array(["A"] * 50 + ["B"] * 50)
+    conf = np.array([0.6] * 50 + [0.4] * 50)
+    val = cm.smooth_ece(y_t, y_p, conf)
+    assert 0.15 <= val <= 0.41
+    # Uniformly overconfident case converges cleanly to |conf - acc| = 0.40
+    assert cm.smooth_ece(y_t, y_p, np.full(100, 0.9)) == pytest.approx(0.4, abs=1e-4)
+    # Small fixed bandwidth avoids smoothing away 0.4 vs 0.6 gap
+    val_bw = cm.smooth_ece(y_t, y_p, conf, bandwidth=0.01)
+    assert val_bw == pytest.approx(0.4, abs=0.02)
+    with pytest.raises(ValueError, match="n_grid"):
+        cm.smooth_ece(y_t, y_p, conf, n_grid=1)
+    with pytest.raises(ValueError, match="bandwidth"):
+        cm.smooth_ece(y_t, y_p, conf, bandwidth=0.0)
+
+
+def test_signed_calibration_bias():
+    """Signed calibration bias separates overconfidence (>0), underconfidence (<0), and calibrated (=0)."""
+    import spatial_anno_metrics as sam
+    from spatial_anno_metrics import conformal as cm
+
+    assert sam.signed_calibration_bias is cm.signed_calibration_bias
+
+    y_t = np.array(["A", "A", "A", "A"])
+    y_p = np.array(["A", "A", "B", "B"])  # accuracy = 0.5
+    assert cm.signed_calibration_bias(y_t, y_p, [0.9, 0.9, 0.9, 0.9]) == pytest.approx(0.4)
+    assert cm.signed_calibration_bias(y_t, y_p, [0.2, 0.2, 0.2, 0.2]) == pytest.approx(-0.3)
+    assert cm.signed_calibration_bias(y_t, y_p, [0.5, 0.5, 0.5, 0.5]) == pytest.approx(0.0)
+    with pytest.raises(ValueError, match="0 distinct label"):
+        cm.signed_calibration_bias([], [], [])
+
+
+def test_top1_brier_skill_score_controls_and_collapse():
+    """Top-1 BSS assigns +1.0 to calibrated oracle, <=0.0 to constant confidence, <0 to collapsed overconfidence, and NaN at degenerate acc."""
+    import spatial_anno_metrics as sam
+    from spatial_anno_metrics import conformal as cm
+
+    assert sam.top1_brier_skill_score is cm.top1_brier_skill_score
+
+    y_t = np.array(["A", "A", "B", "B"])
+    y_p = np.array(["A", "B", "B", "A"])  # acc = 0.5, ref_bs = 0.25
+    assert cm.top1_brier_skill_score(y_t, y_p, [1.0, 0.0, 1.0, 0.0]) == pytest.approx(1.0)
+    assert cm.top1_brier_skill_score(y_t, y_p, [0.5, 0.5, 0.5, 0.5]) == pytest.approx(0.0)
+    assert cm.top1_brier_skill_score(y_t, y_p, [0.9, 0.9, 0.9, 0.9]) < 0.0
+    # Maximally wrong at 50% accuracy -> BS=1.0, ref_bs=0.25 -> BSS = -3.0
+    assert cm.top1_brier_skill_score(y_t, y_p, [0.0, 1.0, 0.0, 1.0]) == pytest.approx(-3.0)
+    # Degenerate zero-accuracy collapse cannot game +1.0 with conf=0
+    assert np.isnan(cm.top1_brier_skill_score(["A", "A"], ["B", "B"], [0.0, 0.0]))
+    assert np.isnan(cm.top1_brier_skill_score(["A", "A"], ["A", "A"], [1.0, 1.0]))
+
+
+def test_multiclass_brier_skill_score_controls_and_oracle():
+    """Multiclass BSS assigns +1.0 to oracle, 0.0 to empirical marginal frequencies, <0 to overconfident wrong probs."""
+    import spatial_anno_metrics as sam
+    from spatial_anno_metrics import conformal as cm
+
+    assert sam.multiclass_brier_skill_score is cm.multiclass_brier_skill_score
+
+    cls = ["A", "B", "C"]
+    y = np.array(["A", "B", "C", "A"])
+    P_oracle = np.array([
+        [1.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0],
+        [0.0, 0.0, 1.0],
+        [1.0, 0.0, 0.0],
+    ])
+    P_marginal = np.tile(np.array([0.5, 0.25, 0.25]), (4, 1))
+    P_wrong = np.array([
+        [0.0, 1.0, 0.0],
+        [0.0, 0.0, 1.0],
+        [1.0, 0.0, 0.0],
+        [0.0, 0.0, 1.0],
+    ])
+    assert cm.multiclass_brier_skill_score(y, P_oracle, cls) == pytest.approx(1.0)
+    assert cm.multiclass_brier_skill_score(y, P_marginal, cls) == pytest.approx(0.0)
+    assert cm.multiclass_brier_skill_score(y, P_marginal, cls, normalize=False) == pytest.approx(0.0)
+    assert cm.multiclass_brier_skill_score(y, P_wrong, cls) < 0.0
+    # Degenerate single ground-truth class -> ref_bs=0 -> NaN
+    assert np.isnan(cm.multiclass_brier_skill_score(["A", "A"], np.array([[1.0, 0.0], [1.0, 0.0]]), ["A", "B"]))

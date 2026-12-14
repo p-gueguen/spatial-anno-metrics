@@ -18,6 +18,15 @@ SEGTRAQ_OBS_COLUMNS: tuple[str, ...] = (
     "heterotypic_overlap_fraction",
     "vertical_signal_integrity",
     "rctd_contamination",
+    "similarity_nucleus_cell_p_value",
+    "similarity_nucleus_cytoplasm_p_value",
+    "centroid_offset_cell_norm_all_genes",
+    "distance_to_cell_membrane_norm_all_genes",
+    "skew_dist_to_cell_membrane_all_genes",
+    "perc_outside_cell_all_genes",
+    "perc_nucleus_all_genes",
+    "perc_cytoplasm_all_genes",
+    "marker_balanced_accuracy",
 )
 
 
@@ -30,7 +39,8 @@ def from_spatialdata(sdata, table_key: str = "table"):
     ``heterotypic_overlap_fraction``, ``vertical_signal_integrity``, ``rctd_contamination``; see
     :func:`segtraq_covariates`) are preserved in ``obs``. Spatial metrics need cell coordinates in
     ``obsm['spatial']``; the spatialdata-io readers (Xenium, MERSCOPE, CosMx, ...) put the cell centroids
-    there. Needs the optional ``spatialdata`` package.
+    there. Needs the optional ``spatialdata`` package. For transcript-coordinate SegTraQ covariates on
+    re-segmented Proseg SpatialData objects, see the coordinate harmonization note in :func:`segtraq_covariates`.
     """
     import contextlib
     import warnings
@@ -53,8 +63,18 @@ def segtraq_covariates(adata_or_sdata, table_key: str = "table") -> dict:
     Transcript-coordinate admixture metrics (border-vs-interior molecular neighborhood similarity,
     nucleus-vs-cytoplasm similarity, z-plane top-vs-bottom similarity, polygon heterotypic overlap) require
     subcellular molecule coordinates and cell-boundary polygons in a ``SpatialData`` object and are computed
-    by ``segtraq`` (Lazarenko et al. 2025) into ``sdata.tables[table_key].obs``. This helper detects those
-    columns on an ``AnnData`` or ``SpatialData`` container and returns their per-column summary statistics.
+    by ``segtraq`` (Lazic et al. 2026, bioRxiv 10.64898/2026.12.08.772380) into
+    ``sdata.tables[table_key].obs``. This helper detects those columns on an ``AnnData`` or
+    ``SpatialData`` container and returns their per-column summary statistics.
+
+    Notes
+    -----
+    **Proseg coordinate harmonization:** Proseg SpatialData outputs reposition transcript ``(x, y)``
+    coordinates and normalize ``z`` into ``[0, 1]``. Before running transcript-coordinate SegTraQ
+    metrics (``border_admixture_score``, ``similarity_top_bottom``, ``vertical_signal_integrity``,
+    membrane distance stats) on Proseg outputs, harmonize transcript coordinates back to ``observed_x`` /
+    ``observed_y`` and native physical ``z``. Count-matrix metrics reading ``tables[table_key]``
+    (``neighbor_contamination``, ``decomposition_purity``, ``mecr``) are unaffected.
 
     Parameters
     ----------

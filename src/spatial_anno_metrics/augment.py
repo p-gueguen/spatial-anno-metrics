@@ -804,6 +804,26 @@ def _score_one(
         }
     v0 = float(m["mean"].iloc[0])
     v_end = float(m["mean"].iloc[-1]) if pd.notna(m["mean"].iloc[-1]) else np.nan
+    if not np.isfinite(v0):
+        return {
+            "verdict": "caveat_observed" if role == "known_caveat" else "fail_nan",
+            "v0": v0,
+            "v_end": v_end,
+            "rho": np.nan,
+            "threshold": np.nan,
+            "first_level": None,
+            "detail": caveat or "baseline v0 is NaN",
+        }
+    if len(levels) > 1 and m["mean"].iloc[1:].isna().all() and role in ("must_be_invariant", "must_not_degrade"):
+        return {
+            "verdict": "fail_nan",
+            "v0": v0,
+            "v_end": v_end,
+            "rho": np.nan,
+            "threshold": np.nan,
+            "first_level": levels[1],
+            "detail": caveat or "all perturbed values degraded to NaN",
+        }
     sd0 = float(np.nan_to_num(m["std"].iloc[0]))
     o = orientation or 1
     bad = -o * (m["mean"] - v0)

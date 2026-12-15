@@ -106,9 +106,11 @@ def _codetection(det, pair_cols):
 def _crisp(det, pair_cols):
     """Return ``(impure, n_marker_positive)`` for one detection matrix."""
     impure = np.zeros(det.shape[0], dtype=bool)
+    pos = np.zeros(det.shape[0], dtype=bool)
     for da, db in _codetection(det, pair_cols):
         impure |= da & db
-    return impure, int((np.diff(det.tocsr().indptr) > 0).sum())
+        pos |= da | db
+    return impure, int(pos.sum())
 
 
 def _mecr_rates(det, pair_cols):
@@ -197,17 +199,21 @@ def crisp_purity(adata, marker_sets: dict[str, list[str]], *, layer: str | None 
     if not pair_cols:
         return {**skip("no pair of lineages with private on-panel markers"),
                 "lineages_without_panel_markers": off_panel, "matrix": matrix}
-    impure, n_pos = _crisp(det, pair_cols)
+    tested_cols = sorted({c for ca, cb in pair_cols for c in (*ca, *cb)})
+    remap = {c: j for j, c in enumerate(tested_cols)}
+    det_tested = det[:, tested_cols].tocsc()
+    pair_cols_tested = [([remap[c] for c in ca], [remap[c] for c in cb]) for ca, cb in pair_cols]
+    impure, n_pos = _crisp(det_tested, pair_cols_tested)
     if n_pos == 0:
         return {**skip("no cell detects an on-panel marker of any lineage"),
                 "lineages_without_panel_markers": off_panel, "matrix": matrix}
 
     def stat(d):
-        imp, n = _crisp(d, pair_cols)
+        imp, n = _crisp(d, pair_cols_tested)
         return 1.0 - imp.sum() / n
 
     purity = float(1.0 - impure.sum() / n_pos)
-    null = _null_mean(det, n_null, seed, stat)
+    null = _null_mean(det_tested, n_null, seed, stat)
     adata.obs[key_added] = impure
     out = {"status": "ok", "crisp_purity": purity, "crisp_purity_null": null,
            "vs_null": None if null is None else _ratio(1.0 - purity, 1.0 - null), "n_null": int(n_null),
@@ -871,20 +877,24 @@ def relative_pairwise_ct_expression(
     nf_sp = np.abs(D_sp).sum(axis=(0, 1)) / float(k_types * k_types)
     nz_sc = nf_sc != 0
     nz_sp = nf_sp != 0
+    if not nz_sc.any():
+        return skip("zero reference pairwise expression variance")
     D_sc[:, :, nz_sc] = D_sc[:, :, nz_sc] / nf_sc[None, None, nz_sc]
     D_sp[:, :, nz_sp] = D_sp[:, :, nz_sp] / nf_sp[None, None, nz_sp]
 
-    denom_total = 2.0 * float(np.abs(D_sc).sum())
+    abs_sc = np.abs(D_sc)
+    abs_diff = np.abs(D_sp - D_sc)
+    abs_sc_nz = abs_sc[:, :, nz_sc]
+    abs_diff_nz = abs_diff[:, :, nz_sc]
+    denom_total = 2.0 * float(abs_sc_nz.sum())
     if denom_total <= 0.0:
         return skip("zero reference pairwise expression variance")
 
-    abs_diff = np.abs(D_sp - D_sc)
-    abs_sc = np.abs(D_sc)
-    overall = float(1.0 - float(abs_diff.sum()) / denom_total)
+    overall = float(1.0 - float(abs_diff_nz.sum()) / denom_total)
 
     with np.errstate(divide="ignore", invalid="ignore"):
         gene_scores = 1.0 - abs_diff.sum(axis=(0, 1)) / (2.0 * abs_sc.sum(axis=(0, 1)))
-        type_scores = 1.0 - abs_diff.sum(axis=(1, 2)) / (2.0 * abs_sc.sum(axis=(1, 2)))
+        type_scores = 1.0 - abs_diff_nz.sum(axis=(1, 2)) / (2.0 * abs_sc_nz.sum(axis=(1, 2)))
 
     per_gene = {g: (float(v) if np.isfinite(v) else float("nan")) for g, v in zip(shared, gene_scores)}
     per_type = {t: (float(v) if np.isfinite(v) else float("nan")) for t, v in zip(shared_types, type_scores)}

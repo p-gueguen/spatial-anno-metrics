@@ -1,6 +1,8 @@
 """AQI: the single Annotation Quality Index headline, with its advisory lineage-coverage helpers."""
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 from .fidelity import marker_program_fidelity
@@ -195,7 +197,11 @@ def annotation_quality_index(adata, label_key: str, marker_sets: dict[str, list[
 
     # H - coherence: bounded <=15% multiplier only (coherence != correctness).
     H = internal_validity_result.get("integrated") if isinstance(internal_validity_result, dict) else None
-    w_coh = float(np.clip(0.85 + 0.15 * H, 0.85, 1.0)) if isinstance(H, (int, float)) else 1.0
+    w_coh = (
+        float(np.clip(0.85 + 0.15 * H, 0.85, 1.0))
+        if (isinstance(H, (int, float)) and not isinstance(H, bool) and math.isfinite(H))
+        else 1.0
+    )
 
     # completeness - side usability flag, NOT a term (honest abstention on a shallow panel is correct).
     typed_frac = float(np.mean(~np.isin(labels, list(abst)))) if abst else 1.0

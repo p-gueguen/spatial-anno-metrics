@@ -530,8 +530,8 @@ def smooth_ece(
 def risk_coverage_aurc(y_true, y_pred, confidence) -> float:
     """Area Under the Risk-Coverage curve (AURC) with tie-block collapsing and NaN-last sorting.
 
-    Matches the canonical selective-risk definition: NaN confidences sort last (``-inf``),
-    stable descending sort orders predictions by confidence, equal-confidence tie blocks
+    Matches the canonical selective-risk definition: NaN confidences sort strictly last (after
+    ``-inf``), stable descending sort orders predictions by confidence, equal-confidence tie blocks
     evaluate cumulative risk at the end of each block (guaranteeing strict invariance to
     input ordering of tied items), and ``n=1`` evaluates to ``float(error)`` (``1.0`` when
     wrong, ``0.0`` when right).
@@ -550,21 +550,26 @@ def risk_coverage_aurc(y_true, y_pred, confidence) -> float:
     float
         Area under the risk-coverage curve in ``[0, 1]`` (lower is better).
     """
-    truth = check_labels(y_true)
-    pred = check_labels(y_pred)
+    truth = check_labels(y_true, min_labels=0)
+    pred = check_labels(y_pred, min_labels=0)
     conf = np.asarray(confidence, dtype=float)
     if conf.ndim != 1 or len(truth) != len(pred) or len(conf) != len(truth):
         raise ValueError(
             f"y_true ({len(truth)}), y_pred ({len(pred)}), and confidence ({conf.shape}) must be 1D of equal length"
         )
     n = conf.size
+    if n == 0:
+        return float("nan")
     corr = truth == pred
-    key = np.where(np.isnan(conf), -np.inf, conf)
-    order = np.argsort(-key, kind="stable")
+    is_nan = np.isnan(conf)
+    key = np.where(is_nan, 0.0, conf)
+    order = np.lexsort((-key, is_nan))
     k_sorted = key[order]
+    nan_sorted = is_nan[order]
     err_sorted = (~corr[order]).astype(float)
     cum_err = np.cumsum(err_sorted)
-    last = np.r_[np.flatnonzero(k_sorted[1:] != k_sorted[:-1]), n - 1]
+    boundary = (k_sorted[1:] != k_sorted[:-1]) | (nan_sorted[1:] != nan_sorted[:-1])
+    last = np.r_[np.flatnonzero(boundary), n - 1]
     block_end = np.repeat(last, np.diff(np.r_[-1, last]))
     risk = cum_err[block_end] / (block_end + 1)
     return float(risk.mean())

@@ -485,20 +485,79 @@ def neighbor_contamination(adata, marker_sets: dict, label_key: str = "cell_type
 
 
 def _knn_weight_matrix(xy: np.ndarray, n_neighs: int):
-    """Row-standardized spatial k-NN CSR weight matrix (zero self-loops) using cKDTree."""
+    """Row-standardized spatial k-NN CSR weight matrix (zero self-loops) using cKDTree.
+
+    Explicitly excludes self index ``i`` and splits boundary-shell distance ties
+    symmetrically across all equidistant neighbors at the ``k``-th distance so results
+    are invariant to row ordering even with duplicate coordinates or regular grids.
+    """
     from scipy.sparse import csr_matrix
     from scipy.spatial import cKDTree
 
+    xy = np.asarray(xy, dtype=np.float64)
     n = xy.shape[0]
     if n <= 1 or n_neighs < 1:
         return csr_matrix((n, n), dtype=np.float64)
     k_eff = min(int(n_neighs), n - 1)
-    _, indices = cKDTree(xy).query(xy, k=k_eff + 1)
-    nbrs = indices[:, 1:]
-    rows = np.repeat(np.arange(n, dtype=np.int32), k_eff)
-    cols = nbrs.ravel().astype(np.int32)
-    data = np.full(rows.size, 1.0 / float(k_eff), dtype=np.float64)
-    return csr_matrix((data, (rows, cols)), shape=(n, n), dtype=np.float64)
+    tree = cKDTree(xy)
+    k_q = min(k_eff + 2, n)
+    dists, indices = tree.query(xy, k=k_q)
+    cand = indices[:, : k_eff + 1]
+    hit = cand == np.arange(n)[:, None]
+    if n <= k_eff + 1:
+        pos = hit.argmax(axis=1)
+        col = np.broadcast_to(np.arange(k_eff), (n, k_eff))
+        nbrs = np.take_along_axis(cand, col + (col >= pos[:, None]), axis=1)
+        rows = np.repeat(np.arange(n, dtype=np.int32), k_eff)
+        cols = nbrs.ravel().astype(np.int32)
+        data = np.full(rows.size, 1.0 / float(k_eff), dtype=np.float64)
+        return csr_matrix((data, (rows, cols)), shape=(n, n), dtype=np.float64)
+
+    d_k = dists[:, k_eff]
+    d_next = dists[:, k_eff + 1]
+    tol = 1e-12 * np.maximum(1.0, d_k)
+    fast = hit.any(axis=1) & (d_next > d_k + tol)
+
+    row_parts, col_parts, val_parts = [], [], []
+    if fast.any():
+        fast_idx = np.flatnonzero(fast).astype(np.int32)
+        pos = hit[fast].argmax(axis=1)
+        col = np.broadcast_to(np.arange(k_eff), (fast_idx.size, k_eff))
+        nbrs = np.take_along_axis(cand[fast], col + (col >= pos[:, None]), axis=1)
+        row_parts.append(np.repeat(fast_idx, k_eff))
+        col_parts.append(nbrs.ravel().astype(np.int32))
+        val_parts.append(np.full(fast_idx.size * k_eff, 1.0 / float(k_eff), dtype=np.float64))
+
+    tied_idx = np.flatnonzero(~fast)
+    if tied_idx.size:
+        balls = tree.query_ball_point(xy[tied_idx], r=d_k[tied_idx] + tol[tied_idx])
+        for pos_i, i in enumerate(tied_idx):
+            nbr = np.asarray([j for j in balls[pos_i] if j != i], dtype=np.int32)
+            if nbr.size == 0:
+                continue
+            d = np.linalg.norm(xy[nbr] - xy[i], axis=1)
+            strict = d < d_k[i] - tol[i]
+            n_strict = int(strict.sum())
+            n_tie = int(nbr.size - n_strict)
+            if n_tie == 0 or n_strict >= k_eff:
+                sel = nbr[strict] if n_strict >= k_eff else nbr
+                w = np.full(sel.size, 1.0 / float(sel.size), dtype=np.float64)
+            else:
+                sel = nbr
+                w = np.empty(nbr.size, dtype=np.float64)
+                w[strict] = 1.0 / float(k_eff)
+                w[~strict] = (1.0 - float(n_strict) / float(k_eff)) / float(n_tie)
+            row_parts.append(np.full(sel.size, i, dtype=np.int32))
+            col_parts.append(sel)
+            val_parts.append(w)
+
+    if not row_parts:
+        return csr_matrix((n, n), dtype=np.float64)
+    return csr_matrix(
+        (np.concatenate(val_parts), (np.concatenate(row_parts), np.concatenate(col_parts))),
+        shape=(n, n),
+        dtype=np.float64,
+    )
 
 
 def _row_standardize_graph(A):
@@ -570,10 +629,6 @@ def residual_spatial_autocorrelation(
         W = _row_standardize_graph(adata.obsp["spatial_connectivities"])
         how = "obsp"
         xy = None
-        if "spatial" in adata.obsm:
-            cand = np.asarray(adata.obsm["spatial"], dtype=np.float64)
-            if cand.ndim == 2 and cand.shape[0] == adata.n_obs and cand.shape[1] >= 1 and np.all(np.isfinite(cand)):
-                xy = cand
     elif graph is None:
         if "spatial" not in adata.obsm:
             return skip("no obsm['spatial'] coordinates")

@@ -1,8 +1,8 @@
 # spatial-anno-metrics
 
-**Cell-type annotation quality metrics — spatial + scRNA-seq.** A small, dependency-light
+**Cell-type annotation quality metrics - spatial + scRNA-seq.** A small, dependency-light
 (`numpy` / `pandas` / `scikit-learn` / `scipy` / `anndata`; `squidpy` optional) battery for the
-question *"is this cell-type annotation any good?"* — organised by **what evidence you have**,
+question *"is this cell-type annotation any good?"* - organised by **what evidence you have**,
 because in real projects there is almost never a ground truth.
 
 It consolidates metrics from several sources into one place, with attribution (see
@@ -20,7 +20,7 @@ pip install "spatial-anno-metrics[spatial] @ git+https://github.com/p-gueguen/sp
 
 ## What's in it
 
-### Reference-free (the default regime — no ground truth)
+### Reference-free (the default regime - no ground truth)
 
 | Function | Metrics | From |
 |---|---|---|
@@ -30,10 +30,10 @@ pip install "spatial-anno-metrics[spatial] @ git+https://github.com/p-gueguen/sp
 | `inter_sample_consistency(adata, label_key, sample_key, *, layer=None, reduction="pca", n_pcs=30, rcm_genes=None)` | **ISC on two axes** (Garnica et al. 2026), checked against scTypeEval 1.0.0: `iscg` (2-label silhouette on pseudobulk cosine in 30 centred PCs = cross-sample compactness; `reduction=None` for the raw space), `iscl` (silhouette on reciprocal-classification match = cross-sample replicability; `rcm_genes="markers"` or a gene list restricts the classifier), `integrated` = mean over labels of ISCG × ISCL; headline values are means over labels; per-label `regime` benchmarked on real cohorts (consistent / merge / remove / inconclusive; never split, which ISC cannot see) alongside `quadrant` (the paper's fixed-threshold `isc_regime()` call, which maps low ISCG alone to `split`), `dropped_types` below 5 samples × 10 cells | scTypeEval / Garnica et al. 2026 |
 | `marker_program_fidelity(adata, label_key, marker_sets)` | per-type AUC-ROC + Cohen's d of the marker-enrichment score; reports `labels_without_markers` | Zhu et al. 2026 |
 | `marker_gene_overlap(adata, label_key, marker_sets, n_top=25)` | fraction of a type's curated markers landing in its top-N data-derived DE genes (the fidelity DE-overlap view); reports `labels_without_markers` | Zhu et al. 2026 |
-| `panel_resolvability(reference, label_key, panel_genes)` | can a target panel resolve a reference's types **at the panel's own depth**? (depth-thinned CV classifier → per-type F1 + confuser; tiers on the chance-corrected F1, `(F1 − prevalence) / (1 − prevalence)` ≥ 0.8 resolvable, < 0.5 not) | — |
+| `panel_resolvability(reference, label_key, panel_genes)` | can a target panel resolve a reference's types **at the panel's own depth**? (depth-thinned CV classifier → per-type F1 + confuser; tiers on the chance-corrected F1, `(F1 − prevalence) / (1 − prevalence)` ≥ 0.8 resolvable, < 0.5 not) | - |
 | `ontology_consistency(adata, label_key, obo_path, label_to_cl, *, distance="path")` | do label centroids in the embedding follow **Cell Ontology** distances (`distance="path"` `is_a` shortest path or `distance="rwr"` Random Walk with Restart, `scGraph-OntoRWR`)? Spearman over label pairs + Mantel permutation p; names the label whose removal raises it most (a "macrophage" inside the epithelium) | Cell Ontology (`is_a`); Wang et al. 2025 (`scGraph-OntoRWR`) |
 | `crisp_purity(adata, marker_sets)`, `mecr(adata, marker_sets)`, `pmp(adata, marker_sets, label_key)` | marker co-expression **contamination purity**: CRISP per-cell impurity + dataset purity (rule and formula from CRISP, Rose et al. 2026, detected at >= 1 count), MECR (mutually-exclusive co-detection rate over lineage pairs; a marker two sets share is not co-detection, nested sets are skipped), both against a detection-matched null (`vs_null`: 0 = exclusive, 1 = as random as independent markers); PMP (per-cell marker purity, panel-size-invariant). None of them tells spillover from genuine co-expression: use `nmp` | Rose et al. 2026; Hartman & Satija 2024; SpatialScribe QC L3 |
-| `annotation_quality(adata, label_key, marker_sets=, sample_key=)` | orchestrates the reference-free battery into one headline | — |
+| `annotation_quality(adata, label_key, marker_sets=, sample_key=)` | orchestrates the reference-free battery into one headline | - |
 
 ### Reference-based purity (needs a matched scRNA/snRNA reference)
 
@@ -44,7 +44,7 @@ pip install "spatial-anno-metrics[spatial] @ git+https://github.com/p-gueguen/sp
 | `coexpression_similarity(adata, reference)` | gene-gene correlation agreement with the reference, `1 - \|rho_ref - rho_section\| / 2` averaged over pairs; `label_key=` per cell type | txsim |
 | `relative_pairwise_ct_expression(adata, reference, label_key=, ref_label_key=)` | reference-relative pairwise cell-type distance preservation (`1 - L1(D_spatial - D_ref) / 2` on per-gene L1-normalized pairwise mean differences); pass informative marker genes to avoid housekeeping dilution on large panels | txsim (`txsim.metrics.relative_pairwise_celltype_expression`) |
 
-### Spatial label quality (does the label make spatial sense? — needs coords)
+### Spatial label quality (does the label make spatial sense? - needs coords)
 
 | Function | Metric | From |
 |---|---|---|
@@ -54,7 +54,7 @@ pip install "spatial-anno-metrics[spatial] @ git+https://github.com/p-gueguen/sp
 | `spatial_organization_consistency(adata, label_key, sample_key, n_neighs=8)` | cross-sample spatial neighborhood-enrichment correlation (`mean_corr`, `offdiag_mean_corr`, `mean_spearman`) across replicate sections without squidpy; invariant to cell-type coordinate flips unless spatial structure is disrupted | OpenProblems `task_spatially_variable_genes` / `task_ist_preprocessing` |
 | `neighbor_contamination(adata, marker_sets, label_key)` | per-cell share of counts on markers of the **adjacent** cell types (not its own) + directed source → target frames: raw spillover, a **baseline** from same-type cells with no such neighbour, the **excess** over it, a permutation **p-value**, the SPLIT readout (`split_slope`, `split_corr` vs neighbour share), and CellSPA's negative-marker-vs-distance readout (`distance_corr`, `distance_curve`). Accepts SegTraQ's `{"positive", "negative"}` marker format; `graph="delaunay"` for SegTraQ's graph; reports labels without a marker set | SegTraQ `contamination_strength`; SPLIT (Bilous et al. 2026); CellSPA |
 
-### Behavioral verification (`augment.py` — controlled AnnData perturbations)
+### Behavioral verification (`augment.py` - controlled AnnData perturbations)
 
 | Function | Purpose |
 |---|---|
@@ -65,14 +65,14 @@ pip install "spatial-anno-metrics[spatial] @ git+https://github.com/p-gueguen/sp
 
 | Function | Metric | From |
 |---|---|---|
-| `per_cell_confidence(adata, marker_sets)` | marker-score **margin** (top1−top2) + softmax **entropy** — the margin, not the absolute score, is the confidence | SpatialScribe QC L5 |
+| `per_cell_confidence(adata, marker_sets)` | marker-score **margin** (top1−top2) + softmax **entropy** - the margin, not the absolute score, is the confidence | SpatialScribe QC L5 |
 | `label_stability(adata, annotate_fn, drop_frac=0.2)` | label-flip rate under transcript subsampling; annotator-agnostic (pass any labeller); the labeller gets a slim AnnData per rep (thinned counts, no other layers) | SpatialScribe QC L5 |
 | `conformal_prediction_sets(proba_query, classes, proba_cal, y_cal, alpha=0.1)` | split-conformal **prediction sets** from any annotator's class probabilities: set size 1 = confident, > 1 = ambiguous, 0 = novel. `class_conditional=True` (Mondrian) keeps coverage on rare types, and `class_conditional="clustered"` pools classes with similar scores when many classes have few calibration cells. An optional `hierarchy` collapses an ambiguous subtype set to a lineage call. With `y_query`, it reports coverage, per-type coverage and CovGap. Coverage holds only when calibration and query cells are exchangeable (a dissociated reference vs a spatial section is not) | split conformal (LAC); clustered conformal, Ding et al. 2023 |
 | `calibration_error(proba, classes, y_true)` | **ECE** and **class-wise ECE** of an annotator's probabilities: is the confidence a probability? 0 = calibrated | Guo et al. 2017 |
 | `conformal_novelty(X_query, X_ref, method="pca")` | conformal **novelty p-values** in the reference's feature space (PCA reconstruction error or isolation forest), BH-adjusted to a false discovery rate. Valid only when known cells look like the reference: thin the reference to the section's per-cell depths first | Bates et al. 2023 |
 | `consensus_entropy(adata, label_keys, hierarchy=None)` | per-cell **consensus** across several annotations with ontology-path voting (a label also votes for its ancestors), plus flat and ontology-aware **entropy**: a subtype split under an agreed parent does not count as disagreement | popV (Ergen et al. 2024) |
 
-### Signal QC (annotation-independent — score the *data*, not the labels)
+### Signal QC (annotation-independent - score the *data*, not the labels)
 
 | Function | Metric | From |
 |---|---|---|
@@ -80,7 +80,7 @@ pip install "spatial-anno-metrics[spatial] @ git+https://github.com/p-gueguen/sp
 | `signal_to_noise`, `sparsity`, `detection_entropy`, `tx_per_area`, `tx_per_cell`, `run_signal_qc` | SNR vs controls (per cell where a control count exists + pooled; `method="spatialqm"` = getMeanSignalRatio / getMaxRatio), zero fraction, detection entropy (`method="spatialqm"` = getEntropy), transcripts per area and per cell (mean and median) | SpatialQM (CSO) |
 | `transcript_qc(transcripts, negative_features)` | from a transcripts table: fraction of transcripts in cells (FTC) and the negative-codeword false discovery rate (FDR) | SpatialQM (CSO) |
 
-### External (needs ground truth — benchmarks only)
+### External (needs ground truth - benchmarks only)
 
 | Function | Metrics | From |
 |---|---|---|
@@ -88,8 +88,8 @@ pip install "spatial-anno-metrics[spatial] @ git+https://github.com/p-gueguen/sp
 | `element_centric_similarity(a, b)` | exact vectorized ECS for hard partitions (resolution-agnostic); matches clusim to 1e-12 | Gates et al. 2019 |
 | `spatial_ari(y_true=, y_pred=, coords=)` | **spRI / spARI**: Rand index / ARI where a disagreeing pair gets partial credit by spatial distance (wrong merge of near cells, wrong split of far cells cost less); `alpha=0` gives ARI | Yan, Feng & Luo, *Biometrics* 2025 |
 | `hierarchical_accuracy(y_true=, y_pred=, hierarchy=)` | credit by LCA depth on a label tree of any depth (hierarchical F, Kiritchenko 2006): parent call 2/3, wrong sibling 1/2; micro hP/hR; accuracy of coarse (non-leaf) calls. `credit="lineage"` keeps the old flat partial credit | Zhu et al. 2026; Kiritchenko et al. 2006 |
-| `avg_bio(adata, label_key, truth_key, embedding)` | AvgBIO = mean(ARI, NMI, scaled-ASW) — biological-structure conservation | Zhu et al. 2026 / scIB |
-| `composition_accuracy(y_true=, y_pred=)` | hard-label global proportions: L1 / Pearson / JSD | — |
+| `avg_bio(adata, label_key, truth_key, embedding)` | AvgBIO = mean(ARI, NMI, scaled-ASW) - biological-structure conservation | Zhu et al. 2026 / scIB |
+| `composition_accuracy(y_true=, y_pred=)` | hard-label global proportions: L1 / Pearson / JSD | - |
 
 ### Deconvolution (soft proportions per spot or cell)
 
@@ -124,7 +124,7 @@ sam.deconvolution_metrics(true_prop=true_prop, pred_prop=pred_prop)    # R2, JSD
 
 ## Choosing metrics
 
-Don't compute everything — pick the battery for your situation. The
+Don't compute everything - pick the battery for your situation. The
 [decision guide](docs/cell-annotation-quality-metrics.md#1-decision-guide--which-metrics-to-compute) maps
 *what you have* (ground truth? replicates? markers? coords?) to *what to compute*. Two rules that
 save you: **margin > absolute score** for confidence, and keep **≥1 method-independent metric**
@@ -140,13 +140,13 @@ design lessons: catalog §3b and §7.
 
 The metrics are consolidated, with attribution, from:
 
-- **scTypeEval / ISC** — Garnica, Andreatta & Carmona, "Evaluating cell type annotations in single-cell omics in the absence of ground truth," bioRxiv 2026, [10.64898/2026.06.10.731285](https://doi.org/10.64898/2026.06.10.731285); package [github.com/carmonalab/scTypeEval](https://github.com/carmonalab/scTypeEval) (Bioconductor); benchmark code [carmonalab/ISC_benchmark_reproducibility](https://github.com/carmonalab/ISC_benchmark_reproducibility). Source of ISCG / ISCL / RCM, the 0.74 / 0.45 guide thresholds and the four refinement regimes; this package is a pseudobulk-level Python re-implementation (Spearman nearest-profile classifier in place of SingleR). `[preprint]`
-- **Zhu et al. 2026** — "Benchmarking cell type annotation in spatial transcriptomics," bioRxiv [10.64898/2026.06.16.732716](https://www.biorxiv.org/content/10.64898/2026.06.16.732716v1.full) (ECS, AvgBIO, hierarchical accuracy, marker-program fidelity; accuracy ≠ fidelity).
-- **SpatialQM** — Center for Spatial OMICs, [github.com/Center-for-Spatial-OMICs/SpatialQM](https://github.com/Center-for-Spatial-OMICs/SpatialQM) (Moran's I gene-vs-control + signal-quality metrics); published with the Spatial Touchstone study, Plummer et al., *Nat Biotechnol* 2025, [10.1038/s41587-025-02811-9](https://doi.org/10.1038/s41587-025-02811-9).
-- **OpenProblems** — [task_spatial_decomposition](https://github.com/openproblems-bio/task_spatial_decomposition) (deconvolution R² / JSD).
-- **SegTraQ** — Lazic et al. (EMBL / UZH), segmentation and transcript-assignment QC, [github.com/LazDaria/SegTraQ](https://github.com/LazDaria/SegTraQ) (MIT). Source of `neighbor_contamination` (its `contamination_strength`, re-implemented vectorized on an AnnData), the `<= 5 %` cut of `nmp(score="raw")` (`markers_from_reference`; its other-type floor is 0.1 plus a DE step, ours 0.25) and the shared-marker exclusion in MECR / CRISP. Its segmentation modules (border admixture, transcript positions, z-layer overlap) need transcripts + polygons: run SegTraQ itself on the SpatialData. `[tool]`
-- **CRISP** — Rose et al., "CRISP enables comparisons of image-based spatial transcriptomic segmentation quality across ten organs," bioRxiv 2026, [10.64898/2026.04.16.718947](https://doi.org/10.64898/2026.04.16.718947); code [github.com/santangelo-lab/CRISP](https://github.com/santangelo-lab/CRISP) (MIT). Source of the CRISP purity rule and formula (`crisp_purity` detects at > 0 counts, so its values are not comparable to published CRISP scores). `[preprint]`
-- **txsim** — [github.com/theislab/txsim](https://github.com/theislab/txsim): reference implementation of Salas et al.'s NMP (`negative_marker_purity_reads`) and of co-expression similarity. `nmp` (default `score="salas"`) and `coexpression_similarity` are re-implemented from the definitions (txsim has no licence; it was run only to build the goldens). `[tool]`
+- **scTypeEval / ISC** - Garnica, Andreatta & Carmona, "Evaluating cell type annotations in single-cell omics in the absence of ground truth," bioRxiv 2026, [10.64898/2026.06.10.731285](https://doi.org/10.64898/2026.06.10.731285); package [github.com/carmonalab/scTypeEval](https://github.com/carmonalab/scTypeEval) (Bioconductor); benchmark code [carmonalab/ISC_benchmark_reproducibility](https://github.com/carmonalab/ISC_benchmark_reproducibility). Source of ISCG / ISCL / RCM, the 0.74 / 0.45 guide thresholds and the four refinement regimes; this package is a pseudobulk-level Python re-implementation (Spearman nearest-profile classifier in place of SingleR). `[preprint]`
+- **Zhu et al. 2026** - "Benchmarking cell type annotation in spatial transcriptomics," bioRxiv [10.64898/2026.06.16.732716](https://www.biorxiv.org/content/10.64898/2026.06.16.732716v1.full) (ECS, AvgBIO, hierarchical accuracy, marker-program fidelity; accuracy ≠ fidelity).
+- **SpatialQM** - Center for Spatial OMICs, [github.com/Center-for-Spatial-OMICs/SpatialQM](https://github.com/Center-for-Spatial-OMICs/SpatialQM) (Moran's I gene-vs-control + signal-quality metrics); published with the Spatial Touchstone study, Plummer et al., *Nat Biotechnol* 2025, [10.1038/s41587-025-02811-9](https://doi.org/10.1038/s41587-025-02811-9).
+- **OpenProblems** - [task_spatial_decomposition](https://github.com/openproblems-bio/task_spatial_decomposition) (deconvolution R² / JSD).
+- **SegTraQ** - Lazic et al. (EMBL / UZH), segmentation and transcript-assignment QC, [github.com/LazDaria/SegTraQ](https://github.com/LazDaria/SegTraQ) (MIT). Source of `neighbor_contamination` (its `contamination_strength`, re-implemented vectorized on an AnnData), the `<= 5 %` cut of `nmp(score="raw")` (`markers_from_reference`; its other-type floor is 0.1 plus a DE step, ours 0.25) and the shared-marker exclusion in MECR / CRISP. Its segmentation modules (border admixture, transcript positions, z-layer overlap) need transcripts + polygons: run SegTraQ itself on the SpatialData. `[tool]`
+- **CRISP** - Rose et al., "CRISP enables comparisons of image-based spatial transcriptomic segmentation quality across ten organs," bioRxiv 2026, [10.64898/2026.04.16.718947](https://doi.org/10.64898/2026.04.16.718947); code [github.com/santangelo-lab/CRISP](https://github.com/santangelo-lab/CRISP) (MIT). Source of the CRISP purity rule and formula (`crisp_purity` detects at > 0 counts, so its values are not comparable to published CRISP scores). `[preprint]`
+- **txsim** - [github.com/theislab/txsim](https://github.com/theislab/txsim): reference implementation of Salas et al.'s NMP (`negative_marker_purity_reads`) and of co-expression similarity. `nmp` (default `score="salas"`) and `coexpression_similarity` are re-implemented from the definitions (txsim has no licence; it was run only to build the goldens). `[tool]`
 - Classic metric definitions: ARI (Hubert & Arabie 1985), AMI/NMI (Vinh et al. 2010), silhouette (Rousseeuw 1987), ECS (Gates & Ahn 2019).
 
 This package re-implements/consolidates metrics from those tools in Python; please **cite the
@@ -154,7 +154,7 @@ original sources** in publications, not just this package.
 
 ## Status
 
-`v0.8.0`, experimental. Several thresholds/metrics in the catalog are flagged provisional —
+`v0.8.0`, experimental. Several thresholds/metrics in the catalog are flagged provisional -
 version accordingly. Tests: `pip install -e ".[spatial,dev]" && pytest`.
 
 ## License

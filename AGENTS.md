@@ -7,7 +7,7 @@ Public Python library for reference-based and reference-free spatial cell-type a
 - Check `git worktree list` and `git status` before editing; undo local commits with `git reset --soft HEAD~1` rather than destructive resets, and keep pre-commit checks enabled.
 
 ## Verification and Contracts
-- Run the test suite: `./.pixi/envs/default/bin/python -m pytest -q`
+- Run tests and lint from an environment with `.[dev]` installed (setup: `CONTRIBUTING.md`): `pytest -q` and `ruff check src tests benchmarks`. In a worktree, prefix `PYTHONPATH=$PWD/src` so a non-editable install does not shadow the tree under test.
 - Keep augmentation contract caveats explicitly documented (`contract_type`, `detail` / `role`, `notes`) in `benchmarks/augmentation/results/contract_report.csv`.
 - Preserve assertion coverage in contract and metric regression tests.
 - Prose standard: use ASCII hyphens (`-`), no Unicode em-dashes.

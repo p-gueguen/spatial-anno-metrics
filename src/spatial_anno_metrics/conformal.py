@@ -598,7 +598,8 @@ def _bh(p):
 
 def conformal_novelty(X_query, X_ref, *, method: str = "pca", fdr: float = _thr("conformal", "novelty_fdr"),
                       n_components: int = _thr("conformal", "novelty_n_components"),
-                      frac_train: float = _thr("conformal", "novelty_frac_train"), seed: int = 0) -> dict:
+                      frac_train: float = _thr("conformal", "novelty_frac_train"), seed: int = 0,
+                      is_novel=None) -> dict:
     """Conformal novelty p-values for query cells in the reference's feature space, BH-adjusted.
 
     Outlier detection with conformal p-values (Bates et al. 2023, Ann Stat, doi 10.1214/22-AOS2244): a share
@@ -608,10 +609,16 @@ def conformal_novelty(X_query, X_ref, *, method: str = "pca", fdr: float = _thr(
     novel - **provided non-novel query cells are exchangeable with the reference cells**. A depth or platform
     shift between reference and section breaks that, and known cells are then flagged too (as they empty
     conformal sets): feed features in which the shift is small and read a high novel share with that in mind.
-    On synthetic sections with one type left out of the reference (benchmarks/synthetic, check_conformal.csv),
-    log-normalised features of a 400-count reference flagged 85-100 % of known 150-count cells; binomially
-    thinning each reference cell to a depth drawn from the section's per-cell depths brought that to 0-2 %
-    (novel type: AUC 0.99, 85-99 % flagged, false-discovery proportion 0.05-0.10 at ``fdr`` 0.1).
+
+    **Realistic-world detection cliff:** Because conformal p-values have finite-sample floor
+    ``1 / (n_cal + 1)``, unadapted BH at level ``fdr`` over ``n_q`` query cells cannot flag a single cell
+    unless at least ``k_min_bh = ceil(n_q / (fdr * (n_cal + 1)))`` query cells exceed ``max(s_cal)``. On
+    heavy-tailed, depth-heterogeneous realistic datasets (where raw PCA reconstruction residuals correlate
+    negatively with library size, ``corr = -0.50`` to ``-0.70``), this yields 0 % BH-10 % recall even when
+    nonconformity score ranking achieves AUROC 0.83-0.90 (and is mathematically impossible whenever the novel
+    population has fewer than ``k_min_bh`` cells). Always read ranking metrics (``ranking_auroc`` /
+    ``ranking_auprc`` when ``is_novel`` is supplied) separately from BH-FDR calling (``qvalues <= fdr``), and
+    inspect ``summary["k_min_bh"]`` alongside ``summary["min_attainable_p"]``.
 
     Parameters
     ----------
@@ -630,14 +637,19 @@ def conformal_novelty(X_query, X_ref, *, method: str = "pca", fdr: float = _thr(
         Share of the reference that fits the score; the rest calibrates the p-values.
     seed : int
         Seed of the train/calibration split and of the isolation forest.
+    is_novel : array-like of bool, shape (n_q,), optional
+        Optional binary ground-truth novelty mask. When supplied and containing both classes, computes
+        ``ranking_auroc`` and ``ranking_auprc`` from the raw nonconformity scores in ``summary``.
 
     Returns
     -------
     dict
         ``{status, pvalues, qvalues, novel, score, summary: {n_novel, frac_novel, fdr, method, n_train,
-        n_calibration, min_attainable_p}}``. ``novel`` is ``qvalues <= fdr``. Fewer than 2 training or 1
-        calibration reference cells is a skip.
+        n_calibration, n_query, min_attainable_p, k_min_bh, [ranking_auroc, ranking_auprc]}}``. ``novel`` is
+        ``qvalues <= fdr``. Fewer than 2 training or 1 calibration reference cells is a skip.
     """
+    import math
+
     if method not in ("pca", "iforest"):
         raise ValueError(f"method must be 'pca' or 'iforest', got {method!r}")
     if not 0.0 < frac_train < 1.0:
@@ -658,6 +670,11 @@ def conformal_novelty(X_query, X_ref, *, method: str = "pca", fdr: float = _thr(
         raise ValueError(f"X_query {Xq.shape} and X_ref {Xr.shape} must be 2D matrices with >= 1 feature")
     if Xq.shape[1] != Xr.shape[1]:
         raise ValueError(f"X_query has {Xq.shape[1]} features, X_ref {Xr.shape[1]}: use the same features")
+    y_nov = None
+    if is_novel is not None:
+        y_nov = np.asarray(is_novel, dtype=bool)
+        if y_nov.ndim != 1 or y_nov.shape[0] != Xq.shape[0]:
+            raise ValueError(f"is_novel must be 1D of length {Xq.shape[0]}, got shape {y_nov.shape}")
     n_ref = Xr.shape[0]
     perm = np.random.default_rng(seed).permutation(n_ref)
     n_tr = int(round(frac_train * n_ref))
@@ -700,7 +717,26 @@ def conformal_novelty(X_query, X_ref, *, method: str = "pca", fdr: float = _thr(
     p = _conformal_pvalues(score(cal), s_q)
     q = _bh(p) if len(p) else p
     novel = q <= fdr
-    return {"status": "ok", "pvalues": p, "qvalues": q, "novel": novel, "score": s_q,
-            "summary": {"n_novel": int(novel.sum()), "frac_novel": float(novel.mean()) if len(novel) else float("nan"),
-                        "fdr": fdr, "method": method, "n_train": int(n_train), "n_calibration": int(n_cal),
-                        "min_attainable_p": 1.0 / (n_cal + 1)}}
+    n_q = int(Xq.shape[0])
+    k_min_bh = int(math.ceil(n_q / (fdr * (n_cal + 1)))) if n_q > 0 else 0
+    summary = {
+        "n_novel": int(novel.sum()),
+        "frac_novel": float(novel.mean()) if len(novel) else float("nan"),
+        "fdr": fdr,
+        "method": method,
+        "n_train": int(n_train),
+        "n_calibration": int(n_cal),
+        "n_query": n_q,
+        "min_attainable_p": 1.0 / (n_cal + 1),
+        "k_min_bh": k_min_bh,
+    }
+    if y_nov is not None:
+        if y_nov.any() and (~y_nov).any():
+            from sklearn.metrics import average_precision_score, roc_auc_score
+
+            summary["ranking_auroc"] = float(roc_auc_score(y_nov, s_q))
+            summary["ranking_auprc"] = float(average_precision_score(y_nov, s_q))
+        else:
+            summary["ranking_auroc"] = float("nan")
+            summary["ranking_auprc"] = float("nan")
+    return {"status": "ok", "pvalues": p, "qvalues": q, "novel": novel, "score": s_q, "summary": summary}

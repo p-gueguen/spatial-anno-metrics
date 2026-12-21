@@ -158,7 +158,7 @@ METRIC_CONTRACTS: dict[str, dict[str, Any]] = {
         "known_caveats": {
             "over_split": "AUROC can remain flat when random halves keep markers.",
             "ambient": "Mild drop (< rel_tol=0.02) below ambient=0.3 when marker rank order survives.",
-            "depth_loss": "Rank-based marker AUROC stays flat (< rel_tol=0.02) under 75% thinning when markers have high SNR.",
+            "depth_loss": "Rank-based marker AUROC degrades measurably under 50-75% thinning (-3.7% to -7.2% on real cohorts) as low-count marker dropout breaks rank order.",
         },
     },
     "pmp": {
@@ -356,6 +356,523 @@ METRIC_CONTRACTS: dict[str, dict[str, Any]] = {
         },
         "must_not_degrade": {},
         "known_caveats": {},
+    },
+    # --- Tier A v2 expansions (25 uncontracted public metrics) ---
+    "smooth_ece": {
+        "orientation": -1,
+        "must_detect": {
+            "depth_loss": [0.0, 0.25, 0.5, 0.75],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "ambient": "Direction depends on baseline over- vs under-confidence under additive noise.",
+        },
+    },
+    "signed_cal_bias_abs": {
+        "orientation": -1,
+        "must_detect": {},
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "depth_loss": "Mean confidence and accuracy can shift together and cancel signed bias.",
+            "ambient": "Direction depends on baseline calibration regime.",
+        },
+    },
+    "multiclass_brier_skill_score": {
+        "orientation": 1,
+        "must_detect": {
+            "depth_loss": [0.0, 0.25, 0.5, 0.75],
+            "ambient": [0.0, 0.05, 0.15, 0.3],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "merge": "Returns NaN if truth collapses to 1 class.",
+        },
+    },
+    "binary_top1_brier": {
+        "orientation": -1,
+        "must_detect": {
+            "depth_loss": [0.0, 0.25, 0.5, 0.75],
+            "ambient": [0.0, 0.05, 0.15, 0.3],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {},
+    },
+    "crisp_purity": {
+        "orientation": 1,
+        "must_detect": {
+            "spillover": [0.0, 0.1, 0.2, 0.4],
+            "ambient": [0.0, 0.05, 0.15, 0.3],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+            "merge": [0, 1, 2],
+            "over_split": [0, 1, 2],
+            "type_swap": [0, 1, 2],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "depth_loss": "Thinning removes rare off-target detections first, raising raw crisp_purity; inspect vs_null.",
+        },
+    },
+    "mecr": {
+        "orientation": -1,
+        "must_detect": {
+            "spillover": [0.0, 0.1, 0.2, 0.4],
+            "ambient": [0.0, 0.05, 0.15, 0.3],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+            "merge": [0, 1, 2],
+            "over_split": [0, 1, 2],
+            "type_swap": [0, 1, 2],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "depth_loss": "Thinning removes rare co-detections first, pulling raw MECR toward 0; inspect vs_null.",
+        },
+    },
+    "ncp": {
+        "orientation": 1,
+        "must_detect": {
+            "ambient": [0.0, 0.05, 0.15, 0.3],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+            "merge": [0, 1, 2],
+            "over_split": [0, 1, 2],
+            "type_swap": [0, 1, 2],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "spillover": "Requires a spatial cohort paired with a reference.",
+            "depth_loss": "Lower co-detection can inflate apparent non-coexpression preservation.",
+        },
+    },
+    "coexpression_similarity": {
+        "orientation": 1,
+        "must_detect": {},
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "depth_loss": "Dropout attenuates gene-gene correlations.",
+            "ambient": "Monotonic (rho=0.80) but sub-1% effect across all gene pairs at alpha<=0.3 because most gene pairs are uncorrelated.",
+            "label_noise": "Monotonic (rho=0.80) but sub-1% effect averaged across all 2000-gene pairs because sparse near-zero pairs dominate the mean.",
+        },
+    },
+    "spatial_ari": {
+        "orientation": 1,
+        "must_detect": {
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+            "merge": [0, 1, 2],
+            "sibling_confusion": [0.0, 0.2, 0.5, 0.8],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "depth_loss": [0.0, 0.25, 0.5, 0.75],
+            "ambient": [0.0, 0.05, 0.15, 0.3],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "coord_shuffle": "Alters pair distances used by spatial weighting.",
+            "type_swap": "Full 100% bijective swap preserves partition similarity; partial swap degrades.",
+            "patch_error": "Monotonic (rho=1.0) but compact single-type patch flips move spARI by ~1-2% (below rel_tol=0.02 when the perturbed type is a small fraction of cells).",
+        },
+    },
+    "neighbor_contamination": {
+        "orientation": -1,
+        "must_detect": {
+            "spillover": [0.0, 0.1, 0.2, 0.4],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "ambient": "Raises raw contamination uniformly while excess stays near 0.",
+            "coord_shuffle": "Collapses adjacency spillover contrast toward 0.",
+            "depth_loss": "Reduces evaluable border cells and marker detections.",
+            "merge": "Drops merged labels lacking marker sets.",
+            "panel_growth": "Adding non-marker genes increases total cell counts in the per-cell denominator, mechanically diluting raw contamination.",
+        },
+    },
+    "neighborhood_sanity": {
+        "orientation": 1,
+        "must_detect": {
+            "coord_shuffle": [0.0, 0.25, 0.5, 1.0],
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "depth_loss": [0.0, 0.25, 0.5, 0.75],
+            "ambient": [0.0, 0.05, 0.15, 0.3],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "infiltration": "Lowers self-enrichment for correctly labeled infiltrating cells.",
+            "merge": "Can rise when adjacent cell types are merged.",
+            "patch_error": "Mild/blind on compact border patches.",
+        },
+    },
+    "isolated_label.asw": {
+        "orientation": 1,
+        "must_detect": {
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+            "over_split": [0, 1, 2],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+            "infiltration": [0.0, 0.25, 0.5, 0.8],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "depth_loss": "Drops only when baseline depth is shallow enough for thinning to merge clusters.",
+            "ambient": "Uniform Poisson ambient up to alpha=0.3 preserves well-separated PCA neighborhoods on high-SNR scRNA-seq; directional ambient_soup is tested in Tier B.",
+        },
+    },
+    "isolated_label.f1": {
+        "orientation": 1,
+        "must_detect": {
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+            "over_split": [0, 1, 2],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+            "infiltration": [0.0, 0.25, 0.5, 0.8],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "depth_loss": "Drops only when baseline depth is shallow enough for thinning to merge clusters.",
+            "ambient": "Uniform Poisson ambient up to alpha=0.3 preserves well-separated PCA neighborhoods on high-SNR scRNA-seq; directional ambient_soup is tested in Tier B.",
+        },
+    },
+    "clisi": {
+        "orientation": 1,
+        "must_detect": {
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+            "infiltration": [0.0, 0.25, 0.5, 0.8],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "merge": "Rises when neighboring embedding clusters are merged.",
+            "over_split": "Mild or variable effect depending on split fraction.",
+            "depth_loss": "Depends on baseline depth.",
+            "ambient": "Uniform Poisson ambient up to alpha=0.3 preserves well-separated PCA neighborhoods on high-SNR scRNA-seq; directional ambient_soup is tested in Tier B.",
+        },
+    },
+    "leiden_agreement.nmi": {
+        "orientation": 1,
+        "must_detect": {
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+            "over_split": [0, 1, 2],
+        },
+        "must_be_invariant": {
+            "coord_shuffle": [0.0, 0.5, 1.0],
+            "infiltration": [0.0, 0.25, 0.5, 0.8],
+        },
+        "must_not_degrade": {
+            "nuisance_shuffle": [0, 1, 2],
+        },
+        "known_caveats": {
+            "ambient": "Mild drop when graph structure survives low ambient noise.",
+            "merge": "Can stay high when merged types share a single cluster.",
+        },
+    },
+    "kmeans_agreement.nmi": {
+        "orientation": 1,
+        "must_detect": {
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+        },
+        "must_be_invariant": {
+            "coord_shuffle": [0.0, 0.5, 1.0],
+            "infiltration": [0.0, 0.25, 0.5, 0.8],
+        },
+        "must_not_degrade": {
+            "nuisance_shuffle": [0, 1, 2],
+        },
+        "known_caveats": {
+            "ambient": "Mild drop when embedding structure survives low ambient noise.",
+            "merge": "Can stay high when merged types share one cluster.",
+            "over_split": "Monotonic (rho=1.0, delta ~0.05-0.06), but k-means initialization variance (sd0 ~0.028 -> noise thr ~0.125 at 5 seeds) masks small 1-2 type splits.",
+        },
+    },
+    "avg_bio": {
+        "orientation": 1,
+        "must_detect": {
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+            "merge": [0, 1, 2],
+            "over_split": [0, 1, 2],
+            "sibling_confusion": [0.0, 0.2, 0.5, 0.8],
+            "patch_error": [0.0, 0.2, 0.4, 0.6],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "type_swap": "Full 100% bijective swap leaves ARI/NMI=1.0; partial swap degrades.",
+            "depth_loss": "Degrades embedding ASW of true labels even when y_pred == y_true.",
+            "ambient": "Degrades embedding ASW of true labels even when y_pred == y_true.",
+        },
+    },
+    "ext.ecs": {
+        "orientation": 1,
+        "must_detect": {
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+            "merge": [0, 1, 2],
+            "over_split": [0, 1, 2],
+            "sibling_confusion": [0.0, 0.2, 0.5, 0.8],
+            "patch_error": [0.0, 0.2, 0.4, 0.6],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+            "depth_loss": [0.0, 0.25, 0.5, 0.75],
+            "ambient": [0.0, 0.05, 0.15, 0.3],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "type_swap": "Full 100% bijective swap is partition-invariant (ECS=1.0); partial swap degrades.",
+        },
+    },
+    "composition.l1": {
+        "orientation": -1,
+        "must_detect": {
+            "merge": [0, 1, 2],
+            "over_split": [0, 1, 2],
+            "sibling_confusion": [0.0, 0.2, 0.5, 0.8],
+            "patch_error": [0.0, 0.2, 0.4, 0.6],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+            "depth_loss": [0.0, 0.25, 0.5, 0.75],
+            "ambient": [0.0, 0.05, 0.15, 0.3],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "type_swap": "Symmetric swap of equal-sized types preserves composition.",
+            "label_noise": "Uniform flipping shifts proportions gently toward uniform.",
+        },
+    },
+    "composition.jsd": {
+        "orientation": -1,
+        "must_detect": {
+            "merge": [0, 1, 2],
+            "over_split": [0, 1, 2],
+            "sibling_confusion": [0.0, 0.2, 0.5, 0.8],
+            "patch_error": [0.0, 0.2, 0.4, 0.6],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+            "depth_loss": [0.0, 0.25, 0.5, 0.75],
+            "ambient": [0.0, 0.05, 0.15, 0.3],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "type_swap": "Symmetric swap of equal-sized types preserves composition.",
+            "label_noise": "Uniform flipping shifts proportions gently toward uniform.",
+        },
+    },
+    "marker_gene_overlap": {
+        "orientation": 1,
+        "must_detect": {
+            "type_swap": [0, 1, 2],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+            "infiltration": [0.0, 0.25, 0.5, 0.8],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "over_split": "Random halves retain top DE genes.",
+            "merge": "Drops merged labels without marker sets.",
+            "depth_loss": "Top-N DE rank order can survive high SNR.",
+            "ambient": "Top-N DE rank order can survive high SNR.",
+            "label_noise": "Uniform label noise scales (mu_in - mu_out) by (1 - p) across all genes, preserving DE rank order and sometimes increasing top-50 curated marker overlap on small panels (541 genes); type_swap breaks rank identity.",
+        },
+    },
+    "per_cell_conf.margin": {
+        "orientation": 1,
+        "must_detect": {
+            "spillover": [0.0, 0.1, 0.2, 0.4],
+            "depth_loss": [0.0, 0.25, 0.5, 0.75],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+            "merge": [0, 1, 2],
+            "over_split": [0, 1, 2],
+            "type_swap": [0, 1, 2],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "ambient": "Uniform additive ambient shifts cancel in raw-count top1-top2 margins (<2% drift at alpha<=0.3); directional ambient_soup is tested in Tier B.",
+        },
+    },
+    "per_cell_conf.entropy": {
+        "orientation": -1,
+        "must_detect": {
+            "spillover": [0.0, 0.1, 0.2, 0.4],
+            "depth_loss": [0.0, 0.25, 0.5, 0.75],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+            "merge": [0, 1, 2],
+            "over_split": [0, 1, 2],
+            "type_swap": [0, 1, 2],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "ambient": "Uniform additive ambient cancels in softmax(S - max(S)) differences and can slightly decrease entropy via raw-count variance; directional ambient_soup is tested in Tier B.",
+        },
+    },
+    "signal_qc.moran": {
+        "orientation": 1,
+        "must_detect": {
+            "coord_shuffle": [0.0, 0.25, 0.5, 1.0],
+            "ambient": [0.0, 0.05, 0.15, 0.3],
+            "depth_loss": [0.0, 0.25, 0.5, 0.75],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+            "merge": [0, 1, 2],
+            "over_split": [0, 1, 2],
+            "type_swap": [0, 1, 2],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "spillover": "Spatial smoothing increases Moran's I.",
+        },
+    },
+    "signal_qc.snr": {
+        "orientation": 1,
+        "must_detect": {
+            "ambient": [0.0, 0.05, 0.15, 0.3],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+            "merge": [0, 1, 2],
+            "over_split": [0, 1, 2],
+            "type_swap": [0, 1, 2],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "depth_loss": "Uniform thinning preserves pooled gene/control ratio in expectation.",
+        },
+    },
+    "signal_qc.sparsity": {
+        "orientation": -1,
+        "must_detect": {
+            "depth_loss": [0.0, 0.25, 0.5, 0.75],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+            "merge": [0, 1, 2],
+            "over_split": [0, 1, 2],
+            "type_swap": [0, 1, 2],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "ambient": "Additive non-zero noise decreases zero_fraction.",
+            "spillover": "Neighbor mixing decreases zero_fraction.",
+        },
+    },
+    "signal_qc.detection_entropy": {
+        "orientation": 1,
+        "must_detect": {},
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+            "merge": [0, 1, 2],
+            "over_split": [0, 1, 2],
+            "type_swap": [0, 1, 2],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "ambient": "Flattens transcript distribution and raises entropy.",
+            "spillover": "Neighbor mixing raises entropy.",
+            "depth_loss": "Shallow 1-gene cells clamp normalized entropy.",
+        },
+    },
+    "signal_qc.tx_per_area": {
+        "orientation": 1,
+        "must_detect": {
+            "depth_loss": [0.0, 0.25, 0.5, 0.75],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+            "merge": [0, 1, 2],
+            "over_split": [0, 1, 2],
+            "type_swap": [0, 1, 2],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "ambient": "Additive noise raises tx_per_area.",
+        },
+    },
+    "signal_qc.tx_per_cell": {
+        "orientation": 1,
+        "must_detect": {
+            "depth_loss": [0.0, 0.25, 0.5, 0.75],
+        },
+        "must_be_invariant": {
+            "nuisance_shuffle": [0, 1, 2],
+            "coord_shuffle": [0.0, 0.5, 1.0],
+            "label_noise": [0.0, 0.1, 0.25, 0.5],
+            "merge": [0, 1, 2],
+            "over_split": [0, 1, 2],
+            "type_swap": [0, 1, 2],
+        },
+        "must_not_degrade": {},
+        "known_caveats": {
+            "ambient": "Additive noise raises tx_per_cell.",
+            "panel_growth": "Appended genes raise tx_per_cell.",
+        },
     },
 }
 
@@ -768,14 +1285,43 @@ def perturb_anndata(
     return a
 
 
-def _prereqs_met(adata: Any, perturbation: str, sample_key: str | None) -> tuple[bool, str | None]:
+def _prereqs_met(
+    adata: Any,
+    perturbation: str,
+    sample_key: str | None,
+    label_key: str | None = None,
+) -> tuple[bool, str | None]:
     reqs = AUGMENTATIONS[perturbation]["requires"]
+    if "labels" in reqs and (not label_key or label_key not in adata.obs):
+        return False, f"missing obs[{label_key!r}]"
     if "spatial" in reqs and "spatial" not in adata.obsm:
         return False, "missing obsm['spatial']"
     if "sample" in reqs:
         if not sample_key or sample_key not in adata.obs or adata.obs[sample_key].nunique() < 2:
             return False, "missing >=2 samples in obs[sample_key]"
     return True, None
+
+
+def _accepts_seed(fn: Callable[..., Any]) -> bool:
+    """Return True if evaluator callable accepts a ``seed`` keyword argument."""
+    import inspect
+
+    try:
+        sig = inspect.signature(fn)
+    except (TypeError, ValueError):
+        return False
+    return "seed" in sig.parameters or any(
+        p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
+    )
+
+
+def _is_deterministic_step(pert: str, lv: float) -> bool:
+    """Return True when ``perturb_anndata`` does not consume RNG at ``(pert, lv)``."""
+    if float(lv) == 0.0:
+        return True
+    if pert in ("merge", "patch_error"):
+        return True
+    return pert == "type_swap" and float(lv) >= 1.0
 
 
 def _score_one(
@@ -787,23 +1333,35 @@ def _score_one(
     min_rho: float,
     rel_tol: float,
     abs_tol: float,
+    abs_floor: float = 1e-3,
     caveat: str | None,
 ) -> dict[str, Any]:
-    from scipy.stats import spearmanr
+    from scipy.stats import spearmanr, t as student_t
 
     m = values.groupby(level=0).agg(["mean", "std"]).reindex(levels)
     if m["mean"].isna().all():
         return {
-            "verdict": "skipped" if role != "must_detect" else "skipped",
+            "verdict": "skipped",
             "v0": np.nan,
             "v_end": np.nan,
             "rho": np.nan,
             "threshold": np.nan,
             "first_level": None,
+            "sd0": np.nan,
+            "mad0": np.nan,
+            "n_seeds": 0,
+            "thr_source": "skipped",
             "detail": caveat or "all metric values NaN",
         }
     v0 = float(m["mean"].iloc[0])
     v_end = float(m["mean"].iloc[-1]) if pd.notna(m["mean"].iloc[-1]) else np.nan
+    base_raw = values.loc[levels[0]]
+    base_vals = (
+        base_raw.dropna().to_numpy(dtype=np.float64)
+        if isinstance(base_raw, pd.Series)
+        else (np.array([float(base_raw)], dtype=np.float64) if pd.notna(base_raw) else np.array([], dtype=np.float64))
+    )
+    n_seeds = int(base_vals.size)
     if not np.isfinite(v0):
         return {
             "verdict": "caveat_observed" if role == "known_caveat" else "fail_nan",
@@ -812,6 +1370,10 @@ def _score_one(
             "rho": np.nan,
             "threshold": np.nan,
             "first_level": None,
+            "sd0": np.nan,
+            "mad0": np.nan,
+            "n_seeds": n_seeds,
+            "thr_source": "nan_baseline",
             "detail": caveat or "baseline v0 is NaN",
         }
     if len(levels) > 1 and m["mean"].iloc[1:].isna().all() and role in ("must_be_invariant", "must_not_degrade"):
@@ -822,13 +1384,30 @@ def _score_one(
             "rho": np.nan,
             "threshold": np.nan,
             "first_level": levels[1],
+            "sd0": float(np.std(base_vals, ddof=1)) if n_seeds >= 2 else 0.0,
+            "mad0": float(np.median(np.abs(base_vals - np.median(base_vals)))) if n_seeds >= 2 else 0.0,
+            "n_seeds": n_seeds,
+            "thr_source": "nan_perturbed",
             "detail": caveat or "all perturbed values degraded to NaN",
         }
-    sd0 = float(np.nan_to_num(m["std"].iloc[0]))
+    sd0 = float(np.std(base_vals, ddof=1)) if n_seeds >= 2 else 0.0
+    mad0 = float(np.median(np.abs(base_vals - np.median(base_vals)))) if n_seeds >= 2 else 0.0
+    t_crit = float(student_t.ppf(0.995, df=n_seeds - 1)) if (n_seeds >= 2 and sd0 > 0.0) else 0.0
+    thr_noise = max(t_crit * sd0, 3.0 * 1.4826 * mad0)
+    thr_rel = rel_tol * max(abs(v0), 1e-3)
+    floor = float(abs_floor)
     o = orientation or 1
     bad = -o * (m["mean"] - v0)
-    thr = max(3.0 * sd0, rel_tol * max(abs(v0), 1e-3), 1e-6)
+    thr = max(thr_noise, thr_rel, floor)
     degrade_thr = max(thr, float(abs_tol))
+    if role == "must_not_degrade" and degrade_thr > thr:
+        thr_source = "abs_tol"
+    elif thr_noise > 0.0 and thr_noise >= max(thr_rel, floor):
+        thr_source = "noise"
+    elif thr_rel >= floor:
+        thr_source = "rel_tol"
+    else:
+        thr_source = "abs_floor"
     ok = ~bad.isna()
     if ok.sum() > 2 and np.nanstd(bad[ok]) > 0:
         rho = float(spearmanr(np.arange(ok.sum()), bad[ok].to_numpy())[0])
@@ -862,17 +1441,21 @@ def _score_one(
         "rho": rho,
         "threshold": report_thr,
         "first_level": first_lv,
+        "sd0": sd0,
+        "mad0": mad0,
+        "n_seeds": n_seeds,
+        "thr_source": thr_source,
         "detail": caveat or "",
     }
 
 
 def verify_metric_contracts(
     adata: Any,
-    evaluators: Mapping[str, Callable[[Any, Any | None], Mapping[str, Any]]],
+    evaluators: Mapping[str, Callable[..., Mapping[str, Any]]],
     contracts: Mapping[str, Mapping[str, Any]] | None = None,
     *,
     reference: Any | None = None,
-    seeds: Sequence[int] = (0, 1),
+    seeds: Sequence[int] = (0, 1, 2, 3, 4),
     label_key: str = "cell_type",
     sample_key: str | None = None,
     layer: str | None = "counts",
@@ -880,6 +1463,7 @@ def verify_metric_contracts(
     min_rho: float = 0.8,
     rel_tol: float = 0.02,
     abs_tol: float = 0.01,
+    abs_floor: float = 1e-3,
     perturbation_kwargs: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Verify metric behaviors against controlled perturbations on any dataset.
@@ -889,14 +1473,16 @@ def verify_metric_contracts(
     adata
         Dataset to perturb and score.
     evaluators
-        Mapping from evaluator name to ``fn(adata_perturbed, reference) -> {metric_name: value}``.
+        Mapping from evaluator name to ``fn(adata_perturbed, reference) -> {metric_name: value}``
+        (or optionally ``fn(adata_perturbed, reference, seed=seed)`` to receive RNG seeds for
+        stochastic metrics).
     contracts
         Contract specifications keyed by metric name. Defaults to :data:`METRIC_CONTRACTS` filtered
         to metrics returned by at least one evaluator on the unperturbed input.
     reference
         Optional matched reference ``AnnData`` passed untouched to each evaluator.
     seeds
-        Random seeds per perturbation level.
+        Random seeds per perturbation level (defaults to 5 seeds for stable baseline dispersion).
     label_key
         Column in ``adata.obs`` holding cell-type labels.
     sample_key
@@ -908,7 +1494,11 @@ def verify_metric_contracts(
     min_rho
         Minimum Spearman monotonicity required for ``"must_detect"`` checks.
     rel_tol
-        Relative baseline fraction for significance threshold ``max(3*sd0, rel_tol*max(|v0|, 1e-3))``.
+        Relative baseline fraction for significance threshold ``rel_tol * max(|v0|, 1e-3)``.
+    abs_tol
+        Absolute degradation tolerance for ``"must_not_degrade"`` checks.
+    abs_floor
+        Absolute minimum threshold floor preventing hair-trigger false alarms near ``v0 = 0``.
     perturbation_kwargs
         Optional per-perturbation extra keyword arguments forwarded to :func:`perturb_anndata`.
 
@@ -922,10 +1512,12 @@ def verify_metric_contracts(
     if not evaluators:
         return {"status": "skipped", "reason": "no evaluators provided"}
 
+    eval_items = [(name, fn, _accepts_seed(fn)) for name, fn in evaluators.items()]
+
     # Probe baseline metrics cleanly so contracts apply only to active metrics
     base_metrics: dict[str, float] = {}
-    for fn in evaluators.values():
-        out = fn(adata, reference)
+    for _, fn, wants_seed in eval_items:
+        out = fn(adata, reference, seed=int(seeds[0])) if (wants_seed and seeds) else fn(adata, reference)
         for k, v in out.items():
             base_metrics[k] = np.nan if v is None else float(v)
 
@@ -951,28 +1543,54 @@ def verify_metric_contracts(
     skipped_perts: dict[str, str] = {}
     p_kw = perturbation_kwargs or {}
     for pert, levels in schedule.items():
-        ok, reason = _prereqs_met(adata, pert, sample_key)
+        ok, reason = _prereqs_met(adata, pert, sample_key, label_key=label_key)
         if not ok:
             skipped_perts[pert] = reason or "prerequisites not met"
             continue
         for lv in sorted(levels):
-            for seed in seeds:
+            if _is_deterministic_step(pert, lv):
                 aug = perturb_anndata(
                     adata,
                     pert,
                     lv,
-                    seed=int(seed),
+                    seed=int(seeds[0]) if seeds else 0,
                     label_key=label_key,
                     sample_key=sample_key,
                     layer=layer,
                     recompute_pca=recompute_pca,
                     **dict(p_kw.get(pert, {})),
                 )
-                for fn in evaluators.values():
-                    out = fn(aug, reference)
-                    for m, v in out.items():
-                        if m in active_specs:
-                            rows.append((pert, lv, int(seed), m, np.nan if v is None else float(v)))
+                for _, fn, wants_seed in eval_items:
+                    if wants_seed:
+                        for seed in seeds:
+                            out = fn(aug, reference, seed=int(seed))
+                            for m, v in out.items():
+                                if m in active_specs:
+                                    rows.append((pert, lv, int(seed), m, np.nan if v is None else float(v)))
+                    else:
+                        out = fn(aug, reference)
+                        for seed in seeds:
+                            for m, v in out.items():
+                                if m in active_specs:
+                                    rows.append((pert, lv, int(seed), m, np.nan if v is None else float(v)))
+            else:
+                for seed in seeds:
+                    aug = perturb_anndata(
+                        adata,
+                        pert,
+                        lv,
+                        seed=int(seed),
+                        label_key=label_key,
+                        sample_key=sample_key,
+                        layer=layer,
+                        recompute_pca=recompute_pca,
+                        **dict(p_kw.get(pert, {})),
+                    )
+                    for _, fn, wants_seed in eval_items:
+                        out = fn(aug, reference, seed=int(seed)) if wants_seed else fn(aug, reference)
+                        for m, v in out.items():
+                            if m in active_specs:
+                                rows.append((pert, lv, int(seed), m, np.nan if v is None else float(v)))
 
     val_df = pd.DataFrame(rows, columns=["perturbation", "level", "seed", "metric", "value"])
     summary_rows = []
@@ -1006,6 +1624,10 @@ def verify_metric_contracts(
                         "rho": np.nan,
                         "threshold": np.nan,
                         "first_level": None,
+                        "sd0": np.nan,
+                        "mad0": np.nan,
+                        "n_seeds": 0,
+                        "thr_source": "skipped",
                         "detail": skipped_perts[pert],
                     }
                 )
@@ -1019,6 +1641,7 @@ def verify_metric_contracts(
                 min_rho=min_rho,
                 rel_tol=rel_tol,
                 abs_tol=abs_tol,
+                abs_floor=abs_floor,
                 caveat=note,
             )
             summary_rows.append({"metric": metric, "perturbation": pert, "role": role, **res})

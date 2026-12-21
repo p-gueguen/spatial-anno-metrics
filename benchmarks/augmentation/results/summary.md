@@ -1,12 +1,18 @@
-# Metric Augmentation & Behavioral Contract Report
+# Metric Augmentation & Behavioral Contract Report (v2 Tier A)
 
-## Cohort Summary
+## Cohort Summary (Stratified by Ground-Truth Independence Class)
 
-| dataset | status | n_checks | n_passed | n_failed | n_caveats | n_skipped |
-|---|---|---|---|---|---|---|
-| xenium_breast_golden | ok | 77 | 57 | 0 | 20 | 0 |
-| yerly2022_bcc_split | ok | 63 | 37 | 0 | 11 | 15 |
-| merfish_bregma4_allen_proxy | ok | 55 | 41 | 0 | 14 | 0 |
+### `same_modality_expert`
+
+| dataset | independence_class | tier | status | n_checks | n_passed | n_failed | n_caveats | n_skipped |
+|---|---|---|---|---|---|---|---|---|
+| xenium_breast_golden | same_modality_expert | tier_a | ok | 237 | 181 | 0 | 56 | 0 |
+| yerly2022_bcc_split | same_modality_expert | tier_a | ok | 242 | 133 | 0 | 54 | 55 |
+| yerly2022_bcc_full7 | same_modality_expert | tier_a | failed | 220 | 119 | 1 | 49 | 51 |
+
+## Orchestrator Smoke Checks
+
+- All `annotation_quality` and `run_signal_qc` smoke assertions passed.
 
 ## Top 5 Highest-ROI OpenProblems Dataset Picks
 
@@ -20,200 +26,704 @@
 
 ## Per-Contract Verdicts
 
-| dataset | metric | perturbation | role | verdict | v0 | v_end | rho | first_level |
-|---|---|---|---|---|---|---|---|---|
-| xenium_breast_golden | ext.macro_f1 | label_noise | must_detect | pass | 1.0000 | 0.4432 | 1.0000 | 0.1000 |
-| xenium_breast_golden | ext.macro_f1 | merge | must_detect | pass | 1.0000 | 0.3333 | 1.0000 | 1.0000 |
-| xenium_breast_golden | ext.macro_f1 | type_swap | must_detect | pass | 1.0000 | 0.3333 | 1.0000 | 1.0000 |
-| xenium_breast_golden | ext.macro_f1 | sibling_confusion | must_detect | pass | 1.0000 | 0.8801 | 1.0000 | 0.2000 |
-| xenium_breast_golden | ext.macro_f1 | patch_error | must_detect | pass | 1.0000 | 0.9205 | 1.0000 | 0.2000 |
-| xenium_breast_golden | ext.macro_f1 | nuisance_shuffle | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | nan |
-| xenium_breast_golden | ext.macro_f1 | coord_shuffle | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | nan |
-| xenium_breast_golden | ext.macro_f1 | depth_loss | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | nan |
-| xenium_breast_golden | ext.macro_f1 | ambient | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | nan |
-| xenium_breast_golden | fid.mean_auc | label_noise | must_detect | pass | 0.9605 | 0.6616 | 1.0000 | 0.1000 |
-| xenium_breast_golden | fid.mean_auc | nuisance_shuffle | must_be_invariant | pass | 0.9605 | 0.9605 | 0.0000 | nan |
-| xenium_breast_golden | fid.mean_auc | coord_shuffle | must_be_invariant | pass | 0.9605 | 0.9605 | 0.0000 | nan |
-| xenium_breast_golden | fid.mean_auc | infiltration | must_be_invariant | pass | 0.9605 | 0.9605 | 0.0000 | nan |
-| xenium_breast_golden | fid.mean_auc | over_split | known_caveat | caveat_observed | 0.9605 | 0.9592 | 0.5000 | nan |
-| xenium_breast_golden | fid.mean_auc | ambient | known_caveat | caveat_observed | 0.9605 | 0.9514 | 1.0000 | nan |
-| xenium_breast_golden | fid.mean_auc | depth_loss | known_caveat | caveat_observed | 0.9605 | 0.8881 | 1.0000 | 0.5000 |
-| xenium_breast_golden | pmp | label_noise | must_detect | pass | 0.6704 | 0.3684 | 1.0000 | 0.1000 |
-| xenium_breast_golden | pmp | ambient | must_detect | pass | 0.6704 | 0.5376 | 1.0000 | 0.0500 |
-| xenium_breast_golden | pmp | nuisance_shuffle | must_be_invariant | pass | 0.6704 | 0.6704 | 0.0000 | nan |
-| xenium_breast_golden | pmp | coord_shuffle | must_be_invariant | pass | 0.6704 | 0.6704 | 0.0000 | nan |
-| xenium_breast_golden | pmp | spillover | known_caveat | caveat_observed | 0.6704 | 0.5788 | 1.0000 | 0.1000 |
-| xenium_breast_golden | pmp | depth_loss | known_caveat | caveat_observed | 0.6704 | 0.6717 | -0.8000 | nan |
-| xenium_breast_golden | resid_moran.explained | label_noise | must_detect | pass | 0.5007 | 0.0976 | 1.0000 | 0.1000 |
-| xenium_breast_golden | resid_moran.explained | merge | must_detect | pass | 0.5007 | 0.2704 | 1.0000 | 1.0000 |
-| xenium_breast_golden | resid_moran.explained | nuisance_shuffle | must_be_invariant | pass | 0.5007 | 0.5007 | 0.8660 | nan |
-| xenium_breast_golden | resid_moran.explained | infiltration | known_caveat | caveat_observed | 0.5007 | nan | 0.5000 | 0.2500 |
-| xenium_breast_golden | resid_moran.explained | coord_shuffle | known_caveat | caveat_observed | 0.5007 | nan | 0.0000 | nan |
-| xenium_breast_golden | resid_moran.residual | label_noise | must_detect | pass | 0.0496 | 0.0896 | 1.0000 | 0.1000 |
-| xenium_breast_golden | resid_moran.residual | merge | must_detect | pass | 0.0496 | 0.0724 | 1.0000 | 1.0000 |
-| xenium_breast_golden | resid_moran.residual | spillover | must_detect | pass | 0.0496 | 0.1334 | 1.0000 | 0.1000 |
-| xenium_breast_golden | resid_moran.residual | nuisance_shuffle | must_be_invariant | pass | 0.0496 | 0.0496 | -0.8660 | nan |
-| xenium_breast_golden | resid_moran.residual | infiltration | must_not_degrade | pass | 0.0496 | 0.0268 | -1.0000 | nan |
-| xenium_breast_golden | resid_moran.residual | coord_shuffle | known_caveat | caveat_observed | 0.0496 | -0.0015 | -1.0000 | nan |
-| xenium_breast_golden | sc.mean_coherence | label_noise | must_detect | pass | 0.4724 | 0.2152 | 1.0000 | 0.1000 |
-| xenium_breast_golden | sc.mean_coherence | coord_shuffle | must_detect | pass | 0.4724 | 0.2345 | 1.0000 | 0.2500 |
-| xenium_breast_golden | sc.mean_coherence | nuisance_shuffle | must_be_invariant | pass | 0.4724 | 0.4725 | -0.8660 | nan |
-| xenium_breast_golden | sc.mean_coherence | depth_loss | must_be_invariant | pass | 0.4724 | 0.4724 | 0.0000 | nan |
-| xenium_breast_golden | sc.mean_coherence | ambient | must_be_invariant | pass | 0.4724 | 0.4724 | 0.0000 | nan |
-| xenium_breast_golden | sc.mean_coherence | merge | known_caveat | caveat_observed | 0.4724 | 0.6091 | -1.0000 | nan |
-| xenium_breast_golden | sc.mean_coherence | infiltration | known_caveat | caveat_observed | 0.4724 | 0.3160 | 1.0000 | 0.2500 |
-| xenium_breast_golden | sc.mean_coherence | patch_error | known_caveat | caveat_observed | 0.4724 | 0.4936 | -1.0000 | nan |
-| xenium_breast_golden | sc.pas | label_noise | must_detect | pass | 0.5100 | 0.9012 | 1.0000 | 0.1000 |
-| xenium_breast_golden | sc.pas | coord_shuffle | must_detect | pass | 0.5100 | 0.9095 | 1.0000 | 0.2500 |
-| xenium_breast_golden | sc.pas | nuisance_shuffle | must_be_invariant | pass | 0.5100 | 0.5100 | 0.0000 | nan |
-| xenium_breast_golden | sc.pas | depth_loss | must_be_invariant | pass | 0.5100 | 0.5100 | 0.0000 | nan |
-| xenium_breast_golden | sc.pas | ambient | must_be_invariant | pass | 0.5100 | 0.5100 | 0.0000 | nan |
-| xenium_breast_golden | sc.pas | merge | known_caveat | caveat_observed | 0.5100 | 0.3155 | -1.0000 | nan |
-| xenium_breast_golden | sc.pas | infiltration | known_caveat | caveat_observed | 0.5100 | 0.7543 | 1.0000 | 0.2500 |
-| xenium_breast_golden | sc.pas | patch_error | known_caveat | caveat_observed | 0.5100 | 0.4715 | -1.0000 | nan |
-| xenium_breast_golden | sc.chaos | label_noise | must_detect | pass | 0.0794 | 0.1020 | 1.0000 | 0.1000 |
-| xenium_breast_golden | sc.chaos | coord_shuffle | must_detect | pass | 0.0794 | 0.1011 | 1.0000 | 0.2500 |
-| xenium_breast_golden | sc.chaos | nuisance_shuffle | must_be_invariant | pass | 0.0794 | 0.0794 | -0.8660 | nan |
-| xenium_breast_golden | sc.chaos | depth_loss | must_be_invariant | pass | 0.0794 | 0.0794 | 0.0000 | nan |
-| xenium_breast_golden | sc.chaos | ambient | must_be_invariant | pass | 0.0794 | 0.0794 | 0.0000 | nan |
-| xenium_breast_golden | sc.chaos | merge | known_caveat | caveat_observed | 0.0794 | 0.0723 | -1.0000 | nan |
-| xenium_breast_golden | sc.chaos | infiltration | known_caveat | caveat_observed | 0.0794 | 0.0914 | 1.0000 | 0.2500 |
-| xenium_breast_golden | sc.chaos | patch_error | known_caveat | caveat_observed | 0.0794 | 0.0776 | -1.0000 | nan |
-| xenium_breast_golden | annotation_quality_index | label_noise | must_detect | pass | 0.7223 | 0.3146 | 1.0000 | 0.1000 |
-| xenium_breast_golden | annotation_quality_index | type_swap | must_detect | pass | 0.7223 | 0.1878 | 1.0000 | 1.0000 |
-| xenium_breast_golden | annotation_quality_index | ambient | must_detect | pass | 0.7223 | 0.5859 | 1.0000 | 0.0500 |
-| xenium_breast_golden | annotation_quality_index | nuisance_shuffle | must_be_invariant | pass | 0.7223 | 0.7223 | 0.0000 | nan |
-| xenium_breast_golden | annotation_quality_index | coord_shuffle | must_be_invariant | pass | 0.7223 | 0.7223 | 0.0000 | nan |
-| xenium_breast_golden | annotation_quality_index | sibling_confusion | known_caveat | caveat_observed | 0.7223 | 0.7367 | -0.6000 | nan |
-| xenium_breast_golden | annotation_quality_index | depth_loss | known_caveat | caveat_observed | 0.7223 | 0.7152 | 0.2000 | nan |
-| xenium_breast_golden | calibration_error | depth_loss | must_detect | pass | 0.0596 | 0.1089 | 1.0000 | 0.2500 |
-| xenium_breast_golden | calibration_error | nuisance_shuffle | must_be_invariant | pass | 0.0596 | 0.0596 | 0.8660 | nan |
-| xenium_breast_golden | calibration_error | coord_shuffle | must_be_invariant | pass | 0.0596 | 0.0596 | 0.0000 | nan |
-| xenium_breast_golden | calibration_error | ambient | known_caveat | caveat_observed | 0.0596 | 0.0458 | -0.8000 | nan |
-| xenium_breast_golden | risk_coverage_aurc | label_noise | must_detect | pass | 0.0000 | 0.4955 | 1.0000 | 0.1000 |
-| xenium_breast_golden | risk_coverage_aurc | sibling_confusion | must_detect | pass | 0.0000 | 0.0104 | 1.0000 | 0.2000 |
-| xenium_breast_golden | risk_coverage_aurc | patch_error | must_detect | pass | 0.0000 | 0.0075 | 1.0000 | 0.2000 |
-| xenium_breast_golden | risk_coverage_aurc | nuisance_shuffle | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | nan |
-| xenium_breast_golden | risk_coverage_aurc | coord_shuffle | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | nan |
-| xenium_breast_golden | multiclass_brier_score | depth_loss | must_detect | pass | 0.1093 | 0.1760 | 1.0000 | 0.2500 |
-| xenium_breast_golden | multiclass_brier_score | ambient | must_detect | pass | 0.1093 | 0.1442 | 1.0000 | 0.0500 |
-| xenium_breast_golden | multiclass_brier_score | nuisance_shuffle | must_be_invariant | pass | 0.1093 | 0.1093 | 0.0000 | nan |
-| xenium_breast_golden | multiclass_brier_score | coord_shuffle | must_be_invariant | pass | 0.1093 | 0.1093 | 0.0000 | nan |
-| yerly2022_bcc_split | ext.macro_f1 | label_noise | must_detect | pass | 1.0000 | 0.4805 | 1.0000 | 0.1000 |
-| yerly2022_bcc_split | ext.macro_f1 | merge | must_detect | pass | 1.0000 | 0.5556 | 1.0000 | 1.0000 |
-| yerly2022_bcc_split | ext.macro_f1 | type_swap | must_detect | pass | 1.0000 | 0.5556 | 1.0000 | 1.0000 |
-| yerly2022_bcc_split | ext.macro_f1 | sibling_confusion | must_detect | pass | 1.0000 | 0.9149 | 1.0000 | 0.5000 |
-| yerly2022_bcc_split | ext.macro_f1 | patch_error | must_detect | skipped | nan | nan | nan | nan |
-| yerly2022_bcc_split | ext.macro_f1 | nuisance_shuffle | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | nan |
-| yerly2022_bcc_split | ext.macro_f1 | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan |
-| yerly2022_bcc_split | ext.macro_f1 | depth_loss | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | nan |
-| yerly2022_bcc_split | ext.macro_f1 | ambient | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | nan |
-| yerly2022_bcc_split | iv.integrated | label_noise | must_detect | pass | 0.8453 | 0.4626 | 1.0000 | 0.1000 |
-| yerly2022_bcc_split | iv.integrated | over_split | must_detect | pass | 0.8453 | 0.7845 | 1.0000 | 1.0000 |
-| yerly2022_bcc_split | iv.integrated | ambient | must_detect | pass | 0.8453 | 0.8219 | 1.0000 | 0.3000 |
-| yerly2022_bcc_split | iv.integrated | nuisance_shuffle | must_be_invariant | pass | 0.8453 | 0.8456 | -0.8660 | nan |
-| yerly2022_bcc_split | iv.integrated | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan |
-| yerly2022_bcc_split | iv.integrated | infiltration | must_be_invariant | skipped | nan | nan | nan | nan |
-| yerly2022_bcc_split | iv.integrated | sibling_confusion | known_caveat | caveat_observed | 0.8453 | 0.8299 | 1.0000 | nan |
-| yerly2022_bcc_split | iv.integrated | depth_loss | known_caveat | caveat_observed | 0.8453 | 0.7917 | 1.0000 | 0.2500 |
-| yerly2022_bcc_split | fid.mean_auc | label_noise | must_detect | pass | 0.9600 | 0.6972 | 1.0000 | 0.1000 |
-| yerly2022_bcc_split | fid.mean_auc | nuisance_shuffle | must_be_invariant | pass | 0.9600 | 0.9600 | 0.0000 | nan |
-| yerly2022_bcc_split | fid.mean_auc | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan |
-| yerly2022_bcc_split | fid.mean_auc | infiltration | must_be_invariant | skipped | nan | nan | nan | nan |
-| yerly2022_bcc_split | fid.mean_auc | over_split | known_caveat | caveat_observed | 0.9600 | 0.9574 | 0.5000 | nan |
-| yerly2022_bcc_split | fid.mean_auc | ambient | known_caveat | caveat_observed | 0.9600 | 0.9493 | 1.0000 | nan |
-| yerly2022_bcc_split | fid.mean_auc | depth_loss | known_caveat | caveat_observed | 0.9600 | 0.9235 | 1.0000 | 0.7500 |
-| yerly2022_bcc_split | pmp | label_noise | must_detect | pass | 0.8179 | 0.4219 | 1.0000 | 0.1000 |
-| yerly2022_bcc_split | pmp | ambient | must_detect | pass | 0.8179 | 0.6002 | 1.0000 | 0.0500 |
-| yerly2022_bcc_split | pmp | nuisance_shuffle | must_be_invariant | pass | 0.8179 | 0.8179 | 0.0000 | nan |
-| yerly2022_bcc_split | pmp | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan |
-| yerly2022_bcc_split | pmp | spillover | known_caveat | skipped | nan | nan | nan | nan |
-| yerly2022_bcc_split | pmp | depth_loss | known_caveat | caveat_observed | 0.8179 | 0.8283 | -1.0000 | nan |
-| yerly2022_bcc_split | nmp | label_noise | must_detect | pass | 0.9483 | 0.3750 | 1.0000 | 0.1000 |
-| yerly2022_bcc_split | nmp | type_swap | must_detect | pass | 0.9483 | 0.3528 | 1.0000 | 1.0000 |
-| yerly2022_bcc_split | nmp | ambient | must_detect | pass | 0.9483 | 0.3370 | 1.0000 | 0.0500 |
-| yerly2022_bcc_split | nmp | nuisance_shuffle | must_be_invariant | pass | 0.9483 | 0.9477 | 0.8660 | nan |
-| yerly2022_bcc_split | nmp | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan |
-| yerly2022_bcc_split | nmp | merge | known_caveat | caveat_observed | 0.9483 | 0.7302 | 1.0000 | 1.0000 |
-| yerly2022_bcc_split | rel_pw_ct | label_noise | must_detect | pass | 0.8190 | 0.6986 | 1.0000 | 0.2500 |
-| yerly2022_bcc_split | rel_pw_ct | type_swap | must_detect | pass | 0.8190 | 0.4496 | 1.0000 | 1.0000 |
-| yerly2022_bcc_split | rel_pw_ct | depth_loss | must_detect | pass | 0.8190 | 0.7764 | 1.0000 | 0.5000 |
-| yerly2022_bcc_split | rel_pw_ct | ambient | must_detect | pass | 0.8190 | 0.5569 | 1.0000 | 0.1500 |
-| yerly2022_bcc_split | rel_pw_ct | nuisance_shuffle | must_be_invariant | pass | 0.8190 | 0.8190 | 0.0000 | nan |
-| yerly2022_bcc_split | rel_pw_ct | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan |
-| yerly2022_bcc_split | rel_pw_ct | sibling_confusion | known_caveat | caveat_observed | 0.8190 | 0.7958 | 1.0000 | 0.8000 |
-| yerly2022_bcc_split | annotation_quality_index | label_noise | must_detect | pass | 0.8921 | 0.3463 | 1.0000 | 0.1000 |
-| yerly2022_bcc_split | annotation_quality_index | type_swap | must_detect | pass | 0.8921 | 0.4297 | 1.0000 | 1.0000 |
-| yerly2022_bcc_split | annotation_quality_index | ambient | must_detect | pass | 0.8921 | 0.6781 | 1.0000 | 0.0500 |
-| yerly2022_bcc_split | annotation_quality_index | nuisance_shuffle | must_be_invariant | pass | 0.8921 | 0.8922 | -0.8660 | nan |
-| yerly2022_bcc_split | annotation_quality_index | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan |
-| yerly2022_bcc_split | annotation_quality_index | sibling_confusion | known_caveat | caveat_observed | 0.8921 | 0.9008 | -0.2000 | nan |
-| yerly2022_bcc_split | annotation_quality_index | depth_loss | known_caveat | caveat_observed | 0.8921 | 0.8585 | 1.0000 | 0.7500 |
-| yerly2022_bcc_split | calibration_error | depth_loss | must_detect | pass | 0.0646 | 0.1058 | 1.0000 | 0.2500 |
-| yerly2022_bcc_split | calibration_error | nuisance_shuffle | must_be_invariant | pass | 0.0646 | 0.0646 | 0.8660 | nan |
-| yerly2022_bcc_split | calibration_error | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan |
-| yerly2022_bcc_split | calibration_error | ambient | known_caveat | caveat_observed | 0.0646 | 0.0907 | 1.0000 | 0.0500 |
-| yerly2022_bcc_split | risk_coverage_aurc | label_noise | must_detect | pass | 0.0000 | 0.4832 | 1.0000 | 0.1000 |
-| yerly2022_bcc_split | risk_coverage_aurc | sibling_confusion | must_detect | pass | 0.0000 | 0.0146 | 1.0000 | 0.2000 |
-| yerly2022_bcc_split | risk_coverage_aurc | patch_error | must_detect | skipped | nan | nan | nan | nan |
-| yerly2022_bcc_split | risk_coverage_aurc | nuisance_shuffle | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | nan |
-| yerly2022_bcc_split | risk_coverage_aurc | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan |
-| yerly2022_bcc_split | multiclass_brier_score | depth_loss | must_detect | pass | 0.1113 | 0.1530 | 1.0000 | 0.2500 |
-| yerly2022_bcc_split | multiclass_brier_score | ambient | must_detect | pass | 0.1113 | 0.1490 | 1.0000 | 0.0500 |
-| yerly2022_bcc_split | multiclass_brier_score | nuisance_shuffle | must_be_invariant | pass | 0.1113 | 0.1113 | 0.8660 | nan |
-| yerly2022_bcc_split | multiclass_brier_score | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan |
-| merfish_bregma4_allen_proxy | ext.macro_f1 | label_noise | must_detect | pass | 1.0000 | 0.4087 | 1.0000 | 0.1000 |
-| merfish_bregma4_allen_proxy | ext.macro_f1 | merge | must_detect | pass | 1.0000 | 0.5556 | 1.0000 | 1.0000 |
-| merfish_bregma4_allen_proxy | ext.macro_f1 | type_swap | must_detect | pass | 1.0000 | 0.5556 | 1.0000 | 1.0000 |
-| merfish_bregma4_allen_proxy | ext.macro_f1 | sibling_confusion | must_detect | pass | 1.0000 | 0.8475 | 1.0000 | 0.2000 |
-| merfish_bregma4_allen_proxy | ext.macro_f1 | patch_error | must_detect | pass | 1.0000 | 0.9404 | 1.0000 | 0.4000 |
-| merfish_bregma4_allen_proxy | ext.macro_f1 | nuisance_shuffle | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | nan |
-| merfish_bregma4_allen_proxy | ext.macro_f1 | coord_shuffle | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | nan |
-| merfish_bregma4_allen_proxy | ext.macro_f1 | depth_loss | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | nan |
-| merfish_bregma4_allen_proxy | ext.macro_f1 | ambient | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | nan |
-| merfish_bregma4_allen_proxy | resid_moran.explained | label_noise | must_detect | pass | 0.4994 | 0.1194 | 1.0000 | 0.1000 |
-| merfish_bregma4_allen_proxy | resid_moran.explained | merge | must_detect | pass | 0.4994 | 0.4161 | 1.0000 | 1.0000 |
-| merfish_bregma4_allen_proxy | resid_moran.explained | nuisance_shuffle | must_be_invariant | pass | 0.4994 | 0.5013 | -0.8660 | nan |
-| merfish_bregma4_allen_proxy | resid_moran.explained | infiltration | known_caveat | caveat_observed | 0.4994 | nan | -1.0000 | nan |
-| merfish_bregma4_allen_proxy | resid_moran.explained | coord_shuffle | known_caveat | caveat_observed | 0.4994 | nan | 0.0000 | 0.2500 |
-| merfish_bregma4_allen_proxy | resid_moran.residual | label_noise | must_detect | pass | 0.0467 | 0.0822 | 1.0000 | 0.1000 |
-| merfish_bregma4_allen_proxy | resid_moran.residual | merge | must_detect | pass | 0.0467 | 0.0545 | 1.0000 | 1.0000 |
-| merfish_bregma4_allen_proxy | resid_moran.residual | spillover | must_detect | pass | 0.0467 | 0.5435 | 1.0000 | 0.1000 |
-| merfish_bregma4_allen_proxy | resid_moran.residual | nuisance_shuffle | must_be_invariant | pass | 0.0467 | 0.0467 | -0.8660 | nan |
-| merfish_bregma4_allen_proxy | resid_moran.residual | infiltration | must_not_degrade | pass | 0.0467 | 0.0261 | -1.0000 | nan |
-| merfish_bregma4_allen_proxy | resid_moran.residual | coord_shuffle | known_caveat | caveat_observed | 0.0467 | 0.0003 | -1.0000 | nan |
-| merfish_bregma4_allen_proxy | spatial_org.corr | coord_shuffle | must_detect | pass | 0.8316 | -0.0628 | 1.0000 | 0.5000 |
-| merfish_bregma4_allen_proxy | spatial_org.corr | nuisance_shuffle | must_be_invariant | pass | 0.8316 | 0.8316 | -0.8660 | nan |
-| merfish_bregma4_allen_proxy | spatial_org.corr | depth_loss | must_be_invariant | pass | 0.8316 | 0.8316 | 0.0000 | nan |
-| merfish_bregma4_allen_proxy | spatial_org.corr | ambient | must_be_invariant | pass | 0.8316 | 0.8316 | 0.0000 | nan |
-| merfish_bregma4_allen_proxy | spatial_org.corr | merge | known_caveat | caveat_observed | 0.8316 | 0.8384 | -0.5000 | nan |
-| merfish_bregma4_allen_proxy | spatial_org.offdiag | coord_shuffle | must_detect | pass | 0.5945 | -0.0721 | 1.0000 | 0.5000 |
-| merfish_bregma4_allen_proxy | spatial_org.offdiag | label_noise | must_detect | pass | 0.5945 | 0.5350 | 1.0000 | 0.1000 |
-| merfish_bregma4_allen_proxy | spatial_org.offdiag | nuisance_shuffle | must_be_invariant | pass | 0.5945 | 0.5945 | -0.8660 | nan |
-| merfish_bregma4_allen_proxy | spatial_org.offdiag | depth_loss | must_be_invariant | pass | 0.5945 | 0.5945 | 0.0000 | nan |
-| merfish_bregma4_allen_proxy | spatial_org.offdiag | ambient | must_be_invariant | pass | 0.5945 | 0.5945 | 0.0000 | nan |
-| merfish_bregma4_allen_proxy | spatial_org.offdiag | merge | known_caveat | caveat_observed | 0.5945 | 0.6878 | -0.5000 | nan |
-| merfish_bregma4_allen_proxy | sc.mean_coherence | label_noise | must_detect | pass | 0.3777 | 0.1639 | 1.0000 | 0.1000 |
-| merfish_bregma4_allen_proxy | sc.mean_coherence | coord_shuffle | must_detect | pass | 0.3777 | 0.2193 | 1.0000 | 0.2500 |
-| merfish_bregma4_allen_proxy | sc.mean_coherence | nuisance_shuffle | must_be_invariant | pass | 0.3777 | 0.3778 | -0.8660 | nan |
-| merfish_bregma4_allen_proxy | sc.mean_coherence | depth_loss | must_be_invariant | pass | 0.3777 | 0.3777 | 0.0000 | nan |
-| merfish_bregma4_allen_proxy | sc.mean_coherence | ambient | must_be_invariant | pass | 0.3777 | 0.3777 | 0.0000 | nan |
-| merfish_bregma4_allen_proxy | sc.mean_coherence | merge | known_caveat | caveat_observed | 0.3777 | 0.5351 | -1.0000 | nan |
-| merfish_bregma4_allen_proxy | sc.mean_coherence | infiltration | known_caveat | caveat_observed | 0.3777 | 0.2926 | 1.0000 | 0.2500 |
-| merfish_bregma4_allen_proxy | sc.mean_coherence | patch_error | known_caveat | caveat_observed | 0.3777 | 0.4344 | -1.0000 | nan |
-| merfish_bregma4_allen_proxy | sc.pas | label_noise | must_detect | pass | 0.6015 | 0.9431 | 1.0000 | 0.1000 |
-| merfish_bregma4_allen_proxy | sc.pas | coord_shuffle | must_detect | pass | 0.6015 | 0.8766 | 1.0000 | 0.2500 |
-| merfish_bregma4_allen_proxy | sc.pas | nuisance_shuffle | must_be_invariant | pass | 0.6015 | 0.6013 | -0.8660 | nan |
-| merfish_bregma4_allen_proxy | sc.pas | depth_loss | must_be_invariant | pass | 0.6015 | 0.6015 | 0.0000 | nan |
-| merfish_bregma4_allen_proxy | sc.pas | ambient | must_be_invariant | pass | 0.6015 | 0.6015 | 0.0000 | nan |
-| merfish_bregma4_allen_proxy | sc.pas | merge | known_caveat | caveat_observed | 0.6015 | 0.3644 | -1.0000 | nan |
-| merfish_bregma4_allen_proxy | sc.pas | infiltration | known_caveat | caveat_observed | 0.6015 | 0.7461 | 1.0000 | 0.2500 |
-| merfish_bregma4_allen_proxy | sc.pas | patch_error | known_caveat | caveat_observed | 0.6015 | 0.5066 | -1.0000 | nan |
-| merfish_bregma4_allen_proxy | sc.chaos | label_noise | must_detect | pass | 0.0562 | 0.0720 | 1.0000 | 0.1000 |
-| merfish_bregma4_allen_proxy | sc.chaos | coord_shuffle | must_detect | pass | 0.0562 | 0.0673 | 1.0000 | 0.2500 |
-| merfish_bregma4_allen_proxy | sc.chaos | nuisance_shuffle | must_be_invariant | pass | 0.0562 | 0.0562 | 0.8660 | nan |
-| merfish_bregma4_allen_proxy | sc.chaos | depth_loss | must_be_invariant | pass | 0.0562 | 0.0562 | 0.0000 | nan |
-| merfish_bregma4_allen_proxy | sc.chaos | ambient | must_be_invariant | pass | 0.0562 | 0.0562 | 0.0000 | nan |
-| merfish_bregma4_allen_proxy | sc.chaos | merge | known_caveat | caveat_observed | 0.0562 | 0.0479 | -1.0000 | nan |
-| merfish_bregma4_allen_proxy | sc.chaos | infiltration | known_caveat | caveat_observed | 0.0562 | 0.0616 | 1.0000 | 0.2500 |
-| merfish_bregma4_allen_proxy | sc.chaos | patch_error | known_caveat | caveat_observed | 0.0562 | 0.0529 | -1.0000 | nan |
+| dataset | independence_class | metric | perturbation | role | verdict | v0 | v_end | rho | sd0 | thr_source | first_level |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| xenium_breast_golden | same_modality_expert | ext.macro_f1 | label_noise | must_detect | pass | 1.0000 | 0.4454 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| xenium_breast_golden | same_modality_expert | ext.macro_f1 | merge | must_detect | pass | 1.0000 | 0.3333 | 1.0000 | 0.0000 | rel_tol | 1.0000 |
+| xenium_breast_golden | same_modality_expert | ext.macro_f1 | type_swap | must_detect | pass | 1.0000 | 0.3333 | 1.0000 | 0.0000 | rel_tol | 1.0000 |
+| xenium_breast_golden | same_modality_expert | ext.macro_f1 | sibling_confusion | must_detect | pass | 1.0000 | 0.8801 | 1.0000 | 0.0000 | rel_tol | 0.2000 |
+| xenium_breast_golden | same_modality_expert | ext.macro_f1 | patch_error | must_detect | pass | 1.0000 | 0.9205 | 1.0000 | 0.0000 | rel_tol | 0.2000 |
+| xenium_breast_golden | same_modality_expert | ext.macro_f1 | nuisance_shuffle | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | ext.macro_f1 | coord_shuffle | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | ext.macro_f1 | depth_loss | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | ext.macro_f1 | ambient | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | fid.mean_auc | label_noise | must_detect | pass | 0.9605 | 0.6598 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| xenium_breast_golden | same_modality_expert | fid.mean_auc | nuisance_shuffle | must_be_invariant | pass | 0.9605 | 0.9605 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | fid.mean_auc | coord_shuffle | must_be_invariant | pass | 0.9605 | 0.9605 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | fid.mean_auc | infiltration | must_be_invariant | pass | 0.9605 | 0.9605 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | fid.mean_auc | over_split | known_caveat | caveat_observed | 0.9605 | 0.9592 | 0.5000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | fid.mean_auc | ambient | known_caveat | caveat_observed | 0.9605 | 0.9506 | 1.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | fid.mean_auc | depth_loss | known_caveat | caveat_observed | 0.9605 | 0.8903 | 1.0000 | 0.0000 | rel_tol | 0.5000 |
+| xenium_breast_golden | same_modality_expert | pmp | label_noise | must_detect | pass | 0.6704 | 0.3696 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| xenium_breast_golden | same_modality_expert | pmp | ambient | must_detect | pass | 0.6704 | 0.5372 | 1.0000 | 0.0000 | rel_tol | 0.0500 |
+| xenium_breast_golden | same_modality_expert | pmp | nuisance_shuffle | must_be_invariant | pass | 0.6704 | 0.6704 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | pmp | coord_shuffle | must_be_invariant | pass | 0.6704 | 0.6704 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | pmp | spillover | known_caveat | caveat_observed | 0.6704 | 0.5782 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| xenium_breast_golden | same_modality_expert | pmp | depth_loss | known_caveat | caveat_observed | 0.6704 | 0.6700 | 0.8000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | resid_moran.explained | label_noise | must_detect | pass | 0.5007 | 0.1047 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| xenium_breast_golden | same_modality_expert | resid_moran.explained | merge | must_detect | pass | 0.5007 | 0.2704 | 1.0000 | 0.0000 | rel_tol | 1.0000 |
+| xenium_breast_golden | same_modality_expert | resid_moran.explained | nuisance_shuffle | must_be_invariant | pass | 0.5007 | 0.5007 | 0.8660 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | resid_moran.explained | infiltration | known_caveat | caveat_observed | 0.5007 | nan | -0.5000 | 0.0000 | rel_tol | 0.2500 |
+| xenium_breast_golden | same_modality_expert | resid_moran.explained | coord_shuffle | known_caveat | caveat_observed | 0.5007 | nan | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | resid_moran.residual | label_noise | must_detect | pass | 0.0496 | 0.0889 | 1.0000 | 0.0000 | abs_floor | 0.1000 |
+| xenium_breast_golden | same_modality_expert | resid_moran.residual | merge | must_detect | pass | 0.0496 | 0.0724 | 1.0000 | 0.0000 | abs_floor | 1.0000 |
+| xenium_breast_golden | same_modality_expert | resid_moran.residual | spillover | must_detect | pass | 0.0496 | 0.1337 | 1.0000 | 0.0000 | abs_floor | 0.1000 |
+| xenium_breast_golden | same_modality_expert | resid_moran.residual | nuisance_shuffle | must_be_invariant | pass | 0.0496 | 0.0496 | -0.8660 | 0.0000 | abs_floor | nan |
+| xenium_breast_golden | same_modality_expert | resid_moran.residual | infiltration | must_not_degrade | pass | 0.0496 | 0.0256 | -1.0000 | 0.0000 | abs_tol | nan |
+| xenium_breast_golden | same_modality_expert | resid_moran.residual | coord_shuffle | known_caveat | caveat_observed | 0.0496 | -0.0013 | -1.0000 | 0.0000 | abs_floor | nan |
+| xenium_breast_golden | same_modality_expert | sc.mean_coherence | label_noise | must_detect | pass | 0.4724 | 0.2140 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| xenium_breast_golden | same_modality_expert | sc.mean_coherence | coord_shuffle | must_detect | pass | 0.4724 | 0.2341 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| xenium_breast_golden | same_modality_expert | sc.mean_coherence | nuisance_shuffle | must_be_invariant | pass | 0.4724 | 0.4724 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | sc.mean_coherence | depth_loss | must_be_invariant | pass | 0.4724 | 0.4724 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | sc.mean_coherence | ambient | must_be_invariant | pass | 0.4724 | 0.4724 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | sc.mean_coherence | merge | known_caveat | caveat_observed | 0.4724 | 0.6091 | -1.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | sc.mean_coherence | infiltration | known_caveat | caveat_observed | 0.4724 | 0.3100 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| xenium_breast_golden | same_modality_expert | sc.mean_coherence | patch_error | known_caveat | caveat_observed | 0.4724 | 0.4936 | -1.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | sc.pas | label_noise | must_detect | pass | 0.5100 | 0.9031 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| xenium_breast_golden | same_modality_expert | sc.pas | coord_shuffle | must_detect | pass | 0.5100 | 0.9113 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| xenium_breast_golden | same_modality_expert | sc.pas | nuisance_shuffle | must_be_invariant | pass | 0.5100 | 0.5100 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | sc.pas | depth_loss | must_be_invariant | pass | 0.5100 | 0.5100 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | sc.pas | ambient | must_be_invariant | pass | 0.5100 | 0.5100 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | sc.pas | merge | known_caveat | caveat_observed | 0.5100 | 0.3155 | -1.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | sc.pas | infiltration | known_caveat | caveat_observed | 0.5100 | 0.7689 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| xenium_breast_golden | same_modality_expert | sc.pas | patch_error | known_caveat | caveat_observed | 0.5100 | 0.4715 | -1.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | sc.chaos | label_noise | must_detect | pass | 0.0794 | 0.1020 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| xenium_breast_golden | same_modality_expert | sc.chaos | coord_shuffle | must_detect | pass | 0.0794 | 0.1006 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| xenium_breast_golden | same_modality_expert | sc.chaos | nuisance_shuffle | must_be_invariant | pass | 0.0794 | 0.0794 | -0.8660 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | sc.chaos | depth_loss | must_be_invariant | pass | 0.0794 | 0.0794 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | sc.chaos | ambient | must_be_invariant | pass | 0.0794 | 0.0794 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | sc.chaos | merge | known_caveat | caveat_observed | 0.0794 | 0.0723 | -1.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | sc.chaos | infiltration | known_caveat | caveat_observed | 0.0794 | 0.0918 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| xenium_breast_golden | same_modality_expert | sc.chaos | patch_error | known_caveat | caveat_observed | 0.0794 | 0.0776 | -1.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | annotation_quality_index | label_noise | must_detect | pass | 0.7223 | 0.3118 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| xenium_breast_golden | same_modality_expert | annotation_quality_index | type_swap | must_detect | pass | 0.7223 | 0.1878 | 1.0000 | 0.0000 | rel_tol | 1.0000 |
+| xenium_breast_golden | same_modality_expert | annotation_quality_index | ambient | must_detect | pass | 0.7223 | 0.5846 | 1.0000 | 0.0000 | rel_tol | 0.0500 |
+| xenium_breast_golden | same_modality_expert | annotation_quality_index | nuisance_shuffle | must_be_invariant | pass | 0.7223 | 0.7223 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | annotation_quality_index | coord_shuffle | must_be_invariant | pass | 0.7223 | 0.7223 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | annotation_quality_index | sibling_confusion | known_caveat | caveat_observed | 0.7223 | 0.7366 | -0.6000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | annotation_quality_index | depth_loss | known_caveat | caveat_observed | 0.7223 | 0.7156 | 0.2000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | calibration_error | depth_loss | must_detect | pass | 0.0235 | 0.0656 | 1.0000 | 0.0000 | abs_floor | 0.2500 |
+| xenium_breast_golden | same_modality_expert | calibration_error | nuisance_shuffle | must_be_invariant | pass | 0.0235 | 0.0235 | 0.8660 | 0.0000 | abs_floor | nan |
+| xenium_breast_golden | same_modality_expert | calibration_error | coord_shuffle | must_be_invariant | pass | 0.0235 | 0.0235 | 0.0000 | 0.0000 | abs_floor | nan |
+| xenium_breast_golden | same_modality_expert | calibration_error | ambient | known_caveat | caveat_observed | 0.0235 | 0.0340 | 0.4000 | 0.0000 | abs_floor | 0.3000 |
+| xenium_breast_golden | same_modality_expert | risk_coverage_aurc | label_noise | must_detect | pass | 0.0000 | 0.4983 | 1.0000 | 0.0000 | abs_floor | 0.1000 |
+| xenium_breast_golden | same_modality_expert | risk_coverage_aurc | sibling_confusion | must_detect | pass | 0.0000 | 0.0122 | 1.0000 | 0.0000 | abs_floor | 0.2000 |
+| xenium_breast_golden | same_modality_expert | risk_coverage_aurc | patch_error | must_detect | pass | 0.0000 | 0.0095 | 1.0000 | 0.0000 | abs_floor | 0.2000 |
+| xenium_breast_golden | same_modality_expert | risk_coverage_aurc | nuisance_shuffle | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| xenium_breast_golden | same_modality_expert | risk_coverage_aurc | coord_shuffle | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| xenium_breast_golden | same_modality_expert | multiclass_brier_score | depth_loss | must_detect | pass | 0.0870 | 0.1624 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| xenium_breast_golden | same_modality_expert | multiclass_brier_score | ambient | must_detect | pass | 0.0870 | 0.1361 | 1.0000 | 0.0000 | rel_tol | 0.0500 |
+| xenium_breast_golden | same_modality_expert | multiclass_brier_score | nuisance_shuffle | must_be_invariant | pass | 0.0870 | 0.0870 | -0.8660 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | multiclass_brier_score | coord_shuffle | must_be_invariant | pass | 0.0870 | 0.0870 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | smooth_ece | depth_loss | must_detect | pass | 0.1296 | 0.1591 | 0.8000 | 0.0000 | rel_tol | 0.7500 |
+| xenium_breast_golden | same_modality_expert | smooth_ece | nuisance_shuffle | must_be_invariant | pass | 0.1296 | 0.1296 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | smooth_ece | coord_shuffle | must_be_invariant | pass | 0.1296 | 0.1296 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | smooth_ece | ambient | known_caveat | caveat_observed | 0.1296 | 0.2162 | 1.0000 | 0.0000 | rel_tol | 0.0500 |
+| xenium_breast_golden | same_modality_expert | signed_cal_bias_abs | nuisance_shuffle | must_be_invariant | pass | 0.1296 | 0.1296 | 0.8660 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signed_cal_bias_abs | coord_shuffle | must_be_invariant | pass | 0.1296 | 0.1296 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signed_cal_bias_abs | depth_loss | known_caveat | caveat_observed | 0.1296 | 0.1591 | 0.8000 | 0.0000 | rel_tol | 0.7500 |
+| xenium_breast_golden | same_modality_expert | signed_cal_bias_abs | ambient | known_caveat | caveat_observed | 0.1296 | 0.2162 | 1.0000 | 0.0000 | rel_tol | 0.0500 |
+| xenium_breast_golden | same_modality_expert | multiclass_brier_skill_score | depth_loss | must_detect | pass | 0.7725 | 0.5755 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| xenium_breast_golden | same_modality_expert | multiclass_brier_skill_score | ambient | must_detect | pass | 0.7725 | 0.6442 | 1.0000 | 0.0000 | rel_tol | 0.0500 |
+| xenium_breast_golden | same_modality_expert | multiclass_brier_skill_score | nuisance_shuffle | must_be_invariant | pass | 0.7725 | 0.7725 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | multiclass_brier_skill_score | coord_shuffle | must_be_invariant | pass | 0.7725 | 0.7725 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | multiclass_brier_skill_score | merge | known_caveat | caveat_observed | 0.7725 | 0.7725 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | binary_top1_brier | depth_loss | must_detect | pass | 0.0449 | 0.0630 | 0.8000 | 0.0000 | abs_floor | 0.5000 |
+| xenium_breast_golden | same_modality_expert | binary_top1_brier | ambient | must_detect | pass | 0.0449 | 0.0847 | 1.0000 | 0.0000 | abs_floor | 0.0500 |
+| xenium_breast_golden | same_modality_expert | binary_top1_brier | nuisance_shuffle | must_be_invariant | pass | 0.0449 | 0.0449 | 0.0000 | 0.0000 | abs_floor | nan |
+| xenium_breast_golden | same_modality_expert | binary_top1_brier | coord_shuffle | must_be_invariant | pass | 0.0449 | 0.0449 | 0.0000 | 0.0000 | abs_floor | nan |
+| xenium_breast_golden | same_modality_expert | crisp_purity | spillover | must_detect | pass | 0.0900 | 0.0472 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| xenium_breast_golden | same_modality_expert | crisp_purity | ambient | must_detect | pass | 0.0900 | 0.0005 | 1.0000 | 0.0000 | rel_tol | 0.0500 |
+| xenium_breast_golden | same_modality_expert | crisp_purity | nuisance_shuffle | must_be_invariant | pass | 0.0900 | 0.0900 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | crisp_purity | coord_shuffle | must_be_invariant | pass | 0.0900 | 0.0900 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | crisp_purity | label_noise | must_be_invariant | pass | 0.0900 | 0.0900 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | crisp_purity | merge | must_be_invariant | pass | 0.0900 | 0.0900 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | crisp_purity | over_split | must_be_invariant | pass | 0.0900 | 0.0900 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | crisp_purity | type_swap | must_be_invariant | pass | 0.0900 | 0.0900 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | crisp_purity | depth_loss | known_caveat | caveat_observed | 0.0900 | 0.3474 | -1.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | mecr | spillover | must_detect | pass | 0.3523 | 0.4481 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| xenium_breast_golden | same_modality_expert | mecr | ambient | must_detect | pass | 0.3523 | 0.7494 | 1.0000 | 0.0000 | rel_tol | 0.0500 |
+| xenium_breast_golden | same_modality_expert | mecr | nuisance_shuffle | must_be_invariant | pass | 0.3523 | 0.3523 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | mecr | coord_shuffle | must_be_invariant | pass | 0.3523 | 0.3523 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | mecr | label_noise | must_be_invariant | pass | 0.3523 | 0.3523 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | mecr | merge | must_be_invariant | pass | 0.3523 | 0.3523 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | mecr | over_split | must_be_invariant | pass | 0.3523 | 0.3523 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | mecr | type_swap | must_be_invariant | pass | 0.3523 | 0.3523 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | mecr | depth_loss | known_caveat | caveat_observed | 0.3523 | 0.1672 | -1.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | spatial_ari | label_noise | must_detect | pass | 1.0000 | 0.0423 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| xenium_breast_golden | same_modality_expert | spatial_ari | merge | must_detect | pass | 1.0000 | 0.6377 | 1.0000 | 0.0000 | rel_tol | 1.0000 |
+| xenium_breast_golden | same_modality_expert | spatial_ari | sibling_confusion | must_detect | pass | 1.0000 | 0.9735 | 1.0000 | 0.0000 | rel_tol | 0.8000 |
+| xenium_breast_golden | same_modality_expert | spatial_ari | nuisance_shuffle | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | spatial_ari | depth_loss | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | spatial_ari | ambient | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | spatial_ari | coord_shuffle | known_caveat | caveat_observed | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | spatial_ari | type_swap | known_caveat | caveat_observed | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | spatial_ari | patch_error | known_caveat | caveat_observed | 1.0000 | 0.9815 | 1.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | neighbor_contamination | spillover | must_detect | pass | 0.0500 | 0.0722 | 1.0000 | 0.0000 | abs_floor | 0.1000 |
+| xenium_breast_golden | same_modality_expert | neighbor_contamination | nuisance_shuffle | must_be_invariant | pass | 0.0500 | 0.0500 | 0.0000 | 0.0000 | abs_floor | nan |
+| xenium_breast_golden | same_modality_expert | neighbor_contamination | ambient | known_caveat | caveat_observed | 0.0500 | 0.0261 | -1.0000 | 0.0000 | abs_floor | nan |
+| xenium_breast_golden | same_modality_expert | neighbor_contamination | coord_shuffle | known_caveat | caveat_observed | 0.0500 | 0.0464 | -0.4000 | 0.0000 | abs_floor | nan |
+| xenium_breast_golden | same_modality_expert | neighbor_contamination | depth_loss | known_caveat | caveat_observed | 0.0500 | 0.0403 | -1.0000 | 0.0000 | abs_floor | nan |
+| xenium_breast_golden | same_modality_expert | neighbor_contamination | merge | known_caveat | caveat_observed | 0.0500 | 0.0041 | -1.0000 | 0.0000 | abs_floor | nan |
+| xenium_breast_golden | same_modality_expert | neighbor_contamination | panel_growth | known_caveat | caveat_observed | 0.0500 | 0.0287 | -1.0000 | 0.0000 | abs_floor | nan |
+| xenium_breast_golden | same_modality_expert | ext.ecs | label_noise | must_detect | pass | 1.0000 | 0.2740 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| xenium_breast_golden | same_modality_expert | ext.ecs | merge | must_detect | pass | 1.0000 | 0.5744 | 1.0000 | 0.0000 | rel_tol | 1.0000 |
+| xenium_breast_golden | same_modality_expert | ext.ecs | over_split | must_detect | pass | 1.0000 | 0.7158 | 1.0000 | 0.0000 | rel_tol | 1.0000 |
+| xenium_breast_golden | same_modality_expert | ext.ecs | sibling_confusion | must_detect | pass | 1.0000 | 0.9386 | 1.0000 | 0.0000 | rel_tol | 0.2000 |
+| xenium_breast_golden | same_modality_expert | ext.ecs | patch_error | must_detect | pass | 1.0000 | 0.9478 | 1.0000 | 0.0000 | rel_tol | 0.2000 |
+| xenium_breast_golden | same_modality_expert | ext.ecs | nuisance_shuffle | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | ext.ecs | coord_shuffle | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | ext.ecs | depth_loss | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | ext.ecs | ambient | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | ext.ecs | type_swap | known_caveat | caveat_observed | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | composition.l1 | merge | must_detect | pass | 0.0000 | 1.8240 | 1.0000 | 0.0000 | abs_floor | 1.0000 |
+| xenium_breast_golden | same_modality_expert | composition.l1 | over_split | must_detect | pass | 0.0000 | 1.1370 | 1.0000 | 0.0000 | abs_floor | 1.0000 |
+| xenium_breast_golden | same_modality_expert | composition.l1 | sibling_confusion | must_detect | pass | 0.0000 | 0.0620 | 1.0000 | 0.0000 | abs_floor | 0.2000 |
+| xenium_breast_golden | same_modality_expert | composition.l1 | patch_error | must_detect | pass | 0.0000 | 0.0470 | 1.0000 | 0.0000 | abs_floor | 0.2000 |
+| xenium_breast_golden | same_modality_expert | composition.l1 | nuisance_shuffle | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| xenium_breast_golden | same_modality_expert | composition.l1 | coord_shuffle | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| xenium_breast_golden | same_modality_expert | composition.l1 | depth_loss | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| xenium_breast_golden | same_modality_expert | composition.l1 | ambient | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| xenium_breast_golden | same_modality_expert | composition.l1 | type_swap | known_caveat | caveat_observed | 0.0000 | 0.2940 | 1.0000 | 0.0000 | abs_floor | 1.0000 |
+| xenium_breast_golden | same_modality_expert | composition.l1 | label_noise | known_caveat | caveat_observed | 0.0000 | 0.3760 | 1.0000 | 0.0000 | abs_floor | 0.1000 |
+| xenium_breast_golden | same_modality_expert | composition.jsd | merge | must_detect | pass | 0.0000 | 0.6322 | 1.0000 | 0.0000 | abs_floor | 1.0000 |
+| xenium_breast_golden | same_modality_expert | composition.jsd | over_split | must_detect | pass | 0.0000 | 0.3941 | 1.0000 | 0.0000 | abs_floor | 1.0000 |
+| xenium_breast_golden | same_modality_expert | composition.jsd | sibling_confusion | must_detect | pass | 0.0000 | 0.0060 | 1.0000 | 0.0000 | abs_floor | 0.5000 |
+| xenium_breast_golden | same_modality_expert | composition.jsd | patch_error | must_detect | pass | 0.0000 | 0.0029 | 1.0000 | 0.0000 | abs_floor | 0.4000 |
+| xenium_breast_golden | same_modality_expert | composition.jsd | nuisance_shuffle | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| xenium_breast_golden | same_modality_expert | composition.jsd | coord_shuffle | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| xenium_breast_golden | same_modality_expert | composition.jsd | depth_loss | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| xenium_breast_golden | same_modality_expert | composition.jsd | ambient | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| xenium_breast_golden | same_modality_expert | composition.jsd | type_swap | known_caveat | caveat_observed | 0.0000 | 0.0314 | 1.0000 | 0.0000 | abs_floor | 2.0000 |
+| xenium_breast_golden | same_modality_expert | composition.jsd | label_noise | known_caveat | caveat_observed | 0.0000 | 0.0261 | 1.0000 | 0.0000 | abs_floor | 0.1000 |
+| xenium_breast_golden | same_modality_expert | marker_gene_overlap | type_swap | must_detect | pass | 0.7917 | 0.2917 | 1.0000 | 0.0000 | rel_tol | 1.0000 |
+| xenium_breast_golden | same_modality_expert | marker_gene_overlap | nuisance_shuffle | must_be_invariant | pass | 0.7917 | 0.7917 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | marker_gene_overlap | coord_shuffle | must_be_invariant | pass | 0.7917 | 0.7917 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | marker_gene_overlap | infiltration | must_be_invariant | pass | 0.7917 | 0.7917 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | marker_gene_overlap | over_split | known_caveat | caveat_observed | 0.7917 | 0.9375 | -0.5000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | marker_gene_overlap | merge | known_caveat | caveat_observed | 0.7917 | 0.8750 | -0.5000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | marker_gene_overlap | depth_loss | known_caveat | caveat_observed | 0.7917 | 0.9550 | -1.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | marker_gene_overlap | ambient | known_caveat | caveat_observed | 0.7917 | 0.9583 | -0.7746 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | marker_gene_overlap | label_noise | known_caveat | caveat_observed | 0.7917 | 0.8767 | -0.8000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | per_cell_conf.margin | spillover | must_detect | pass | 4.2618 | 3.6700 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| xenium_breast_golden | same_modality_expert | per_cell_conf.margin | depth_loss | must_detect | pass | 4.2618 | 1.1230 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| xenium_breast_golden | same_modality_expert | per_cell_conf.margin | nuisance_shuffle | must_be_invariant | pass | 4.2618 | 4.2618 | 0.8660 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | per_cell_conf.margin | coord_shuffle | must_be_invariant | pass | 4.2618 | 4.2618 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | per_cell_conf.margin | label_noise | must_be_invariant | pass | 4.2618 | 4.2618 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | per_cell_conf.margin | merge | must_be_invariant | pass | 4.2618 | 4.2618 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | per_cell_conf.margin | over_split | must_be_invariant | pass | 4.2618 | 4.2618 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | per_cell_conf.margin | type_swap | must_be_invariant | pass | 4.2618 | 4.2618 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | per_cell_conf.margin | ambient | known_caveat | caveat_observed | 4.2618 | 4.1946 | 1.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | per_cell_conf.entropy | spillover | must_detect | pass | 0.4760 | 0.5040 | 1.0000 | 0.0000 | rel_tol | 0.2000 |
+| xenium_breast_golden | same_modality_expert | per_cell_conf.entropy | depth_loss | must_detect | pass | 0.4760 | 0.8343 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| xenium_breast_golden | same_modality_expert | per_cell_conf.entropy | nuisance_shuffle | must_be_invariant | pass | 0.4760 | 0.4760 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | per_cell_conf.entropy | coord_shuffle | must_be_invariant | pass | 0.4760 | 0.4760 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | per_cell_conf.entropy | label_noise | must_be_invariant | pass | 0.4760 | 0.4760 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | per_cell_conf.entropy | merge | must_be_invariant | pass | 0.4760 | 0.4760 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | per_cell_conf.entropy | over_split | must_be_invariant | pass | 0.4760 | 0.4760 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | per_cell_conf.entropy | type_swap | must_be_invariant | pass | 0.4760 | 0.4760 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | per_cell_conf.entropy | ambient | known_caveat | caveat_observed | 0.4760 | 0.4722 | -1.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.moran | coord_shuffle | must_detect | pass | 0.0667 | -0.0013 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| xenium_breast_golden | same_modality_expert | signal_qc.moran | ambient | must_detect | pass | 0.0667 | 0.0304 | 1.0000 | 0.0000 | rel_tol | 0.0500 |
+| xenium_breast_golden | same_modality_expert | signal_qc.moran | depth_loss | must_detect | pass | 0.0667 | 0.0228 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| xenium_breast_golden | same_modality_expert | signal_qc.moran | nuisance_shuffle | must_be_invariant | pass | 0.0667 | 0.0667 | -0.8660 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.moran | label_noise | must_be_invariant | pass | 0.0667 | 0.0667 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.moran | merge | must_be_invariant | pass | 0.0667 | 0.0667 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.moran | over_split | must_be_invariant | pass | 0.0667 | 0.0667 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.moran | type_swap | must_be_invariant | pass | 0.0667 | 0.0667 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.moran | spillover | known_caveat | caveat_observed | 0.0667 | 0.1224 | -1.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.snr | ambient | must_detect | pass | 0.5078 | 0.2299 | 1.0000 | 0.0000 | rel_tol | 0.0500 |
+| xenium_breast_golden | same_modality_expert | signal_qc.snr | nuisance_shuffle | must_be_invariant | pass | 0.5078 | 0.5078 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.snr | coord_shuffle | must_be_invariant | pass | 0.5078 | 0.5078 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.snr | label_noise | must_be_invariant | pass | 0.5078 | 0.5078 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.snr | merge | must_be_invariant | pass | 0.5078 | 0.5078 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.snr | over_split | must_be_invariant | pass | 0.5078 | 0.5078 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.snr | type_swap | must_be_invariant | pass | 0.5078 | 0.5078 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.snr | depth_loss | known_caveat | caveat_observed | 0.5078 | 0.2312 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| xenium_breast_golden | same_modality_expert | signal_qc.sparsity | depth_loss | must_detect | pass | 0.9025 | 0.9605 | 1.0000 | 0.0000 | rel_tol | 0.5000 |
+| xenium_breast_golden | same_modality_expert | signal_qc.sparsity | nuisance_shuffle | must_be_invariant | pass | 0.9025 | 0.9025 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.sparsity | coord_shuffle | must_be_invariant | pass | 0.9025 | 0.9025 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.sparsity | label_noise | must_be_invariant | pass | 0.9025 | 0.9025 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.sparsity | merge | must_be_invariant | pass | 0.9025 | 0.9025 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.sparsity | over_split | must_be_invariant | pass | 0.9025 | 0.9025 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.sparsity | type_swap | must_be_invariant | pass | 0.9025 | 0.9025 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.sparsity | ambient | known_caveat | caveat_observed | 0.9025 | 0.6684 | -1.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.sparsity | spillover | known_caveat | caveat_observed | 0.9025 | 0.8935 | -1.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.detection_entropy | nuisance_shuffle | must_be_invariant | pass | 0.9407 | 0.9407 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.detection_entropy | coord_shuffle | must_be_invariant | pass | 0.9407 | 0.9407 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.detection_entropy | label_noise | must_be_invariant | pass | 0.9407 | 0.9407 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.detection_entropy | merge | must_be_invariant | pass | 0.9407 | 0.9407 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.detection_entropy | over_split | must_be_invariant | pass | 0.9407 | 0.9407 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.detection_entropy | type_swap | must_be_invariant | pass | 0.9407 | 0.9407 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.detection_entropy | ambient | known_caveat | caveat_observed | 0.9407 | 0.9686 | -1.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.detection_entropy | spillover | known_caveat | caveat_observed | 0.9407 | 0.9498 | -1.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.detection_entropy | depth_loss | known_caveat | caveat_observed | 0.9407 | 0.9739 | -1.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.tx_per_area | depth_loss | must_detect | pass | 1.0560 | 0.2615 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| xenium_breast_golden | same_modality_expert | signal_qc.tx_per_area | nuisance_shuffle | must_be_invariant | pass | 1.0560 | 1.0560 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.tx_per_area | coord_shuffle | must_be_invariant | pass | 1.0560 | 1.0560 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.tx_per_area | label_noise | must_be_invariant | pass | 1.0560 | 1.0560 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.tx_per_area | merge | must_be_invariant | pass | 1.0560 | 1.0560 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.tx_per_area | over_split | must_be_invariant | pass | 1.0560 | 1.0560 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.tx_per_area | type_swap | must_be_invariant | pass | 1.0560 | 1.0560 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.tx_per_area | ambient | known_caveat | caveat_observed | 1.0560 | 2.9346 | -1.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.tx_per_cell | depth_loss | must_detect | pass | 94.0000 | 23.8000 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| xenium_breast_golden | same_modality_expert | signal_qc.tx_per_cell | nuisance_shuffle | must_be_invariant | pass | 94.0000 | 94.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.tx_per_cell | coord_shuffle | must_be_invariant | pass | 94.0000 | 94.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.tx_per_cell | label_noise | must_be_invariant | pass | 94.0000 | 94.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.tx_per_cell | merge | must_be_invariant | pass | 94.0000 | 94.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.tx_per_cell | over_split | must_be_invariant | pass | 94.0000 | 94.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.tx_per_cell | type_swap | must_be_invariant | pass | 94.0000 | 94.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.tx_per_cell | ambient | known_caveat | caveat_observed | 94.0000 | 188.8000 | -1.0000 | 0.0000 | rel_tol | nan |
+| xenium_breast_golden | same_modality_expert | signal_qc.tx_per_cell | panel_growth | known_caveat | caveat_observed | 94.0000 | 154.6000 | -1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | ext.macro_f1 | label_noise | must_detect | pass | 1.0000 | 0.4803 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| yerly2022_bcc_split | same_modality_expert | ext.macro_f1 | merge | must_detect | pass | 1.0000 | 0.5556 | 1.0000 | 0.0000 | rel_tol | 1.0000 |
+| yerly2022_bcc_split | same_modality_expert | ext.macro_f1 | type_swap | must_detect | pass | 1.0000 | 0.5556 | 1.0000 | 0.0000 | rel_tol | 1.0000 |
+| yerly2022_bcc_split | same_modality_expert | ext.macro_f1 | sibling_confusion | must_detect | pass | 1.0000 | 0.9149 | 1.0000 | 0.0000 | rel_tol | 0.5000 |
+| yerly2022_bcc_split | same_modality_expert | ext.macro_f1 | patch_error | must_detect | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | ext.macro_f1 | nuisance_shuffle | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | ext.macro_f1 | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | ext.macro_f1 | depth_loss | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | ext.macro_f1 | ambient | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | iv.integrated | label_noise | must_detect | pass | 0.8461 | 0.4639 | 1.0000 | 0.0020 | rel_tol | 0.1000 |
+| yerly2022_bcc_split | same_modality_expert | iv.integrated | over_split | must_detect | pass | 0.8461 | 0.7855 | 1.0000 | 0.0020 | rel_tol | 1.0000 |
+| yerly2022_bcc_split | same_modality_expert | iv.integrated | ambient | must_detect | pass | 0.8461 | 0.8199 | 1.0000 | 0.0020 | rel_tol | 0.3000 |
+| yerly2022_bcc_split | same_modality_expert | iv.integrated | nuisance_shuffle | must_be_invariant | pass | 0.8461 | 0.8467 | -0.8660 | 0.0020 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | iv.integrated | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | iv.integrated | infiltration | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | iv.integrated | sibling_confusion | known_caveat | caveat_observed | 0.8461 | 0.8300 | 1.0000 | 0.0020 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | iv.integrated | depth_loss | known_caveat | caveat_observed | 0.8461 | 0.7980 | 1.0000 | 0.0020 | rel_tol | 0.5000 |
+| yerly2022_bcc_split | same_modality_expert | fid.mean_auc | label_noise | must_detect | pass | 0.9600 | 0.6966 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| yerly2022_bcc_split | same_modality_expert | fid.mean_auc | nuisance_shuffle | must_be_invariant | pass | 0.9600 | 0.9600 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | fid.mean_auc | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | fid.mean_auc | infiltration | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | fid.mean_auc | over_split | known_caveat | caveat_observed | 0.9600 | 0.9574 | 0.5000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | fid.mean_auc | ambient | known_caveat | caveat_observed | 0.9600 | 0.9505 | 1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | fid.mean_auc | depth_loss | known_caveat | caveat_observed | 0.9600 | 0.9225 | 1.0000 | 0.0000 | rel_tol | 0.7500 |
+| yerly2022_bcc_split | same_modality_expert | pmp | label_noise | must_detect | pass | 0.8179 | 0.4194 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| yerly2022_bcc_split | same_modality_expert | pmp | ambient | must_detect | pass | 0.8179 | 0.6006 | 1.0000 | 0.0000 | rel_tol | 0.0500 |
+| yerly2022_bcc_split | same_modality_expert | pmp | nuisance_shuffle | must_be_invariant | pass | 0.8179 | 0.8179 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | pmp | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | pmp | spillover | known_caveat | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | pmp | depth_loss | known_caveat | caveat_observed | 0.8179 | 0.8271 | -1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | nmp | label_noise | must_detect | pass | 0.9476 | 0.3647 | 1.0000 | 0.0003 | rel_tol | 0.1000 |
+| yerly2022_bcc_split | same_modality_expert | nmp | type_swap | must_detect | pass | 0.9476 | 0.3482 | 1.0000 | 0.0003 | rel_tol | 1.0000 |
+| yerly2022_bcc_split | same_modality_expert | nmp | ambient | must_detect | pass | 0.9476 | 0.3344 | 1.0000 | 0.0003 | rel_tol | 0.0500 |
+| yerly2022_bcc_split | same_modality_expert | nmp | nuisance_shuffle | must_be_invariant | pass | 0.9476 | 0.9475 | 0.8660 | 0.0003 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | nmp | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | nmp | merge | known_caveat | caveat_observed | 0.9476 | 0.7321 | 1.0000 | 0.0003 | rel_tol | 1.0000 |
+| yerly2022_bcc_split | same_modality_expert | rel_pw_ct | label_noise | must_detect | pass | 0.8192 | 0.7036 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| yerly2022_bcc_split | same_modality_expert | rel_pw_ct | type_swap | must_detect | pass | 0.8192 | 0.4498 | 1.0000 | 0.0000 | rel_tol | 1.0000 |
+| yerly2022_bcc_split | same_modality_expert | rel_pw_ct | depth_loss | must_detect | pass | 0.8192 | 0.7759 | 1.0000 | 0.0000 | rel_tol | 0.5000 |
+| yerly2022_bcc_split | same_modality_expert | rel_pw_ct | ambient | must_detect | pass | 0.8192 | 0.5577 | 1.0000 | 0.0000 | rel_tol | 0.1500 |
+| yerly2022_bcc_split | same_modality_expert | rel_pw_ct | nuisance_shuffle | must_be_invariant | pass | 0.8192 | 0.8192 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | rel_pw_ct | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | rel_pw_ct | sibling_confusion | known_caveat | caveat_observed | 0.8192 | 0.7983 | 1.0000 | 0.0000 | rel_tol | 0.8000 |
+| yerly2022_bcc_split | same_modality_expert | annotation_quality_index | label_noise | must_detect | pass | 0.8923 | 0.3258 | 1.0000 | 0.0003 | rel_tol | 0.1000 |
+| yerly2022_bcc_split | same_modality_expert | annotation_quality_index | type_swap | must_detect | pass | 0.8923 | 0.4297 | 1.0000 | 0.0003 | rel_tol | 1.0000 |
+| yerly2022_bcc_split | same_modality_expert | annotation_quality_index | ambient | must_detect | pass | 0.8923 | 0.6781 | 1.0000 | 0.0003 | rel_tol | 0.0500 |
+| yerly2022_bcc_split | same_modality_expert | annotation_quality_index | nuisance_shuffle | must_be_invariant | pass | 0.8923 | 0.8923 | -0.8660 | 0.0003 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | annotation_quality_index | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | annotation_quality_index | sibling_confusion | known_caveat | caveat_observed | 0.8923 | 0.9008 | -0.2000 | 0.0003 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | annotation_quality_index | depth_loss | known_caveat | caveat_observed | 0.8923 | 0.8584 | 1.0000 | 0.0003 | rel_tol | 0.7500 |
+| yerly2022_bcc_split | same_modality_expert | calibration_error | depth_loss | must_detect | pass | 0.0577 | 0.0798 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| yerly2022_bcc_split | same_modality_expert | calibration_error | nuisance_shuffle | must_be_invariant | pass | 0.0577 | 0.0577 | -0.8660 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | calibration_error | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | calibration_error | ambient | known_caveat | caveat_observed | 0.0577 | 0.0214 | -0.8000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | risk_coverage_aurc | label_noise | must_detect | pass | 0.0000 | 0.5003 | 1.0000 | 0.0000 | abs_floor | 0.1000 |
+| yerly2022_bcc_split | same_modality_expert | risk_coverage_aurc | sibling_confusion | must_detect | pass | 0.0000 | 0.0043 | 1.0000 | 0.0000 | abs_floor | 0.2000 |
+| yerly2022_bcc_split | same_modality_expert | risk_coverage_aurc | patch_error | must_detect | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | risk_coverage_aurc | nuisance_shuffle | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| yerly2022_bcc_split | same_modality_expert | risk_coverage_aurc | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | multiclass_brier_score | depth_loss | must_detect | pass | 0.0332 | 0.0817 | 1.0000 | 0.0000 | abs_floor | 0.2500 |
+| yerly2022_bcc_split | same_modality_expert | multiclass_brier_score | ambient | must_detect | pass | 0.0332 | 0.1321 | 1.0000 | 0.0000 | abs_floor | 0.0500 |
+| yerly2022_bcc_split | same_modality_expert | multiclass_brier_score | nuisance_shuffle | must_be_invariant | pass | 0.0332 | 0.0332 | 0.0000 | 0.0000 | abs_floor | nan |
+| yerly2022_bcc_split | same_modality_expert | multiclass_brier_score | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | smooth_ece | depth_loss | must_detect | pass | 0.0925 | 0.1761 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| yerly2022_bcc_split | same_modality_expert | smooth_ece | nuisance_shuffle | must_be_invariant | pass | 0.0925 | 0.0925 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | smooth_ece | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | smooth_ece | ambient | known_caveat | caveat_observed | 0.0925 | 0.1874 | 1.0000 | 0.0000 | rel_tol | 0.0500 |
+| yerly2022_bcc_split | same_modality_expert | signed_cal_bias_abs | nuisance_shuffle | must_be_invariant | pass | 0.0925 | 0.0925 | -0.8660 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | signed_cal_bias_abs | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | signed_cal_bias_abs | depth_loss | known_caveat | caveat_observed | 0.0925 | 0.1761 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| yerly2022_bcc_split | same_modality_expert | signed_cal_bias_abs | ambient | known_caveat | caveat_observed | 0.0925 | 0.1874 | 1.0000 | 0.0000 | rel_tol | 0.0500 |
+| yerly2022_bcc_split | same_modality_expert | multiclass_brier_skill_score | depth_loss | must_detect | pass | 0.9241 | 0.8129 | 1.0000 | 0.0000 | rel_tol | 0.5000 |
+| yerly2022_bcc_split | same_modality_expert | multiclass_brier_skill_score | ambient | must_detect | pass | 0.9241 | 0.6976 | 1.0000 | 0.0000 | rel_tol | 0.0500 |
+| yerly2022_bcc_split | same_modality_expert | multiclass_brier_skill_score | nuisance_shuffle | must_be_invariant | pass | 0.9241 | 0.9241 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | multiclass_brier_skill_score | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | multiclass_brier_skill_score | merge | known_caveat | caveat_observed | 0.9241 | 0.9241 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | binary_top1_brier | depth_loss | must_detect | pass | 0.0352 | 0.0823 | 1.0000 | 0.0000 | abs_floor | 0.2500 |
+| yerly2022_bcc_split | same_modality_expert | binary_top1_brier | ambient | must_detect | pass | 0.0352 | 0.0780 | 1.0000 | 0.0000 | abs_floor | 0.0500 |
+| yerly2022_bcc_split | same_modality_expert | binary_top1_brier | nuisance_shuffle | must_be_invariant | pass | 0.0352 | 0.0352 | 0.0000 | 0.0000 | abs_floor | nan |
+| yerly2022_bcc_split | same_modality_expert | binary_top1_brier | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | crisp_purity | spillover | must_detect | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | crisp_purity | ambient | must_detect | pass | 0.1577 | 0.0000 | 1.0000 | 0.0000 | rel_tol | 0.0500 |
+| yerly2022_bcc_split | same_modality_expert | crisp_purity | nuisance_shuffle | must_be_invariant | pass | 0.1577 | 0.1577 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | crisp_purity | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | crisp_purity | label_noise | must_be_invariant | pass | 0.1577 | 0.1577 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | crisp_purity | merge | must_be_invariant | pass | 0.1577 | 0.1577 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | crisp_purity | over_split | must_be_invariant | pass | 0.1577 | 0.1577 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | crisp_purity | type_swap | must_be_invariant | pass | 0.1577 | 0.1577 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | crisp_purity | depth_loss | known_caveat | caveat_observed | 0.1577 | 0.4355 | -1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | mecr | spillover | must_detect | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | mecr | ambient | must_detect | pass | 0.1573 | 0.6725 | 1.0000 | 0.0000 | rel_tol | 0.0500 |
+| yerly2022_bcc_split | same_modality_expert | mecr | nuisance_shuffle | must_be_invariant | pass | 0.1573 | 0.1573 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | mecr | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | mecr | label_noise | must_be_invariant | pass | 0.1573 | 0.1573 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | mecr | merge | must_be_invariant | pass | 0.1573 | 0.1573 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | mecr | over_split | must_be_invariant | pass | 0.1573 | 0.1573 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | mecr | type_swap | must_be_invariant | pass | 0.1573 | 0.1573 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | mecr | depth_loss | known_caveat | caveat_observed | 0.1573 | 0.0835 | -1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | ncp | ambient | must_detect | pass | 0.9445 | 0.0000 | 1.0000 | 0.0000 | rel_tol | 0.0500 |
+| yerly2022_bcc_split | same_modality_expert | ncp | nuisance_shuffle | must_be_invariant | pass | 0.9445 | 0.9445 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | ncp | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | ncp | label_noise | must_be_invariant | pass | 0.9445 | 0.9445 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | ncp | merge | must_be_invariant | pass | 0.9445 | 0.9445 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | ncp | over_split | must_be_invariant | pass | 0.9445 | 0.9445 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | ncp | type_swap | must_be_invariant | pass | 0.9445 | 0.9445 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | ncp | spillover | known_caveat | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | ncp | depth_loss | known_caveat | caveat_observed | 0.9445 | 0.9985 | -1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | coexpression_similarity | nuisance_shuffle | must_be_invariant | pass | 0.9459 | 0.9459 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | coexpression_similarity | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | coexpression_similarity | depth_loss | known_caveat | caveat_observed | 0.9459 | 0.9404 | 1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | coexpression_similarity | ambient | known_caveat | caveat_observed | 0.9459 | 0.9455 | 0.8000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | coexpression_similarity | label_noise | known_caveat | caveat_observed | 0.9459 | 0.9419 | 0.8000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | isolated_label.asw | label_noise | must_detect | pass | 0.6705 | 0.4804 | 1.0000 | 0.0018 | rel_tol | 0.1000 |
+| yerly2022_bcc_split | same_modality_expert | isolated_label.asw | over_split | must_detect | pass | 0.6705 | 0.6121 | 1.0000 | 0.0018 | rel_tol | 1.0000 |
+| yerly2022_bcc_split | same_modality_expert | isolated_label.asw | nuisance_shuffle | must_be_invariant | pass | 0.6705 | 0.6707 | -0.8660 | 0.0018 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | isolated_label.asw | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | isolated_label.asw | infiltration | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | isolated_label.asw | depth_loss | known_caveat | caveat_observed | 0.6705 | 0.6186 | 1.0000 | 0.0018 | rel_tol | 0.2500 |
+| yerly2022_bcc_split | same_modality_expert | isolated_label.asw | ambient | known_caveat | caveat_observed | 0.6705 | 0.6446 | 1.0000 | 0.0018 | rel_tol | 0.1500 |
+| yerly2022_bcc_split | same_modality_expert | isolated_label.f1 | label_noise | must_detect | pass | 0.9395 | 0.4443 | 1.0000 | 0.0034 | rel_tol | 0.1000 |
+| yerly2022_bcc_split | same_modality_expert | isolated_label.f1 | over_split | must_detect | pass | 0.9395 | 0.8172 | 1.0000 | 0.0034 | rel_tol | 1.0000 |
+| yerly2022_bcc_split | same_modality_expert | isolated_label.f1 | nuisance_shuffle | must_be_invariant | pass | 0.9395 | 0.9328 | 0.8660 | 0.0034 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | isolated_label.f1 | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | isolated_label.f1 | infiltration | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | isolated_label.f1 | depth_loss | known_caveat | caveat_observed | 0.9395 | 0.8612 | 1.0000 | 0.0034 | rel_tol | 0.2500 |
+| yerly2022_bcc_split | same_modality_expert | isolated_label.f1 | ambient | known_caveat | caveat_observed | 0.9395 | 0.9102 | 0.8000 | 0.0034 | rel_tol | 0.3000 |
+| yerly2022_bcc_split | same_modality_expert | clisi | label_noise | must_detect | pass | 1.0000 | 0.7163 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| yerly2022_bcc_split | same_modality_expert | clisi | nuisance_shuffle | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | clisi | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | clisi | infiltration | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | clisi | merge | known_caveat | caveat_observed | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | clisi | over_split | known_caveat | caveat_observed | 1.0000 | 0.9999 | 1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | clisi | depth_loss | known_caveat | caveat_observed | 1.0000 | 0.9996 | 1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | clisi | ambient | known_caveat | caveat_observed | 1.0000 | 0.9999 | 0.9487 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | leiden_agreement.nmi | label_noise | must_detect | pass | 0.9109 | 0.2074 | 1.0000 | 0.0023 | rel_tol | 0.1000 |
+| yerly2022_bcc_split | same_modality_expert | leiden_agreement.nmi | over_split | must_detect | pass | 0.9109 | 0.8733 | 1.0000 | 0.0023 | rel_tol | 1.0000 |
+| yerly2022_bcc_split | same_modality_expert | leiden_agreement.nmi | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | leiden_agreement.nmi | infiltration | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | leiden_agreement.nmi | nuisance_shuffle | must_not_degrade | pass | 0.9109 | 0.9103 | 0.8660 | 0.0023 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | leiden_agreement.nmi | ambient | known_caveat | caveat_observed | 0.9109 | 0.9003 | 0.6000 | 0.0023 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | leiden_agreement.nmi | merge | known_caveat | caveat_observed | 0.9109 | 0.8408 | 1.0000 | 0.0023 | rel_tol | 1.0000 |
+| yerly2022_bcc_split | same_modality_expert | kmeans_agreement.nmi | label_noise | must_detect | pass | 0.8615 | 0.1935 | 1.0000 | 0.0269 | noise | 0.1000 |
+| yerly2022_bcc_split | same_modality_expert | kmeans_agreement.nmi | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | kmeans_agreement.nmi | infiltration | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | kmeans_agreement.nmi | nuisance_shuffle | must_not_degrade | pass | 0.8615 | 0.8327 | 0.8660 | 0.0269 | noise | nan |
+| yerly2022_bcc_split | same_modality_expert | kmeans_agreement.nmi | ambient | known_caveat | caveat_observed | 0.8615 | 0.8235 | 0.8000 | 0.0269 | noise | nan |
+| yerly2022_bcc_split | same_modality_expert | kmeans_agreement.nmi | merge | known_caveat | caveat_observed | 0.8615 | 0.7601 | 1.0000 | 0.0269 | noise | nan |
+| yerly2022_bcc_split | same_modality_expert | kmeans_agreement.nmi | over_split | known_caveat | caveat_observed | 0.8615 | 0.8009 | 1.0000 | 0.0269 | noise | nan |
+| yerly2022_bcc_split | same_modality_expert | avg_bio | label_noise | must_detect | pass | 0.8928 | 0.3655 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| yerly2022_bcc_split | same_modality_expert | avg_bio | merge | must_detect | pass | 0.8928 | 0.8046 | 1.0000 | 0.0000 | rel_tol | 1.0000 |
+| yerly2022_bcc_split | same_modality_expert | avg_bio | over_split | must_detect | pass | 0.8928 | 0.8469 | 1.0000 | 0.0000 | rel_tol | 1.0000 |
+| yerly2022_bcc_split | same_modality_expert | avg_bio | sibling_confusion | must_detect | pass | 0.8928 | 0.8716 | 1.0000 | 0.0000 | rel_tol | 0.8000 |
+| yerly2022_bcc_split | same_modality_expert | avg_bio | patch_error | must_detect | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | avg_bio | nuisance_shuffle | must_be_invariant | pass | 0.8928 | 0.8928 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | avg_bio | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | avg_bio | type_swap | known_caveat | caveat_observed | 0.8928 | 0.8928 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | avg_bio | depth_loss | known_caveat | caveat_observed | 0.8928 | 0.8760 | 1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | avg_bio | ambient | known_caveat | caveat_observed | 0.8928 | 0.8844 | 1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | ext.ecs | label_noise | must_detect | pass | 1.0000 | 0.2700 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| yerly2022_bcc_split | same_modality_expert | ext.ecs | merge | must_detect | pass | 1.0000 | 0.8008 | 1.0000 | 0.0000 | rel_tol | 1.0000 |
+| yerly2022_bcc_split | same_modality_expert | ext.ecs | over_split | must_detect | pass | 1.0000 | 0.8608 | 1.0000 | 0.0000 | rel_tol | 1.0000 |
+| yerly2022_bcc_split | same_modality_expert | ext.ecs | sibling_confusion | must_detect | pass | 1.0000 | 0.9437 | 1.0000 | 0.0000 | rel_tol | 0.2000 |
+| yerly2022_bcc_split | same_modality_expert | ext.ecs | patch_error | must_detect | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | ext.ecs | nuisance_shuffle | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | ext.ecs | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | ext.ecs | depth_loss | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | ext.ecs | ambient | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | ext.ecs | type_swap | known_caveat | caveat_observed | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | composition.l1 | merge | must_detect | pass | 0.0000 | 0.9116 | 1.0000 | 0.0000 | abs_floor | 1.0000 |
+| yerly2022_bcc_split | same_modality_expert | composition.l1 | over_split | must_detect | pass | 0.0000 | 0.5567 | 1.0000 | 0.0000 | abs_floor | 1.0000 |
+| yerly2022_bcc_split | same_modality_expert | composition.l1 | sibling_confusion | must_detect | pass | 0.0000 | 0.0612 | 1.0000 | 0.0000 | abs_floor | 0.2000 |
+| yerly2022_bcc_split | same_modality_expert | composition.l1 | patch_error | must_detect | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | composition.l1 | nuisance_shuffle | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| yerly2022_bcc_split | same_modality_expert | composition.l1 | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | composition.l1 | depth_loss | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| yerly2022_bcc_split | same_modality_expert | composition.l1 | ambient | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| yerly2022_bcc_split | same_modality_expert | composition.l1 | type_swap | known_caveat | caveat_observed | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| yerly2022_bcc_split | same_modality_expert | composition.l1 | label_noise | known_caveat | caveat_observed | 0.0000 | 0.1765 | 1.0000 | 0.0000 | abs_floor | 0.1000 |
+| yerly2022_bcc_split | same_modality_expert | composition.jsd | merge | must_detect | pass | 0.0000 | 0.3159 | 1.0000 | 0.0000 | abs_floor | 1.0000 |
+| yerly2022_bcc_split | same_modality_expert | composition.jsd | over_split | must_detect | pass | 0.0000 | 0.1929 | 1.0000 | 0.0000 | abs_floor | 1.0000 |
+| yerly2022_bcc_split | same_modality_expert | composition.jsd | sibling_confusion | must_detect | pass | 0.0000 | 0.0063 | 1.0000 | 0.0000 | abs_floor | 0.5000 |
+| yerly2022_bcc_split | same_modality_expert | composition.jsd | patch_error | must_detect | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | composition.jsd | nuisance_shuffle | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| yerly2022_bcc_split | same_modality_expert | composition.jsd | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | composition.jsd | depth_loss | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| yerly2022_bcc_split | same_modality_expert | composition.jsd | ambient | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| yerly2022_bcc_split | same_modality_expert | composition.jsd | type_swap | known_caveat | caveat_observed | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| yerly2022_bcc_split | same_modality_expert | composition.jsd | label_noise | known_caveat | caveat_observed | 0.0000 | 0.0081 | 1.0000 | 0.0000 | abs_floor | 0.2500 |
+| yerly2022_bcc_split | same_modality_expert | marker_gene_overlap | type_swap | must_detect | pass | 0.7500 | 0.3870 | 1.0000 | 0.0000 | rel_tol | 1.0000 |
+| yerly2022_bcc_split | same_modality_expert | marker_gene_overlap | nuisance_shuffle | must_be_invariant | pass | 0.7500 | 0.7500 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | marker_gene_overlap | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | marker_gene_overlap | infiltration | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | marker_gene_overlap | over_split | known_caveat | caveat_observed | 0.7500 | 0.7357 | 0.5000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | marker_gene_overlap | merge | known_caveat | caveat_observed | 0.7500 | 0.7633 | -0.5000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | marker_gene_overlap | depth_loss | known_caveat | caveat_observed | 0.7500 | 0.6604 | 0.2000 | 0.0000 | rel_tol | 0.7500 |
+| yerly2022_bcc_split | same_modality_expert | marker_gene_overlap | ambient | known_caveat | caveat_observed | 0.7500 | 0.8848 | -1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | marker_gene_overlap | label_noise | known_caveat | caveat_observed | 0.7500 | 0.5811 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| yerly2022_bcc_split | same_modality_expert | per_cell_conf.margin | spillover | must_detect | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | per_cell_conf.margin | depth_loss | must_detect | pass | 13.2299 | 3.3326 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| yerly2022_bcc_split | same_modality_expert | per_cell_conf.margin | nuisance_shuffle | must_be_invariant | pass | 13.2299 | 13.2299 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | per_cell_conf.margin | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | per_cell_conf.margin | label_noise | must_be_invariant | pass | 13.2299 | 13.2299 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | per_cell_conf.margin | merge | must_be_invariant | pass | 13.2299 | 13.2299 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | per_cell_conf.margin | over_split | must_be_invariant | pass | 13.2299 | 13.2299 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | per_cell_conf.margin | type_swap | must_be_invariant | pass | 13.2299 | 13.2299 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | per_cell_conf.margin | ambient | known_caveat | caveat_observed | 13.2299 | 13.0958 | 1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | per_cell_conf.entropy | spillover | must_detect | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | per_cell_conf.entropy | depth_loss | must_detect | pass | 0.3445 | 0.6563 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| yerly2022_bcc_split | same_modality_expert | per_cell_conf.entropy | nuisance_shuffle | must_be_invariant | pass | 0.3445 | 0.3445 | -0.8660 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | per_cell_conf.entropy | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | per_cell_conf.entropy | label_noise | must_be_invariant | pass | 0.3445 | 0.3445 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | per_cell_conf.entropy | merge | must_be_invariant | pass | 0.3445 | 0.3445 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | per_cell_conf.entropy | over_split | must_be_invariant | pass | 0.3445 | 0.3445 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | per_cell_conf.entropy | type_swap | must_be_invariant | pass | 0.3445 | 0.3445 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | per_cell_conf.entropy | ambient | known_caveat | caveat_observed | 0.3445 | 0.3415 | -1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.sparsity | depth_loss | must_detect | pass | 0.8039 | 0.9054 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.sparsity | nuisance_shuffle | must_be_invariant | pass | 0.8039 | 0.8039 | 0.8660 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.sparsity | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.sparsity | label_noise | must_be_invariant | pass | 0.8039 | 0.8039 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.sparsity | merge | must_be_invariant | pass | 0.8039 | 0.8039 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.sparsity | over_split | must_be_invariant | pass | 0.8039 | 0.8039 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.sparsity | type_swap | must_be_invariant | pass | 0.8039 | 0.8039 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.sparsity | ambient | known_caveat | caveat_observed | 0.8039 | 0.5955 | -1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.sparsity | spillover | known_caveat | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.detection_entropy | nuisance_shuffle | must_be_invariant | pass | 0.8244 | 0.8244 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.detection_entropy | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.detection_entropy | label_noise | must_be_invariant | pass | 0.8244 | 0.8244 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.detection_entropy | merge | must_be_invariant | pass | 0.8244 | 0.8244 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.detection_entropy | over_split | must_be_invariant | pass | 0.8244 | 0.8244 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.detection_entropy | type_swap | must_be_invariant | pass | 0.8244 | 0.8244 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.detection_entropy | ambient | known_caveat | caveat_observed | 0.8244 | 0.8470 | -1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.detection_entropy | spillover | known_caveat | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.detection_entropy | depth_loss | known_caveat | caveat_observed | 0.8244 | 0.8827 | -1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.tx_per_cell | depth_loss | must_detect | pass | 1958.0000 | 487.2000 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.tx_per_cell | nuisance_shuffle | must_be_invariant | pass | 1958.0000 | 1958.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.tx_per_cell | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.tx_per_cell | label_noise | must_be_invariant | pass | 1958.0000 | 1958.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.tx_per_cell | merge | must_be_invariant | pass | 1958.0000 | 1958.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.tx_per_cell | over_split | must_be_invariant | pass | 1958.0000 | 1958.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.tx_per_cell | type_swap | must_be_invariant | pass | 1958.0000 | 1958.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.tx_per_cell | ambient | known_caveat | caveat_observed | 1958.0000 | 2558.2000 | -1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_split | same_modality_expert | signal_qc.tx_per_cell | panel_growth | known_caveat | caveat_observed | 1958.0000 | 2020.0000 | -1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | ext.macro_f1 | label_noise | must_detect | pass | 1.0000 | 0.4862 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| yerly2022_bcc_full7 | same_modality_expert | ext.macro_f1 | merge | must_detect | pass | 1.0000 | 0.5556 | 1.0000 | 0.0000 | rel_tol | 1.0000 |
+| yerly2022_bcc_full7 | same_modality_expert | ext.macro_f1 | type_swap | must_detect | pass | 1.0000 | 0.5556 | 1.0000 | 0.0000 | rel_tol | 1.0000 |
+| yerly2022_bcc_full7 | same_modality_expert | ext.macro_f1 | sibling_confusion | must_detect | pass | 1.0000 | 0.9077 | 1.0000 | 0.0000 | rel_tol | 0.5000 |
+| yerly2022_bcc_full7 | same_modality_expert | ext.macro_f1 | patch_error | must_detect | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | ext.macro_f1 | nuisance_shuffle | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | ext.macro_f1 | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | ext.macro_f1 | depth_loss | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | ext.macro_f1 | ambient | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | iv.integrated | label_noise | must_detect | pass | 0.8445 | 0.4623 | 1.0000 | 0.0036 | rel_tol | 0.1000 |
+| yerly2022_bcc_full7 | same_modality_expert | iv.integrated | over_split | must_detect | pass | 0.8445 | 0.7892 | 1.0000 | 0.0036 | rel_tol | 1.0000 |
+| yerly2022_bcc_full7 | same_modality_expert | iv.integrated | ambient | must_detect | fail_blind | 0.8445 | 0.8312 | 1.0000 | 0.0036 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | iv.integrated | nuisance_shuffle | must_be_invariant | pass | 0.8445 | 0.8420 | 0.8660 | 0.0036 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | iv.integrated | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | iv.integrated | infiltration | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | iv.integrated | sibling_confusion | known_caveat | caveat_observed | 0.8445 | 0.8230 | 1.0000 | 0.0036 | rel_tol | 0.8000 |
+| yerly2022_bcc_full7 | same_modality_expert | iv.integrated | depth_loss | known_caveat | caveat_observed | 0.8445 | 0.8032 | 1.0000 | 0.0036 | rel_tol | 0.7500 |
+| yerly2022_bcc_full7 | same_modality_expert | fid.mean_auc | label_noise | must_detect | pass | 0.9713 | 0.7028 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| yerly2022_bcc_full7 | same_modality_expert | fid.mean_auc | nuisance_shuffle | must_be_invariant | pass | 0.9713 | 0.9713 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | fid.mean_auc | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | fid.mean_auc | infiltration | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | fid.mean_auc | over_split | known_caveat | caveat_observed | 0.9713 | 0.9697 | 0.5000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | fid.mean_auc | ambient | known_caveat | caveat_observed | 0.9713 | 0.9626 | 1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | fid.mean_auc | depth_loss | known_caveat | caveat_observed | 0.9713 | 0.9360 | 1.0000 | 0.0000 | rel_tol | 0.7500 |
+| yerly2022_bcc_full7 | same_modality_expert | pmp | label_noise | must_detect | pass | 0.8155 | 0.4186 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| yerly2022_bcc_full7 | same_modality_expert | pmp | ambient | must_detect | pass | 0.8155 | 0.5963 | 1.0000 | 0.0000 | rel_tol | 0.0500 |
+| yerly2022_bcc_full7 | same_modality_expert | pmp | nuisance_shuffle | must_be_invariant | pass | 0.8155 | 0.8155 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | pmp | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | pmp | spillover | known_caveat | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | pmp | depth_loss | known_caveat | caveat_observed | 0.8155 | 0.8220 | -1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | isc.integrated | label_noise | must_detect | pass | 0.8839 | 0.3583 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| yerly2022_bcc_full7 | same_modality_expert | isc.integrated | batch_shift | must_detect | pass | 0.8839 | 0.2580 | 1.0000 | 0.0000 | rel_tol | 0.5000 |
+| yerly2022_bcc_full7 | same_modality_expert | isc.integrated | nuisance_shuffle | must_be_invariant | pass | 0.8839 | 0.8839 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | isc.integrated | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | isc.integrated | merge | known_caveat | caveat_observed | 0.8839 | 0.8716 | 1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | annotation_quality_index | label_noise | must_detect | pass | 0.8991 | 0.3366 | 1.0000 | 0.0005 | rel_tol | 0.1000 |
+| yerly2022_bcc_full7 | same_modality_expert | annotation_quality_index | type_swap | must_detect | pass | 0.8991 | 0.4422 | 1.0000 | 0.0005 | rel_tol | 1.0000 |
+| yerly2022_bcc_full7 | same_modality_expert | annotation_quality_index | ambient | must_detect | pass | 0.8991 | 0.6924 | 1.0000 | 0.0005 | rel_tol | 0.0500 |
+| yerly2022_bcc_full7 | same_modality_expert | annotation_quality_index | nuisance_shuffle | must_be_invariant | pass | 0.8991 | 0.8988 | 0.8660 | 0.0005 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | annotation_quality_index | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | annotation_quality_index | sibling_confusion | known_caveat | caveat_observed | 0.8991 | 0.8871 | 0.8000 | 0.0005 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | annotation_quality_index | depth_loss | known_caveat | caveat_observed | 0.8991 | 0.8731 | 0.8000 | 0.0005 | rel_tol | 0.7500 |
+| yerly2022_bcc_full7 | same_modality_expert | calibration_error | depth_loss | must_detect | pass | 0.0400 | 0.0537 | 1.0000 | 0.0000 | abs_floor | 0.2500 |
+| yerly2022_bcc_full7 | same_modality_expert | calibration_error | nuisance_shuffle | must_be_invariant | pass | 0.0400 | 0.0400 | -0.8660 | 0.0000 | abs_floor | nan |
+| yerly2022_bcc_full7 | same_modality_expert | calibration_error | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | calibration_error | ambient | known_caveat | caveat_observed | 0.0400 | 0.0231 | -0.8000 | 0.0000 | abs_floor | 0.0500 |
+| yerly2022_bcc_full7 | same_modality_expert | risk_coverage_aurc | label_noise | must_detect | pass | 0.0000 | 0.4905 | 1.0000 | 0.0000 | abs_floor | 0.1000 |
+| yerly2022_bcc_full7 | same_modality_expert | risk_coverage_aurc | sibling_confusion | must_detect | pass | 0.0000 | 0.0132 | 1.0000 | 0.0000 | abs_floor | 0.2000 |
+| yerly2022_bcc_full7 | same_modality_expert | risk_coverage_aurc | patch_error | must_detect | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | risk_coverage_aurc | nuisance_shuffle | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| yerly2022_bcc_full7 | same_modality_expert | risk_coverage_aurc | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | multiclass_brier_score | depth_loss | must_detect | pass | 0.0317 | 0.0804 | 1.0000 | 0.0000 | abs_floor | 0.2500 |
+| yerly2022_bcc_full7 | same_modality_expert | multiclass_brier_score | ambient | must_detect | pass | 0.0317 | 0.1446 | 1.0000 | 0.0000 | abs_floor | 0.0500 |
+| yerly2022_bcc_full7 | same_modality_expert | multiclass_brier_score | nuisance_shuffle | must_be_invariant | pass | 0.0317 | 0.0317 | 0.8660 | 0.0000 | abs_floor | nan |
+| yerly2022_bcc_full7 | same_modality_expert | multiclass_brier_score | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | smooth_ece | depth_loss | must_detect | pass | 0.0765 | 0.1564 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| yerly2022_bcc_full7 | same_modality_expert | smooth_ece | nuisance_shuffle | must_be_invariant | pass | 0.0765 | 0.0765 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | smooth_ece | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | smooth_ece | ambient | known_caveat | caveat_observed | 0.0765 | 0.1875 | 1.0000 | 0.0000 | rel_tol | 0.0500 |
+| yerly2022_bcc_full7 | same_modality_expert | signed_cal_bias_abs | nuisance_shuffle | must_be_invariant | pass | 0.0765 | 0.0765 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signed_cal_bias_abs | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signed_cal_bias_abs | depth_loss | known_caveat | caveat_observed | 0.0765 | 0.1564 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| yerly2022_bcc_full7 | same_modality_expert | signed_cal_bias_abs | ambient | known_caveat | caveat_observed | 0.0765 | 0.1875 | 1.0000 | 0.0000 | rel_tol | 0.0500 |
+| yerly2022_bcc_full7 | same_modality_expert | multiclass_brier_skill_score | depth_loss | must_detect | pass | 0.9279 | 0.8171 | 1.0000 | 0.0000 | rel_tol | 0.5000 |
+| yerly2022_bcc_full7 | same_modality_expert | multiclass_brier_skill_score | ambient | must_detect | pass | 0.9279 | 0.6710 | 1.0000 | 0.0000 | rel_tol | 0.0500 |
+| yerly2022_bcc_full7 | same_modality_expert | multiclass_brier_skill_score | nuisance_shuffle | must_be_invariant | pass | 0.9279 | 0.9279 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | multiclass_brier_skill_score | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | multiclass_brier_skill_score | merge | known_caveat | caveat_observed | 0.9279 | 0.9279 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | binary_top1_brier | depth_loss | must_detect | pass | 0.0281 | 0.0716 | 1.0000 | 0.0000 | abs_floor | 0.2500 |
+| yerly2022_bcc_full7 | same_modality_expert | binary_top1_brier | ambient | must_detect | pass | 0.0281 | 0.0795 | 1.0000 | 0.0000 | abs_floor | 0.0500 |
+| yerly2022_bcc_full7 | same_modality_expert | binary_top1_brier | nuisance_shuffle | must_be_invariant | pass | 0.0281 | 0.0281 | 0.0000 | 0.0000 | abs_floor | nan |
+| yerly2022_bcc_full7 | same_modality_expert | binary_top1_brier | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | crisp_purity | spillover | must_detect | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | crisp_purity | ambient | must_detect | pass | 0.1507 | 0.0000 | 1.0000 | 0.0000 | rel_tol | 0.0500 |
+| yerly2022_bcc_full7 | same_modality_expert | crisp_purity | nuisance_shuffle | must_be_invariant | pass | 0.1507 | 0.1507 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | crisp_purity | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | crisp_purity | label_noise | must_be_invariant | pass | 0.1507 | 0.1507 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | crisp_purity | merge | must_be_invariant | pass | 0.1507 | 0.1507 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | crisp_purity | over_split | must_be_invariant | pass | 0.1507 | 0.1507 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | crisp_purity | type_swap | must_be_invariant | pass | 0.1507 | 0.1507 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | crisp_purity | depth_loss | known_caveat | caveat_observed | 0.1507 | 0.4322 | -1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | mecr | spillover | must_detect | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | mecr | ambient | must_detect | pass | 0.1631 | 0.6783 | 1.0000 | 0.0000 | rel_tol | 0.0500 |
+| yerly2022_bcc_full7 | same_modality_expert | mecr | nuisance_shuffle | must_be_invariant | pass | 0.1631 | 0.1631 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | mecr | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | mecr | label_noise | must_be_invariant | pass | 0.1631 | 0.1631 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | mecr | merge | must_be_invariant | pass | 0.1631 | 0.1631 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | mecr | over_split | must_be_invariant | pass | 0.1631 | 0.1631 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | mecr | type_swap | must_be_invariant | pass | 0.1631 | 0.1631 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | mecr | depth_loss | known_caveat | caveat_observed | 0.1631 | 0.0858 | -1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | isolated_label.asw | label_noise | must_detect | pass | 0.6711 | 0.4822 | 1.0000 | 0.0043 | noise | 0.1000 |
+| yerly2022_bcc_full7 | same_modality_expert | isolated_label.asw | over_split | must_detect | pass | 0.6711 | 0.6116 | 1.0000 | 0.0043 | noise | 1.0000 |
+| yerly2022_bcc_full7 | same_modality_expert | isolated_label.asw | nuisance_shuffle | must_be_invariant | pass | 0.6711 | 0.6669 | 0.8660 | 0.0043 | noise | nan |
+| yerly2022_bcc_full7 | same_modality_expert | isolated_label.asw | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | isolated_label.asw | infiltration | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | isolated_label.asw | depth_loss | known_caveat | caveat_observed | 0.6711 | 0.6234 | 1.0000 | 0.0043 | noise | 0.5000 |
+| yerly2022_bcc_full7 | same_modality_expert | isolated_label.asw | ambient | known_caveat | caveat_observed | 0.6711 | 0.6521 | 1.0000 | 0.0043 | noise | nan |
+| yerly2022_bcc_full7 | same_modality_expert | isolated_label.f1 | label_noise | must_detect | pass | 0.9302 | 0.4504 | 1.0000 | 0.0098 | noise | 0.1000 |
+| yerly2022_bcc_full7 | same_modality_expert | isolated_label.f1 | over_split | must_detect | pass | 0.9302 | 0.8187 | 1.0000 | 0.0098 | noise | 1.0000 |
+| yerly2022_bcc_full7 | same_modality_expert | isolated_label.f1 | nuisance_shuffle | must_be_invariant | pass | 0.9302 | 0.9359 | -0.8660 | 0.0098 | noise | nan |
+| yerly2022_bcc_full7 | same_modality_expert | isolated_label.f1 | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | isolated_label.f1 | infiltration | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | isolated_label.f1 | depth_loss | known_caveat | caveat_observed | 0.9302 | 0.9005 | 0.8000 | 0.0098 | noise | nan |
+| yerly2022_bcc_full7 | same_modality_expert | isolated_label.f1 | ambient | known_caveat | caveat_observed | 0.9302 | 0.9261 | 0.4000 | 0.0098 | noise | nan |
+| yerly2022_bcc_full7 | same_modality_expert | clisi | label_noise | must_detect | pass | 1.0000 | 0.7129 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| yerly2022_bcc_full7 | same_modality_expert | clisi | nuisance_shuffle | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | clisi | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | clisi | infiltration | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | clisi | merge | known_caveat | caveat_observed | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | clisi | over_split | known_caveat | caveat_observed | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | clisi | depth_loss | known_caveat | caveat_observed | 1.0000 | 1.0000 | 0.7746 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | clisi | ambient | known_caveat | caveat_observed | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | leiden_agreement.nmi | label_noise | must_detect | pass | 0.9160 | 0.2035 | 1.0000 | 0.0067 | noise | 0.1000 |
+| yerly2022_bcc_full7 | same_modality_expert | leiden_agreement.nmi | over_split | must_detect | pass | 0.9160 | 0.8800 | 1.0000 | 0.0067 | noise | 2.0000 |
+| yerly2022_bcc_full7 | same_modality_expert | leiden_agreement.nmi | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | leiden_agreement.nmi | infiltration | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | leiden_agreement.nmi | nuisance_shuffle | must_not_degrade | pass | 0.9160 | 0.9185 | -0.8660 | 0.0067 | noise | nan |
+| yerly2022_bcc_full7 | same_modality_expert | leiden_agreement.nmi | ambient | known_caveat | caveat_observed | 0.9160 | 0.8970 | 0.8000 | 0.0067 | noise | nan |
+| yerly2022_bcc_full7 | same_modality_expert | leiden_agreement.nmi | merge | known_caveat | caveat_observed | 0.9160 | 0.8434 | 1.0000 | 0.0067 | noise | 2.0000 |
+| yerly2022_bcc_full7 | same_modality_expert | kmeans_agreement.nmi | label_noise | must_detect | pass | 0.8509 | 0.1869 | 1.0000 | 0.0281 | noise | 0.1000 |
+| yerly2022_bcc_full7 | same_modality_expert | kmeans_agreement.nmi | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | kmeans_agreement.nmi | infiltration | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | kmeans_agreement.nmi | nuisance_shuffle | must_not_degrade | pass | 0.8509 | 0.8394 | 0.8660 | 0.0281 | noise | nan |
+| yerly2022_bcc_full7 | same_modality_expert | kmeans_agreement.nmi | ambient | known_caveat | caveat_observed | 0.8509 | 0.8393 | 0.2000 | 0.0281 | noise | nan |
+| yerly2022_bcc_full7 | same_modality_expert | kmeans_agreement.nmi | merge | known_caveat | caveat_observed | 0.8509 | 0.7804 | 1.0000 | 0.0281 | noise | nan |
+| yerly2022_bcc_full7 | same_modality_expert | kmeans_agreement.nmi | over_split | known_caveat | caveat_observed | 0.8509 | 0.8037 | 1.0000 | 0.0281 | noise | nan |
+| yerly2022_bcc_full7 | same_modality_expert | avg_bio | label_noise | must_detect | pass | 0.8910 | 0.3624 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| yerly2022_bcc_full7 | same_modality_expert | avg_bio | merge | must_detect | pass | 0.8910 | 0.7944 | 1.0000 | 0.0000 | rel_tol | 1.0000 |
+| yerly2022_bcc_full7 | same_modality_expert | avg_bio | over_split | must_detect | pass | 0.8910 | 0.8473 | 1.0000 | 0.0000 | rel_tol | 1.0000 |
+| yerly2022_bcc_full7 | same_modality_expert | avg_bio | sibling_confusion | must_detect | pass | 0.8910 | 0.8561 | 1.0000 | 0.0000 | rel_tol | 0.5000 |
+| yerly2022_bcc_full7 | same_modality_expert | avg_bio | patch_error | must_detect | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | avg_bio | nuisance_shuffle | must_be_invariant | pass | 0.8910 | 0.8910 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | avg_bio | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | avg_bio | type_swap | known_caveat | caveat_observed | 0.8910 | 0.8910 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | avg_bio | depth_loss | known_caveat | caveat_observed | 0.8910 | 0.8757 | 1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | avg_bio | ambient | known_caveat | caveat_observed | 0.8910 | 0.8850 | 1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | ext.ecs | label_noise | must_detect | pass | 1.0000 | 0.2685 | 1.0000 | 0.0000 | rel_tol | 0.1000 |
+| yerly2022_bcc_full7 | same_modality_expert | ext.ecs | merge | must_detect | pass | 1.0000 | 0.7777 | 1.0000 | 0.0000 | rel_tol | 1.0000 |
+| yerly2022_bcc_full7 | same_modality_expert | ext.ecs | over_split | must_detect | pass | 1.0000 | 0.8664 | 1.0000 | 0.0000 | rel_tol | 1.0000 |
+| yerly2022_bcc_full7 | same_modality_expert | ext.ecs | sibling_confusion | must_detect | pass | 1.0000 | 0.9134 | 1.0000 | 0.0000 | rel_tol | 0.2000 |
+| yerly2022_bcc_full7 | same_modality_expert | ext.ecs | patch_error | must_detect | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | ext.ecs | nuisance_shuffle | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | ext.ecs | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | ext.ecs | depth_loss | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | ext.ecs | ambient | must_be_invariant | pass | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | ext.ecs | type_swap | known_caveat | caveat_observed | 1.0000 | 1.0000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | composition.l1 | merge | must_detect | pass | 0.0000 | 0.9344 | 1.0000 | 0.0000 | abs_floor | 1.0000 |
+| yerly2022_bcc_full7 | same_modality_expert | composition.l1 | over_split | must_detect | pass | 0.0000 | 0.5344 | 1.0000 | 0.0000 | abs_floor | 1.0000 |
+| yerly2022_bcc_full7 | same_modality_expert | composition.l1 | sibling_confusion | must_detect | pass | 0.0000 | 0.1061 | 1.0000 | 0.0000 | abs_floor | 0.2000 |
+| yerly2022_bcc_full7 | same_modality_expert | composition.l1 | patch_error | must_detect | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | composition.l1 | nuisance_shuffle | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| yerly2022_bcc_full7 | same_modality_expert | composition.l1 | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | composition.l1 | depth_loss | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| yerly2022_bcc_full7 | same_modality_expert | composition.l1 | ambient | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| yerly2022_bcc_full7 | same_modality_expert | composition.l1 | type_swap | known_caveat | caveat_observed | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| yerly2022_bcc_full7 | same_modality_expert | composition.l1 | label_noise | known_caveat | caveat_observed | 0.0000 | 0.1576 | 1.0000 | 0.0000 | abs_floor | 0.1000 |
+| yerly2022_bcc_full7 | same_modality_expert | composition.jsd | merge | must_detect | pass | 0.0000 | 0.3238 | 1.0000 | 0.0000 | abs_floor | 1.0000 |
+| yerly2022_bcc_full7 | same_modality_expert | composition.jsd | over_split | must_detect | pass | 0.0000 | 0.1852 | 1.0000 | 0.0000 | abs_floor | 1.0000 |
+| yerly2022_bcc_full7 | same_modality_expert | composition.jsd | sibling_confusion | must_detect | pass | 0.0000 | 0.0118 | 1.0000 | 0.0000 | abs_floor | 0.5000 |
+| yerly2022_bcc_full7 | same_modality_expert | composition.jsd | patch_error | must_detect | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | composition.jsd | nuisance_shuffle | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| yerly2022_bcc_full7 | same_modality_expert | composition.jsd | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | composition.jsd | depth_loss | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| yerly2022_bcc_full7 | same_modality_expert | composition.jsd | ambient | must_be_invariant | pass | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| yerly2022_bcc_full7 | same_modality_expert | composition.jsd | type_swap | known_caveat | caveat_observed | 0.0000 | 0.0000 | 0.0000 | 0.0000 | abs_floor | nan |
+| yerly2022_bcc_full7 | same_modality_expert | composition.jsd | label_noise | known_caveat | caveat_observed | 0.0000 | 0.0055 | 1.0000 | 0.0000 | abs_floor | 0.2500 |
+| yerly2022_bcc_full7 | same_modality_expert | marker_gene_overlap | type_swap | must_detect | pass | 0.8093 | 0.4463 | 1.0000 | 0.0000 | rel_tol | 1.0000 |
+| yerly2022_bcc_full7 | same_modality_expert | marker_gene_overlap | nuisance_shuffle | must_be_invariant | pass | 0.8093 | 0.8093 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | marker_gene_overlap | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | marker_gene_overlap | infiltration | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | marker_gene_overlap | over_split | known_caveat | caveat_observed | 0.8093 | 0.8119 | -1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | marker_gene_overlap | merge | known_caveat | caveat_observed | 0.8093 | 0.8033 | 0.5000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | marker_gene_overlap | depth_loss | known_caveat | caveat_observed | 0.8093 | 0.7967 | 0.6325 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | marker_gene_overlap | ambient | known_caveat | caveat_observed | 0.8093 | 0.8359 | -0.4000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | marker_gene_overlap | label_noise | known_caveat | caveat_observed | 0.8093 | 0.6485 | 0.8000 | 0.0000 | rel_tol | 0.1000 |
+| yerly2022_bcc_full7 | same_modality_expert | per_cell_conf.margin | spillover | must_detect | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | per_cell_conf.margin | depth_loss | must_detect | pass | 15.0362 | 3.7760 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| yerly2022_bcc_full7 | same_modality_expert | per_cell_conf.margin | nuisance_shuffle | must_be_invariant | pass | 15.0362 | 15.0362 | 0.8660 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | per_cell_conf.margin | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | per_cell_conf.margin | label_noise | must_be_invariant | pass | 15.0362 | 15.0362 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | per_cell_conf.margin | merge | must_be_invariant | pass | 15.0362 | 15.0362 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | per_cell_conf.margin | over_split | must_be_invariant | pass | 15.0362 | 15.0362 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | per_cell_conf.margin | type_swap | must_be_invariant | pass | 15.0362 | 15.0362 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | per_cell_conf.margin | ambient | known_caveat | caveat_observed | 15.0362 | 14.8977 | 1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | per_cell_conf.entropy | spillover | must_detect | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | per_cell_conf.entropy | depth_loss | must_detect | pass | 0.3470 | 0.6613 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| yerly2022_bcc_full7 | same_modality_expert | per_cell_conf.entropy | nuisance_shuffle | must_be_invariant | pass | 0.3470 | 0.3470 | 0.8660 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | per_cell_conf.entropy | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | per_cell_conf.entropy | label_noise | must_be_invariant | pass | 0.3470 | 0.3470 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | per_cell_conf.entropy | merge | must_be_invariant | pass | 0.3470 | 0.3470 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | per_cell_conf.entropy | over_split | must_be_invariant | pass | 0.3470 | 0.3470 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | per_cell_conf.entropy | type_swap | must_be_invariant | pass | 0.3470 | 0.3470 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | per_cell_conf.entropy | ambient | known_caveat | caveat_observed | 0.3470 | 0.3447 | -1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.sparsity | depth_loss | must_detect | pass | 0.8003 | 0.9034 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.sparsity | nuisance_shuffle | must_be_invariant | pass | 0.8003 | 0.8003 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.sparsity | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.sparsity | label_noise | must_be_invariant | pass | 0.8003 | 0.8003 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.sparsity | merge | must_be_invariant | pass | 0.8003 | 0.8003 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.sparsity | over_split | must_be_invariant | pass | 0.8003 | 0.8003 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.sparsity | type_swap | must_be_invariant | pass | 0.8003 | 0.8003 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.sparsity | ambient | known_caveat | caveat_observed | 0.8003 | 0.5929 | -1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.sparsity | spillover | known_caveat | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.detection_entropy | nuisance_shuffle | must_be_invariant | pass | 0.8241 | 0.8241 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.detection_entropy | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.detection_entropy | label_noise | must_be_invariant | pass | 0.8241 | 0.8241 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.detection_entropy | merge | must_be_invariant | pass | 0.8241 | 0.8241 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.detection_entropy | over_split | must_be_invariant | pass | 0.8241 | 0.8241 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.detection_entropy | type_swap | must_be_invariant | pass | 0.8241 | 0.8241 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.detection_entropy | ambient | known_caveat | caveat_observed | 0.8241 | 0.8476 | -1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.detection_entropy | spillover | known_caveat | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.detection_entropy | depth_loss | known_caveat | caveat_observed | 0.8241 | 0.8820 | -1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.tx_per_cell | depth_loss | must_detect | pass | 1913.5000 | 477.1000 | 1.0000 | 0.0000 | rel_tol | 0.2500 |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.tx_per_cell | nuisance_shuffle | must_be_invariant | pass | 1913.5000 | 1913.5000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.tx_per_cell | coord_shuffle | must_be_invariant | skipped | nan | nan | nan | nan | skipped | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.tx_per_cell | label_noise | must_be_invariant | pass | 1913.5000 | 1913.5000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.tx_per_cell | merge | must_be_invariant | pass | 1913.5000 | 1913.5000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.tx_per_cell | over_split | must_be_invariant | pass | 1913.5000 | 1913.5000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.tx_per_cell | type_swap | must_be_invariant | pass | 1913.5000 | 1913.5000 | 0.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.tx_per_cell | ambient | known_caveat | caveat_observed | 1913.5000 | 2518.3000 | -1.0000 | 0.0000 | rel_tol | nan |
+| yerly2022_bcc_full7 | same_modality_expert | signal_qc.tx_per_cell | panel_growth | known_caveat | caveat_observed | 1913.5000 | 1973.9000 | -1.0000 | 0.0000 | rel_tol | nan |

@@ -1,0 +1,147 @@
+task: metrics_contracts
+version: "2.0-tier-a"
+maturity_tier_target: targeted_study_or_meta_bench
+gt_audited: true
+epistemology_standard: "four_part_v2"
+license: MIT
+
+prereg_path: docs/prereg/metrics_contracts_v2.md
+card_path: BENCHMARK_CARD.md
+report_csv_path: benchmarks/augmentation/results/contract_report.csv
+report_summary_path: benchmarks/augmentation/results/summary.md
+
+independence_classes:
+  - orthogonal_independent
+  - cross_modality_consensus
+  - same_modality_expert
+  - causal_semisynthetic
+
+export_coverage:
+  total_all_exports: 64
+  config_constants: 5
+  helpers_io_runners: 5
+  metric_functions_total: 54
+  metric_functions_tier_a_contracted: 39
+  metric_functions_tier_b_preregistered: 15
+
+statistical_gate:
+  default_seeds: 5
+  prereg_seeds: 10
+  min_rho: 0.8
+  rel_tol: 0.02
+  abs_floor: 0.001
+  abs_tol: 0.01
+  noise_rule: "max(t_0.995_df_n_minus_1 * sd0, 3.0 * 1.4826 * mad0)"
+  nmp_n_permutations: 20
+
+datasets:
+  - id: xenium_breast_golden
+    study: janesick2023_xenium_breast
+    platform: xenium
+    tissue: human_breast_cancer
+    independence_class: same_modality_expert
+    truth_tier: expert_author
+    license: public
+    n_units: 1
+    role: regression_local
+    is_local_default: true
+  - id: yerly2022_bcc_split
+    study: yerly2022_bcc
+    platform: scrna_split
+    tissue: human_basal_cell_carcinoma
+    independence_class: same_modality_expert
+    truth_tier: expert_author
+    license: public
+    n_units: 4
+    role: regression_local
+    is_local_default: true
+  - id: yerly2022_bcc_full7
+    study: yerly2022_bcc
+    platform: scrna
+    tissue: human_basal_cell_carcinoma
+    independence_class: same_modality_expert
+    truth_tier: expert_author
+    license: public
+    n_units: 7
+    role: isc_multi_sample_local
+    is_local_default: true
+  - id: merfish_bregma4_allen_proxy
+    study: moffitt_merfish_hypothalamus
+    platform: merfish
+    tissue: mouse_brain
+    independence_class: same_modality_expert
+    truth_tier: expert_author
+    license: public
+    n_units: 4
+    role: regression_spatial_local
+    is_local_default: true
+  - id: merfish_human_cortex_2_3_4
+    study: zenodo_12785822_merfish
+    platform: merfish
+    tissue: human_cortex
+    independence_class: same_modality_expert
+    truth_tier: expert_author
+    license: CC-BY-4.0
+    n_units: 3
+    role: openproblems_roi_rank1
+    is_local_default: false
+  - id: slidetags_human_cortex
+    study: zenodo_12785822_slidetags
+    platform: slidetags
+    tissue: human_cortex
+    independence_class: same_modality_expert
+    truth_tier: expert_author
+    license: CC-BY-4.0
+    n_units: 1
+    role: openproblems_roi_rank2
+    is_local_default: false
+  - id: slidetags_human_tonsil
+    study: zenodo_12785822_slidetags
+    platform: slidetags
+    tissue: human_tonsil
+    independence_class: same_modality_expert
+    truth_tier: expert_author
+    license: CC-BY-4.0
+    n_units: 1
+    role: openproblems_roi_rank2
+    is_local_default: false
+  - id: slidetags_human_skin_melanoma
+    study: zenodo_12785822_slidetags
+    platform: slidetags
+    tissue: human_skin_melanoma
+    independence_class: same_modality_expert
+    truth_tier: expert_author
+    license: CC-BY-4.0
+    n_units: 1
+    role: openproblems_roi_rank2
+    is_local_default: false
+  - id: slidetags_mouse_embryo
+    study: zenodo_12785822_slidetags
+    platform: slidetags
+    tissue: mouse_embryo
+    independence_class: same_modality_expert
+    truth_tier: expert_author
+    license: CC-BY-4.0
+    n_units: 1
+    role: openproblems_roi_rank2
+    is_local_default: false
+  - id: post_xenium_human_colon_cancer
+    study: tenx_visium_post_xenium
+    platform: visium
+    tissue: human_colon_cancer
+    independence_class: same_modality_expert
+    truth_tier: unlabeled_signal_qc
+    license: public
+    n_units: 1
+    role: openproblems_roi_rank5
+    is_local_default: false
+  - id: post_xenium_mouse_brain
+    study: tenx_visium_post_xenium
+    platform: visium
+    tissue: mouse_brain
+    independence_class: same_modality_expert
+    truth_tier: unlabeled_signal_qc
+    license: public
+    n_units: 1
+    role: openproblems_roi_rank5
+    is_local_default: false

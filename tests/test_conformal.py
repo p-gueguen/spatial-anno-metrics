@@ -316,6 +316,31 @@ def test_conformal_parameter_and_input_validations():
     assert empty_q["status"] == "ok" and len(empty_q["pvalues"]) == 0 and empty_q["summary"]["n_novel"] == 0
 
 
+def test_conformal_novelty_k_min_bh_and_ranking_diagnostics():
+    import math
+
+    from spatial_anno_metrics import conformal as em
+
+    rng = np.random.default_rng(11)
+    d = 20
+    W = rng.normal(size=(4, d))
+    ref = rng.normal(size=(400, 4)) @ W + 0.3 * rng.normal(size=(400, d))
+    inl = rng.normal(size=(200, 4)) @ W + 0.3 * rng.normal(size=(200, d))
+    nov = rng.normal(size=(40, 4)) @ W + 0.3 * rng.normal(size=(40, d)) + 4.0 * rng.normal(size=(1, d))
+    q = np.vstack([inl, nov])
+    y_nov = np.r_[np.zeros(200, bool), np.ones(40, bool)]
+
+    r = em.conformal_novelty(q, ref, method="pca", fdr=0.1, seed=0, is_novel=y_nov)
+    s = r["summary"]
+    assert s["n_query"] == 240
+    assert s["k_min_bh"] == math.ceil(240 / (0.1 * (s["n_calibration"] + 1)))
+    assert s["ranking_auroc"] > 0.95
+    assert s["ranking_auprc"] > 0.85
+
+    with pytest.raises(ValueError, match="is_novel"):
+        em.conformal_novelty(q, ref, is_novel=np.zeros(5, bool))
+
+
 def test_multiclass_and_binary_brier_scores():
     """X-11/HEA-09: canonical multiclass Brier scale ([0,1] normalized vs [0,2] raw), explicit
     binary_top1_brier separation, and strict validation on None probs or misaligned classes."""

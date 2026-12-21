@@ -64,9 +64,12 @@ TOP5_OPENPROBLEMS_ROI: list[dict[str, Any]] = [
 
 def roi_inventory(cache_dir: Path | None = None) -> pd.DataFrame:
     """Return inventory table for the Top-5 OpenProblems ROI datasets, checking an optional local cache."""
+    eff_dir = cache_dir
+    if eff_dir is None and os.environ.get("SAM_ROI_CACHE_DIR"):
+        eff_dir = Path(os.environ["SAM_ROI_CACHE_DIR"])
     rows = []
     for item in TOP5_OPENPROBLEMS_ROI:
-        hits = sorted(cache_dir.glob(item["cache_glob"])) if cache_dir and cache_dir.is_dir() else []
+        hits = sorted(eff_dir.glob(item["cache_glob"])) if eff_dir and eff_dir.is_dir() else []
         rows.append(
             {
                 "rank": item["rank"],
@@ -80,7 +83,7 @@ def roi_inventory(cache_dir: Path | None = None) -> pd.DataFrame:
 
 
 def load_local_cohorts() -> list[dict[str, Any]]:
-    """Load committed real goldens (Xenium breast, Yerly BCC split) plus local MERFISH Bregma if mounted."""
+    """Load committed real goldens (Xenium breast, Yerly BCC split & full 7-patient) plus optional MERFISH."""
     sys.path.insert(0, str(ROOT / "benchmarks"))
     import real_perturbation as rp
 
@@ -96,6 +99,8 @@ def load_local_cohorts() -> list[dict[str, Any]]:
             "sample_key": None,
             "layer": "counts",
             "marker_sets": rp.XENIUM_MARKERS,
+            "independence_class": "same_modality_expert",
+            "tier": "tier_a",
             "perturbation_kwargs": {"merge": {"pairs": [("Epithelial", "Fibroblast"), ("Tcell", "Myeloid")]}},
         }
     )
@@ -114,6 +119,24 @@ def load_local_cohorts() -> list[dict[str, Any]]:
             "sample_key": "patient_bcc",
             "layer": "counts",
             "marker_sets": rp.YERLY_MARKERS,
+            "independence_class": "same_modality_expert",
+            "tier": "tier_a",
+            "perturbation_kwargs": {"merge": {"pairs": [("Tcell", "Bcell"), ("Fibroblast", "Endothelial")]}},
+        }
+    )
+
+    # Full 7-patient Yerly cohort satisfies inter_sample_consistency min_samples=5 (ISC blind-spot fix).
+    cohorts.append(
+        {
+            "name": "yerly2022_bcc_full7",
+            "adata": full.copy(),
+            "reference": None,
+            "label_key": "label",
+            "sample_key": "patient_bcc",
+            "layer": "counts",
+            "marker_sets": rp.YERLY_MARKERS,
+            "independence_class": "same_modality_expert",
+            "tier": "tier_a",
             "perturbation_kwargs": {"merge": {"pairs": [("Tcell", "Bcell"), ("Fibroblast", "Endothelial")]}},
         }
     )
@@ -143,7 +166,98 @@ def load_local_cohorts() -> list[dict[str, Any]]:
                 "sample_key": "sample",
                 "layer": None,
                 "marker_sets": None,
+                "independence_class": "same_modality_expert",
+                "tier": "tier_a",
                 "perturbation_kwargs": {"merge": {"pairs": [(top4[0], top4[1]), (top4[2], top4[3])]}},
             }
         )
+    return cohorts
+
+
+def load_roi_cohorts(cache_dir: Path | None = None) -> list[dict[str, Any]]:
+    """Load staged OpenProblems ROI Picks #1, #2, and #5 from ``cache_dir`` (or ``SAM_ROI_CACHE_DIR``)."""
+    eff_dir = cache_dir
+    if eff_dir is None and os.environ.get("SAM_ROI_CACHE_DIR"):
+        eff_dir = Path(os.environ["SAM_ROI_CACHE_DIR"])
+    if eff_dir is None or not eff_dir.is_dir():
+        return []
+
+    cohorts: list[dict[str, Any]] = []
+
+    # Pick #1: MERFISH human cortex sections (strict glob avoids slidetags_human_cortex.h5ad)
+    merfish_files = sorted(eff_dir.glob("merfish_human_cortex*.h5ad"))
+    if merfish_files:
+        parts = []
+        for fp in merfish_files:
+            a = ad.read_h5ad(fp)
+            if "cell_type" in a.obs:
+                a.obs["truth"] = a.obs["cell_type"].astype(str).to_numpy()
+                a.obs["label"] = a.obs["truth"].copy()
+            a.obs["sample"] = fp.stem
+            a.obs_names = [f"{fp.stem}__{cid}" for cid in a.obs_names]
+            parts.append(a)
+        comb = ad.concat(parts, join="inner", merge="same")
+        if "counts" in comb.layers:
+            comb.X = comb.layers["counts"].copy()
+        cohorts.append(
+            {
+                "name": "merfish_human_cortex_2_3_4",
+                "adata": comb,
+                "reference": None,
+                "label_key": "label",
+                "sample_key": "sample",
+                "layer": "counts" if "counts" in comb.layers else None,
+                "marker_sets": None,
+                "independence_class": "same_modality_expert",
+                "tier": "tier_a",
+                "perturbation_kwargs": {},
+            }
+        )
+
+    # Pick #2: Slide-tags nuclear WTA cohorts
+    for fp in sorted(eff_dir.glob("*slidetags*.h5ad")):
+        a = ad.read_h5ad(fp)
+        if "cell_type" not in a.obs:
+            continue
+        a.obs["truth"] = a.obs["cell_type"].astype(str).to_numpy()
+        a.obs["label"] = a.obs["truth"].copy()
+        layer = "counts" if "counts" in a.layers else None
+        if layer:
+            a.X = a.layers[layer].copy()
+        cohorts.append(
+            {
+                "name": fp.stem,
+                "adata": a,
+                "reference": None,
+                "label_key": "label",
+                "sample_key": None,
+                "layer": layer,
+                "marker_sets": None,
+                "independence_class": "same_modality_expert",
+                "tier": "tier_a",
+                "perturbation_kwargs": {},
+            }
+        )
+
+    # Pick #5: Post-Xenium Visium unlabeled signal-QC cohorts
+    for fp in sorted(eff_dir.glob("*post_xenium*.h5ad")):
+        a = ad.read_h5ad(fp)
+        layer = "counts" if "counts" in a.layers else None
+        if layer:
+            a.X = a.layers[layer].copy()
+        cohorts.append(
+            {
+                "name": fp.stem,
+                "adata": a,
+                "reference": None,
+                "label_key": None,
+                "sample_key": None,
+                "layer": layer,
+                "marker_sets": None,
+                "independence_class": "same_modality_expert",
+                "tier": "tier_a",
+                "perturbation_kwargs": {},
+            }
+        )
+
     return cohorts

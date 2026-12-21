@@ -319,3 +319,101 @@ def test_mc08_contract_defaults_zero_passed_fails_and_coverage():
         assert p in all_perts
     for m in ("annotation_quality_index", "calibration_error", "risk_coverage_aurc", "multiclass_brier_score"):
         assert m in sam.METRIC_CONTRACTS
+
+
+def test_v2_tier_a_seed_threading_threshold_rule_and_coverage():
+    """v2 Tier A: default seeds=5, evaluator seed threading populates sd0/mad0/thr_source, abs_floor=1e-3."""
+    import inspect
+
+    import spatial_anno_metrics as sam
+
+    sig = inspect.signature(sam.verify_metric_contracts)
+    assert len(sig.parameters["seeds"].default) == 5
+    assert sig.parameters["abs_floor"].default == pytest.approx(1e-3)
+
+    a = _make_spatial_tissue(n=120, seed=0)
+
+    def _noisy_eval(x, r, seed=0):
+        rng = np.random.default_rng(seed)
+        return {"ext.macro_f1": 0.0 + float(rng.normal(0.0, 0.005))}
+
+    # At v0=0.0, abs_floor=1e-3 and noise rule dominate instead of the legacy 2e-5 hair-trigger.
+    res = sam.verify_metric_contracts(
+        a,
+        {"noisy": _noisy_eval},
+        contracts={
+            "ext.macro_f1": {
+                "orientation": 1,
+                "must_detect": {},
+                "must_be_invariant": {"nuisance_shuffle": [0, 1, 2]},
+                "must_not_degrade": {},
+                "known_caveats": {},
+            }
+        },
+        seeds=(0, 1, 2, 3, 4),
+    )
+    row = res["summary"].iloc[0]
+    assert row["n_seeds"] == 5
+    assert row["sd0"] > 0.0
+    assert row["mad0"] > 0.0
+    assert row["thr_source"] == "noise"
+    assert row["threshold"] > 1e-3
+    assert row["verdict"] == "pass"
+
+    # Tier A expanded METRIC_CONTRACTS keys are registered.
+    for key in (
+        "smooth_ece",
+        "signed_cal_bias_abs",
+        "multiclass_brier_skill_score",
+        "binary_top1_brier",
+        "crisp_purity",
+        "mecr",
+        "ncp",
+        "coexpression_similarity",
+        "spatial_ari",
+        "neighbor_contamination",
+        "neighborhood_sanity",
+        "isolated_label.asw",
+        "isolated_label.f1",
+        "clisi",
+        "leiden_agreement.nmi",
+        "kmeans_agreement.nmi",
+        "avg_bio",
+        "ext.ecs",
+        "composition.l1",
+        "composition.jsd",
+        "marker_gene_overlap",
+        "per_cell_conf.margin",
+        "per_cell_conf.entropy",
+        "signal_qc.moran",
+        "signal_qc.snr",
+        "signal_qc.sparsity",
+        "signal_qc.detection_entropy",
+        "signal_qc.tx_per_area",
+        "signal_qc.tx_per_cell",
+    ):
+        assert key in sam.METRIC_CONTRACTS
+
+
+def test_unlabeled_cohort_skips_label_perturbations_cleanly():
+    """Unlabeled cohorts (missing label_key in obs) skip label-requiring perturbations without raising."""
+    import spatial_anno_metrics as sam
+
+    a = _make_spatial_tissue(n=120, seed=0)
+    del a.obs["cell_type"]
+
+    def _eval_qc(x, r):
+        return {"signal_qc.sparsity": float(sam.sparsity(x, layer="counts")["zero_fraction"])}
+
+    res = sam.verify_metric_contracts(
+        a,
+        {"qc": _eval_qc},
+        label_key="cell_type",
+        layer="counts",
+        seeds=(0, 1),
+    )
+    assert res["status"] == "ok"
+    s = res["summary"].set_index("perturbation")
+    assert s.loc["depth_loss", "verdict"] == "pass"
+    for pert in ("label_noise", "merge", "over_split", "type_swap"):
+        assert s.loc[pert, "verdict"] == "skipped"

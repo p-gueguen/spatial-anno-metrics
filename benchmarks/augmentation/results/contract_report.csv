@@ -1,196 +1,700 @@
-dataset,metric,perturbation,role,verdict,v0,v_end,rho,threshold,first_level,detail
-xenium_breast_golden,ext.macro_f1,label_noise,must_detect,pass,1.0,0.44322640580863154,1.0,0.02,0.1,
-xenium_breast_golden,ext.macro_f1,merge,must_detect,pass,1.0,0.3333333333333333,1.0,0.02,1.0,
-xenium_breast_golden,ext.macro_f1,type_swap,must_detect,pass,1.0,0.3333333333333333,1.0,0.02,1.0,
-xenium_breast_golden,ext.macro_f1,sibling_confusion,must_detect,pass,1.0,0.8801158802388663,1.0,0.02,0.2,
-xenium_breast_golden,ext.macro_f1,patch_error,must_detect,pass,1.0,0.920477339240287,1.0,0.02,0.2,
-xenium_breast_golden,ext.macro_f1,nuisance_shuffle,must_be_invariant,pass,1.0,1.0,0.0,0.02,,
-xenium_breast_golden,ext.macro_f1,coord_shuffle,must_be_invariant,pass,1.0,1.0,0.0,0.02,,
-xenium_breast_golden,ext.macro_f1,depth_loss,must_be_invariant,pass,1.0,1.0,0.0,0.02,,
-xenium_breast_golden,ext.macro_f1,ambient,must_be_invariant,pass,1.0,1.0,0.0,0.02,,
-xenium_breast_golden,fid.mean_auc,label_noise,must_detect,pass,0.9605322156756144,0.6615662270672866,1.0,0.019210644313512288,0.1,
-xenium_breast_golden,fid.mean_auc,nuisance_shuffle,must_be_invariant,pass,0.9605322156756144,0.9605322156756144,0.0,0.019210644313512288,,
-xenium_breast_golden,fid.mean_auc,coord_shuffle,must_be_invariant,pass,0.9605322156756144,0.9605322156756144,0.0,0.019210644313512288,,
-xenium_breast_golden,fid.mean_auc,infiltration,must_be_invariant,pass,0.9605322156756144,0.9605322156756144,0.0,0.019210644313512288,,
-xenium_breast_golden,fid.mean_auc,over_split,known_caveat,caveat_observed,0.9605322156756144,0.9591981636652481,0.5,0.019210644313512288,,AUROC can remain flat when random halves keep markers.
-xenium_breast_golden,fid.mean_auc,ambient,known_caveat,caveat_observed,0.9605322156756144,0.9513579486145162,1.0,0.019210644313512288,,Mild drop (< rel_tol=0.02) below ambient=0.3 when marker rank order survives.
-xenium_breast_golden,fid.mean_auc,depth_loss,known_caveat,caveat_observed,0.9605322156756144,0.8881209326986278,1.0,0.019210644313512288,0.5,Rank-based marker AUROC stays flat (< rel_tol=0.02) under 75% thinning when markers have high SNR.
-xenium_breast_golden,pmp,label_noise,must_detect,pass,0.670383348884386,0.36835355776959433,1.0,0.013407666977687721,0.1,
-xenium_breast_golden,pmp,ambient,must_detect,pass,0.670383348884386,0.537581417025665,1.0,0.013407666977687721,0.05,
-xenium_breast_golden,pmp,nuisance_shuffle,must_be_invariant,pass,0.670383348884386,0.670383348884386,0.0,0.013407666977687721,,
-xenium_breast_golden,pmp,coord_shuffle,must_be_invariant,pass,0.670383348884386,0.670383348884386,0.0,0.013407666977687721,,
-xenium_breast_golden,pmp,spillover,known_caveat,caveat_observed,0.670383348884386,0.5787922141754565,1.0,0.013407666977687721,0.1,Drops only on marker-gene panels with high spillover.
-xenium_breast_golden,pmp,depth_loss,known_caveat,caveat_observed,0.670383348884386,0.671719927496673,-0.7999999999999999,0.013407666977687721,,"Binomial thinning removes rare off-target counts first, so PMP stays flat or rises slightly."
-xenium_breast_golden,resid_moran.explained,label_noise,must_detect,pass,0.5006894754197757,0.09763882845425709,1.0,0.010013789508395514,0.1,
-xenium_breast_golden,resid_moran.explained,merge,must_detect,pass,0.5006894754197757,0.270442046320603,1.0,0.010013789508395514,1.0,
-xenium_breast_golden,resid_moran.explained,nuisance_shuffle,must_be_invariant,pass,0.5006894754197757,0.5006894754197704,0.8660254037844387,0.010013789508395514,,
-xenium_breast_golden,resid_moran.explained,infiltration,known_caveat,caveat_observed,0.5006894754197757,,0.5,0.010013789508395514,0.25,Scattering a cluster lowers raw Moran so 1 - resid/raw can wobble slightly.
-xenium_breast_golden,resid_moran.explained,coord_shuffle,known_caveat,caveat_observed,0.5006894754197757,,0.0,0.010013789508395514,,Gated on raw_median_moran > 0.05 (returns NaN once baseline spatial signal collapses).
-xenium_breast_golden,resid_moran.residual,label_noise,must_detect,pass,0.04955695105107731,0.08956003570379432,1.0,0.0009911390210215463,0.1,
-xenium_breast_golden,resid_moran.residual,merge,must_detect,pass,0.04955695105107731,0.07240918430431569,1.0,0.0009911390210215463,1.0,
-xenium_breast_golden,resid_moran.residual,spillover,must_detect,pass,0.04955695105107731,0.13344915878547964,1.0,0.0009911390210215463,0.1,
-xenium_breast_golden,resid_moran.residual,nuisance_shuffle,must_be_invariant,pass,0.04955695105107731,0.049556951051077255,-0.8660254037844387,0.0009911390210215463,,
-xenium_breast_golden,resid_moran.residual,infiltration,must_not_degrade,pass,0.04955695105107731,0.026760421154985656,-1.0,0.01,,
-xenium_breast_golden,resid_moran.residual,coord_shuffle,known_caveat,caveat_observed,0.04955695105107731,-0.0015145062096587028,-1.0,0.0009911390210215463,,Raw spatial signal vanishes on shuffle so residual Moran drops near 0.
-xenium_breast_golden,sc.mean_coherence,label_noise,must_detect,pass,0.47245,0.215225,1.0,0.009448999999999999,0.1,
-xenium_breast_golden,sc.mean_coherence,coord_shuffle,must_detect,pass,0.47245,0.23450000000000004,1.0,0.009448999999999999,0.25,
-xenium_breast_golden,sc.mean_coherence,nuisance_shuffle,must_be_invariant,pass,0.47245,0.47245000000000004,-0.8660254037844387,0.009448999999999999,,
-xenium_breast_golden,sc.mean_coherence,depth_loss,must_be_invariant,pass,0.47245,0.47245,0.0,0.009448999999999999,,
-xenium_breast_golden,sc.mean_coherence,ambient,must_be_invariant,pass,0.47245,0.47245,0.0,0.009448999999999999,,
-xenium_breast_golden,sc.mean_coherence,merge,known_caveat,caveat_observed,0.47245,0.6090999999999999,-1.0,0.009448999999999999,,Inverts (rises) when neighboring cell types are merged.
-xenium_breast_golden,sc.mean_coherence,infiltration,known_caveat,caveat_observed,0.47245,0.316,1.0,0.009448999999999999,0.25,False-alarms on correctly labeled infiltrating cells.
-xenium_breast_golden,sc.mean_coherence,patch_error,known_caveat,caveat_observed,0.47245,0.49365,-1.0,0.009448999999999999,,Blind/inverts on compact mislabeled border patches (neighbors share the wrong label).
-xenium_breast_golden,sc.pas,label_noise,must_detect,pass,0.51,0.90125,1.0,0.0102,0.1,
-xenium_breast_golden,sc.pas,coord_shuffle,must_detect,pass,0.51,0.9095,1.0,0.0102,0.25,
-xenium_breast_golden,sc.pas,nuisance_shuffle,must_be_invariant,pass,0.51,0.51,0.0,0.0102,,
-xenium_breast_golden,sc.pas,depth_loss,must_be_invariant,pass,0.51,0.51,0.0,0.0102,,
-xenium_breast_golden,sc.pas,ambient,must_be_invariant,pass,0.51,0.51,0.0,0.0102,,
-xenium_breast_golden,sc.pas,merge,known_caveat,caveat_observed,0.51,0.3155,-1.0,0.0102,,Inverts on adjacent-type merge.
-xenium_breast_golden,sc.pas,infiltration,known_caveat,caveat_observed,0.51,0.7542500000000001,1.0,0.0102,0.25,False-alarms on infiltration.
-xenium_breast_golden,sc.pas,patch_error,known_caveat,caveat_observed,0.51,0.4715,-1.0,0.0102,,Blind/inverts on compact mislabeled border patches.
-xenium_breast_golden,sc.chaos,label_noise,must_detect,pass,0.07935664960935575,0.10204705156278107,1.0,0.001587132992187115,0.1,
-xenium_breast_golden,sc.chaos,coord_shuffle,must_detect,pass,0.07935664960935575,0.1011102204216188,1.0,0.001587132992187115,0.25,
-xenium_breast_golden,sc.chaos,nuisance_shuffle,must_be_invariant,pass,0.07935664960935575,0.07935664960935572,-0.8660254037844387,0.001587132992187115,,
-xenium_breast_golden,sc.chaos,depth_loss,must_be_invariant,pass,0.07935664960935575,0.07935664960935575,0.0,0.001587132992187115,,
-xenium_breast_golden,sc.chaos,ambient,must_be_invariant,pass,0.07935664960935575,0.07935664960935575,0.0,0.001587132992187115,,
-xenium_breast_golden,sc.chaos,merge,known_caveat,caveat_observed,0.07935664960935575,0.07231899299649105,-1.0,0.001587132992187115,,Drops/inverts on merge.
-xenium_breast_golden,sc.chaos,infiltration,known_caveat,caveat_observed,0.07935664960935575,0.09139990536294183,1.0,0.001587132992187115,0.25,False-alarms on infiltration.
-xenium_breast_golden,sc.chaos,patch_error,known_caveat,caveat_observed,0.07935664960935575,0.07762974456975331,-1.0,0.001587132992187115,,Blind/inverts on compact mislabeled border patches.
-xenium_breast_golden,annotation_quality_index,label_noise,must_detect,pass,0.7222865476698176,0.31460650713565164,1.0,0.014445730953396352,0.1,
-xenium_breast_golden,annotation_quality_index,type_swap,must_detect,pass,0.7222865476698176,0.1877738722604116,1.0,0.014445730953396352,1.0,
-xenium_breast_golden,annotation_quality_index,ambient,must_detect,pass,0.7222865476698176,0.5858958481939742,1.0,0.014445730953396352,0.05,
-xenium_breast_golden,annotation_quality_index,nuisance_shuffle,must_be_invariant,pass,0.7222865476698176,0.7222865476698176,0.0,0.014445730953396352,,
-xenium_breast_golden,annotation_quality_index,coord_shuffle,must_be_invariant,pass,0.7222865476698176,0.7222865476698176,0.0,0.014445730953396352,,
-xenium_breast_golden,annotation_quality_index,sibling_confusion,known_caveat,caveat_observed,0.7222865476698176,0.7366635044402157,-0.6000000000000001,0.014445730953396352,,"At high confusion, the source type drops below min_type_n and leaves the macro set."
-xenium_breast_golden,annotation_quality_index,depth_loss,known_caveat,caveat_observed,0.7222865476698176,0.7152265309783443,0.19999999999999998,0.014445730953396352,,Non-monotone at mild thinning because PMP retention slightly rises before marker AUC falls.
-xenium_breast_golden,calibration_error,depth_loss,must_detect,pass,0.05961603233803621,0.10891326963050887,1.0,0.0011923206467607242,0.25,
-xenium_breast_golden,calibration_error,nuisance_shuffle,must_be_invariant,pass,0.05961603233803621,0.05961603233803628,0.8660254037844387,0.0011923206467607242,,
-xenium_breast_golden,calibration_error,coord_shuffle,must_be_invariant,pass,0.05961603233803621,0.05961603233803621,0.0,0.0011923206467607242,,
-xenium_breast_golden,calibration_error,ambient,known_caveat,caveat_observed,0.05961603233803621,0.04584892904597447,-0.7999999999999999,0.0011923206467607242,,ECE direction depends on baseline over- vs under-confidence under additive noise.
-xenium_breast_golden,risk_coverage_aurc,label_noise,must_detect,pass,0.0,0.49548362636800825,1.0,2e-05,0.1,
-xenium_breast_golden,risk_coverage_aurc,sibling_confusion,must_detect,pass,0.0,0.010383787573437194,1.0,2e-05,0.2,
-xenium_breast_golden,risk_coverage_aurc,patch_error,must_detect,pass,0.0,0.007534317459135675,1.0,2e-05,0.2,
-xenium_breast_golden,risk_coverage_aurc,nuisance_shuffle,must_be_invariant,pass,0.0,0.0,0.0,2e-05,,
-xenium_breast_golden,risk_coverage_aurc,coord_shuffle,must_be_invariant,pass,0.0,0.0,0.0,2e-05,,
-xenium_breast_golden,multiclass_brier_score,depth_loss,must_detect,pass,0.1093057327135834,0.1759575789536093,1.0,0.002186114654271668,0.25,
-xenium_breast_golden,multiclass_brier_score,ambient,must_detect,pass,0.1093057327135834,0.14421296640626002,1.0,0.002186114654271668,0.05,
-xenium_breast_golden,multiclass_brier_score,nuisance_shuffle,must_be_invariant,pass,0.1093057327135834,0.1093057327135834,0.0,0.002186114654271668,,
-xenium_breast_golden,multiclass_brier_score,coord_shuffle,must_be_invariant,pass,0.1093057327135834,0.1093057327135834,0.0,0.002186114654271668,,
-yerly2022_bcc_split,ext.macro_f1,label_noise,must_detect,pass,1.0,0.48045389399438376,1.0,0.02,0.1,
-yerly2022_bcc_split,ext.macro_f1,merge,must_detect,pass,1.0,0.5555555555555556,1.0,0.02,1.0,
-yerly2022_bcc_split,ext.macro_f1,type_swap,must_detect,pass,1.0,0.5555555555555556,1.0,0.02,1.0,
-yerly2022_bcc_split,ext.macro_f1,sibling_confusion,must_detect,pass,1.0,0.914914914914915,1.0,0.02,0.5,
-yerly2022_bcc_split,ext.macro_f1,patch_error,must_detect,skipped,,,,,,missing obsm['spatial']
-yerly2022_bcc_split,ext.macro_f1,nuisance_shuffle,must_be_invariant,pass,1.0,1.0,0.0,0.02,,
-yerly2022_bcc_split,ext.macro_f1,coord_shuffle,must_be_invariant,skipped,,,,,,missing obsm['spatial']
-yerly2022_bcc_split,ext.macro_f1,depth_loss,must_be_invariant,pass,1.0,1.0,0.0,0.02,,
-yerly2022_bcc_split,ext.macro_f1,ambient,must_be_invariant,pass,1.0,1.0,0.0,0.02,,
-yerly2022_bcc_split,iv.integrated,label_noise,must_detect,pass,0.845279713808666,0.4625644880424182,1.0,0.01690559427617332,0.1,
-yerly2022_bcc_split,iv.integrated,over_split,must_detect,pass,0.845279713808666,0.7845481572910722,1.0,0.01690559427617332,1.0,
-yerly2022_bcc_split,iv.integrated,ambient,must_detect,pass,0.845279713808666,0.8219229638965403,1.0,0.01690559427617332,0.3,
-yerly2022_bcc_split,iv.integrated,nuisance_shuffle,must_be_invariant,pass,0.845279713808666,0.8456449941046682,-0.8660254037844387,0.01690559427617332,,
-yerly2022_bcc_split,iv.integrated,coord_shuffle,must_be_invariant,skipped,,,,,,missing obsm['spatial']
-yerly2022_bcc_split,iv.integrated,infiltration,must_be_invariant,skipped,,,,,,missing obsm['spatial']
-yerly2022_bcc_split,iv.integrated,sibling_confusion,known_caveat,caveat_observed,0.845279713808666,0.8299467736093772,1.0,0.01690559427617332,,Mild drop (< rel_tol=0.02) when only one close expression pair is confused.
-yerly2022_bcc_split,iv.integrated,depth_loss,known_caveat,caveat_observed,0.845279713808666,0.7916764763225065,1.0,0.01690559427617332,0.25,Only degrades beyond rel_tol=0.02 when baseline depth is shallow enough for thinning to merge clusters.
-yerly2022_bcc_split,fid.mean_auc,label_noise,must_detect,pass,0.9600083765254563,0.6971507492001651,1.0,0.019200167530509127,0.1,
-yerly2022_bcc_split,fid.mean_auc,nuisance_shuffle,must_be_invariant,pass,0.9600083765254563,0.9600083765254563,0.0,0.019200167530509127,,
-yerly2022_bcc_split,fid.mean_auc,coord_shuffle,must_be_invariant,skipped,,,,,,missing obsm['spatial']
-yerly2022_bcc_split,fid.mean_auc,infiltration,must_be_invariant,skipped,,,,,,missing obsm['spatial']
-yerly2022_bcc_split,fid.mean_auc,over_split,known_caveat,caveat_observed,0.9600083765254563,0.9574149157937298,0.5,0.019200167530509127,,AUROC can remain flat when random halves keep markers.
-yerly2022_bcc_split,fid.mean_auc,ambient,known_caveat,caveat_observed,0.9600083765254563,0.9492606723866504,1.0,0.019200167530509127,,Mild drop (< rel_tol=0.02) below ambient=0.3 when marker rank order survives.
-yerly2022_bcc_split,fid.mean_auc,depth_loss,known_caveat,caveat_observed,0.9600083765254563,0.9234500595819177,1.0,0.019200167530509127,0.75,Rank-based marker AUROC stays flat (< rel_tol=0.02) under 75% thinning when markers have high SNR.
-yerly2022_bcc_split,pmp,label_noise,must_detect,pass,0.8178561404316294,0.421926163511978,1.0,0.016357122808632586,0.1,
-yerly2022_bcc_split,pmp,ambient,must_detect,pass,0.8178561404316294,0.600156906728023,1.0,0.016357122808632586,0.05,
-yerly2022_bcc_split,pmp,nuisance_shuffle,must_be_invariant,pass,0.8178561404316294,0.8178561404316294,0.0,0.016357122808632586,,
-yerly2022_bcc_split,pmp,coord_shuffle,must_be_invariant,skipped,,,,,,missing obsm['spatial']
-yerly2022_bcc_split,pmp,spillover,known_caveat,skipped,,,,,,missing obsm['spatial']
-yerly2022_bcc_split,pmp,depth_loss,known_caveat,caveat_observed,0.8178561404316294,0.8283445365768056,-1.0,0.016357122808632586,,"Binomial thinning removes rare off-target counts first, so PMP stays flat or rises slightly."
-yerly2022_bcc_split,nmp,label_noise,must_detect,pass,0.948272464060442,0.3749968960323211,1.0,0.01896544928120884,0.1,
-yerly2022_bcc_split,nmp,type_swap,must_detect,pass,0.948272464060442,0.3527921310827445,1.0,0.01896544928120884,1.0,
-yerly2022_bcc_split,nmp,ambient,must_detect,pass,0.948272464060442,0.33703152822722887,1.0,0.01896544928120884,0.05,
-yerly2022_bcc_split,nmp,nuisance_shuffle,must_be_invariant,pass,0.948272464060442,0.9476506609219733,0.8660254037844387,0.01896544928120884,,
-yerly2022_bcc_split,nmp,coord_shuffle,must_be_invariant,skipped,,,,,,missing obsm['spatial']
-yerly2022_bcc_split,nmp,merge,known_caveat,caveat_observed,0.948272464060442,0.7302339011385506,1.0,0.01896544928120884,1.0,Skips merged types missing from the reference.
-yerly2022_bcc_split,rel_pw_ct,label_noise,must_detect,pass,0.8189834195421277,0.6986490002286744,1.0,0.016379668390842556,0.25,
-yerly2022_bcc_split,rel_pw_ct,type_swap,must_detect,pass,0.8189834195421277,0.44958598379255754,1.0,0.016379668390842556,1.0,
-yerly2022_bcc_split,rel_pw_ct,depth_loss,must_detect,pass,0.8189834195421277,0.7763594418001198,1.0,0.016379668390842556,0.5,
-yerly2022_bcc_split,rel_pw_ct,ambient,must_detect,pass,0.8189834195421277,0.5568723212332825,1.0,0.016379668390842556,0.15,
-yerly2022_bcc_split,rel_pw_ct,nuisance_shuffle,must_be_invariant,pass,0.8189834195421277,0.8189834195421277,0.0,0.016379668390842556,,
-yerly2022_bcc_split,rel_pw_ct,coord_shuffle,must_be_invariant,skipped,,,,,,missing obsm['spatial']
-yerly2022_bcc_split,rel_pw_ct,sibling_confusion,known_caveat,caveat_observed,0.8189834195421277,0.7958491034498972,1.0,0.016379668390842556,0.8,Small shift (< rel_tol=0.02) when only one close expression pair is confused.
-yerly2022_bcc_split,annotation_quality_index,label_noise,must_detect,pass,0.8921472869642677,0.3462916128758746,1.0,0.017842945739285354,0.1,
-yerly2022_bcc_split,annotation_quality_index,type_swap,must_detect,pass,0.8921472869642677,0.4296596993580251,1.0,0.017842945739285354,1.0,
-yerly2022_bcc_split,annotation_quality_index,ambient,must_detect,pass,0.8921472869642677,0.6780997460014033,1.0,0.017842945739285354,0.05,
-yerly2022_bcc_split,annotation_quality_index,nuisance_shuffle,must_be_invariant,pass,0.8921472869642677,0.8921973309612572,-0.8660254037844387,0.017842945739285354,,
-yerly2022_bcc_split,annotation_quality_index,coord_shuffle,must_be_invariant,skipped,,,,,,missing obsm['spatial']
-yerly2022_bcc_split,annotation_quality_index,sibling_confusion,known_caveat,caveat_observed,0.8921472869642677,0.9008443193477085,-0.19999999999999998,0.017842945739285354,,"At high confusion, the source type drops below min_type_n and leaves the macro set."
-yerly2022_bcc_split,annotation_quality_index,depth_loss,known_caveat,caveat_observed,0.8921472869642677,0.8584705195344933,1.0,0.017842945739285354,0.75,Non-monotone at mild thinning because PMP retention slightly rises before marker AUC falls.
-yerly2022_bcc_split,calibration_error,depth_loss,must_detect,pass,0.06464820895142116,0.10583167299382495,1.0,0.0012929641790284233,0.25,
-yerly2022_bcc_split,calibration_error,nuisance_shuffle,must_be_invariant,pass,0.06464820895142116,0.06464820895142134,0.8660254037844387,0.0012929641790284233,,
-yerly2022_bcc_split,calibration_error,coord_shuffle,must_be_invariant,skipped,,,,,,missing obsm['spatial']
-yerly2022_bcc_split,calibration_error,ambient,known_caveat,caveat_observed,0.06464820895142116,0.09074670027398371,1.0,0.0012929641790284233,0.05,ECE direction depends on baseline over- vs under-confidence under additive noise.
-yerly2022_bcc_split,risk_coverage_aurc,label_noise,must_detect,pass,0.0,0.48319350558531016,1.0,2e-05,0.1,
-yerly2022_bcc_split,risk_coverage_aurc,sibling_confusion,must_detect,pass,0.0,0.014593725825356032,1.0,2e-05,0.2,
-yerly2022_bcc_split,risk_coverage_aurc,patch_error,must_detect,skipped,,,,,,missing obsm['spatial']
-yerly2022_bcc_split,risk_coverage_aurc,nuisance_shuffle,must_be_invariant,pass,0.0,0.0,0.0,2e-05,,
-yerly2022_bcc_split,risk_coverage_aurc,coord_shuffle,must_be_invariant,skipped,,,,,,missing obsm['spatial']
-yerly2022_bcc_split,multiclass_brier_score,depth_loss,must_detect,pass,0.11126301023154113,0.15304628048488228,1.0,0.0022252602046308224,0.25,
-yerly2022_bcc_split,multiclass_brier_score,ambient,must_detect,pass,0.11126301023154113,0.1490393701665732,1.0,0.0022252602046308224,0.05,
-yerly2022_bcc_split,multiclass_brier_score,nuisance_shuffle,must_be_invariant,pass,0.11126301023154113,0.11126301023154114,0.8660254037844387,0.0022252602046308224,,
-yerly2022_bcc_split,multiclass_brier_score,coord_shuffle,must_be_invariant,skipped,,,,,,missing obsm['spatial']
-merfish_bregma4_allen_proxy,ext.macro_f1,label_noise,must_detect,pass,1.0,0.4087107773062887,1.0,0.02,0.1,
-merfish_bregma4_allen_proxy,ext.macro_f1,merge,must_detect,pass,1.0,0.5555555555555556,1.0,0.02,1.0,
-merfish_bregma4_allen_proxy,ext.macro_f1,type_swap,must_detect,pass,1.0,0.5555555555555556,1.0,0.02,1.0,
-merfish_bregma4_allen_proxy,ext.macro_f1,sibling_confusion,must_detect,pass,1.0,0.84745223919442,1.0,0.02,0.2,
-merfish_bregma4_allen_proxy,ext.macro_f1,patch_error,must_detect,pass,1.0,0.9403560370762657,1.0,0.02,0.4,
-merfish_bregma4_allen_proxy,ext.macro_f1,nuisance_shuffle,must_be_invariant,pass,1.0,1.0,0.0,0.02,,
-merfish_bregma4_allen_proxy,ext.macro_f1,coord_shuffle,must_be_invariant,pass,1.0,1.0,0.0,0.02,,
-merfish_bregma4_allen_proxy,ext.macro_f1,depth_loss,must_be_invariant,pass,1.0,1.0,0.0,0.02,,
-merfish_bregma4_allen_proxy,ext.macro_f1,ambient,must_be_invariant,pass,1.0,1.0,0.0,0.02,,
-merfish_bregma4_allen_proxy,resid_moran.explained,label_noise,must_detect,pass,0.49938824070701937,0.11935775558825085,1.0,0.009987764814140388,0.1,
-merfish_bregma4_allen_proxy,resid_moran.explained,merge,must_detect,pass,0.49938824070701937,0.4160892456599815,1.0,0.009987764814140388,1.0,
-merfish_bregma4_allen_proxy,resid_moran.explained,nuisance_shuffle,must_be_invariant,pass,0.49938824070701937,0.5013385702127313,-0.8660254037844387,0.009987764814140388,,
-merfish_bregma4_allen_proxy,resid_moran.explained,infiltration,known_caveat,caveat_observed,0.49938824070701937,,-1.0,0.009987764814140388,,Scattering a cluster lowers raw Moran so 1 - resid/raw can wobble slightly.
-merfish_bregma4_allen_proxy,resid_moran.explained,coord_shuffle,known_caveat,caveat_observed,0.49938824070701937,,0.0,0.009987764814140388,0.25,Gated on raw_median_moran > 0.05 (returns NaN once baseline spatial signal collapses).
-merfish_bregma4_allen_proxy,resid_moran.residual,label_noise,must_detect,pass,0.0467431183077106,0.08222732257716536,1.0,0.000934862366154212,0.1,
-merfish_bregma4_allen_proxy,resid_moran.residual,merge,must_detect,pass,0.0467431183077106,0.0545209115938614,1.0,0.000934862366154212,1.0,
-merfish_bregma4_allen_proxy,resid_moran.residual,spillover,must_detect,pass,0.0467431183077106,0.5435094637723312,1.0,0.000934862366154212,0.1,
-merfish_bregma4_allen_proxy,resid_moran.residual,nuisance_shuffle,must_be_invariant,pass,0.0467431183077106,0.04667844290668424,-0.8660254037844387,0.000934862366154212,,
-merfish_bregma4_allen_proxy,resid_moran.residual,infiltration,must_not_degrade,pass,0.0467431183077106,0.02608806127966218,-1.0,0.01,,
-merfish_bregma4_allen_proxy,resid_moran.residual,coord_shuffle,known_caveat,caveat_observed,0.0467431183077106,0.0003355349898831706,-1.0,0.000934862366154212,,Raw spatial signal vanishes on shuffle so residual Moran drops near 0.
-merfish_bregma4_allen_proxy,spatial_org.corr,coord_shuffle,must_detect,pass,0.8316072171626518,-0.06282444403304924,1.0,0.01663214434325304,0.5,
-merfish_bregma4_allen_proxy,spatial_org.corr,nuisance_shuffle,must_be_invariant,pass,0.8316072171626518,0.8316109685604021,-0.8660254037844387,0.01663214434325304,,
-merfish_bregma4_allen_proxy,spatial_org.corr,depth_loss,must_be_invariant,pass,0.8316072171626518,0.8316072171626518,0.0,0.01663214434325304,,
-merfish_bregma4_allen_proxy,spatial_org.corr,ambient,must_be_invariant,pass,0.8316072171626518,0.8316072171626518,0.0,0.01663214434325304,,
-merfish_bregma4_allen_proxy,spatial_org.corr,merge,known_caveat,caveat_observed,0.8316072171626518,0.838405830829002,-0.5,0.01663214434325304,,Diagonal self-enrichment can stay correlated across replicates under merges.
-merfish_bregma4_allen_proxy,spatial_org.offdiag,coord_shuffle,must_detect,pass,0.5944576590607198,-0.07212517437531517,1.0,0.011889153181214395,0.5,
-merfish_bregma4_allen_proxy,spatial_org.offdiag,label_noise,must_detect,pass,0.5944576590607198,0.534989418886892,1.0,0.011889153181214395,0.1,
-merfish_bregma4_allen_proxy,spatial_org.offdiag,nuisance_shuffle,must_be_invariant,pass,0.5944576590607198,0.5945141913525998,-0.8660254037844387,0.011889153181214395,,
-merfish_bregma4_allen_proxy,spatial_org.offdiag,depth_loss,must_be_invariant,pass,0.5944576590607198,0.5944576590607198,0.0,0.011889153181214395,,
-merfish_bregma4_allen_proxy,spatial_org.offdiag,ambient,must_be_invariant,pass,0.5944576590607198,0.5944576590607198,0.0,0.011889153181214395,,
-merfish_bregma4_allen_proxy,spatial_org.offdiag,merge,known_caveat,caveat_observed,0.5944576590607198,0.6878482280278183,-0.5,0.011889153181214395,,May shift either way when merged pairs dominate background neighbors.
-merfish_bregma4_allen_proxy,sc.mean_coherence,label_noise,must_detect,pass,0.377650805545148,0.16390970400899213,1.0,0.0075530161109029605,0.1,
-merfish_bregma4_allen_proxy,sc.mean_coherence,coord_shuffle,must_detect,pass,0.377650805545148,0.21925814911952043,1.0,0.0075530161109029605,0.25,
-merfish_bregma4_allen_proxy,sc.mean_coherence,nuisance_shuffle,must_be_invariant,pass,0.377650805545148,0.3778100412139378,-0.8660254037844387,0.0075530161109029605,,
-merfish_bregma4_allen_proxy,sc.mean_coherence,depth_loss,must_be_invariant,pass,0.377650805545148,0.377650805545148,0.0,0.0075530161109029605,,
-merfish_bregma4_allen_proxy,sc.mean_coherence,ambient,must_be_invariant,pass,0.377650805545148,0.377650805545148,0.0,0.0075530161109029605,,
-merfish_bregma4_allen_proxy,sc.mean_coherence,merge,known_caveat,caveat_observed,0.377650805545148,0.5350693143499439,-1.0,0.0075530161109029605,,Inverts (rises) when neighboring cell types are merged.
-merfish_bregma4_allen_proxy,sc.mean_coherence,infiltration,known_caveat,caveat_observed,0.377650805545148,0.2926189584113901,1.0,0.0075530161109029605,0.25,False-alarms on correctly labeled infiltrating cells.
-merfish_bregma4_allen_proxy,sc.mean_coherence,patch_error,known_caveat,caveat_observed,0.377650805545148,0.4343574372424129,-1.0,0.0075530161109029605,,Blind/inverts on compact mislabeled border patches (neighbors share the wrong label).
-merfish_bregma4_allen_proxy,sc.pas,label_noise,must_detect,pass,0.6015361558636193,0.9431434994379917,1.0,0.012030723117272386,0.1,
-merfish_bregma4_allen_proxy,sc.pas,coord_shuffle,must_detect,pass,0.6015361558636193,0.8766391907081303,1.0,0.012030723117272386,0.25,
-merfish_bregma4_allen_proxy,sc.pas,nuisance_shuffle,must_be_invariant,pass,0.6015361558636193,0.6013488197826902,-0.8660254037844387,0.012030723117272386,,
-merfish_bregma4_allen_proxy,sc.pas,depth_loss,must_be_invariant,pass,0.6015361558636193,0.6015361558636193,0.0,0.012030723117272386,,
-merfish_bregma4_allen_proxy,sc.pas,ambient,must_be_invariant,pass,0.6015361558636193,0.6015361558636193,0.0,0.012030723117272386,,
-merfish_bregma4_allen_proxy,sc.pas,merge,known_caveat,caveat_observed,0.6015361558636193,0.36436867740726864,-1.0,0.012030723117272386,,Inverts on adjacent-type merge.
-merfish_bregma4_allen_proxy,sc.pas,infiltration,known_caveat,caveat_observed,0.6015361558636193,0.7460659423004872,1.0,0.012030723117272386,0.25,False-alarms on infiltration.
-merfish_bregma4_allen_proxy,sc.pas,patch_error,known_caveat,caveat_observed,0.6015361558636193,0.5065567628325215,-1.0,0.012030723117272386,,Blind/inverts on compact mislabeled border patches.
-merfish_bregma4_allen_proxy,sc.chaos,label_noise,must_detect,pass,0.05620660767978199,0.07199815817999017,1.0,0.0011241321535956398,0.1,
-merfish_bregma4_allen_proxy,sc.chaos,coord_shuffle,must_detect,pass,0.05620660767978199,0.06731867139368966,1.0,0.0011241321535956398,0.25,
-merfish_bregma4_allen_proxy,sc.chaos,nuisance_shuffle,must_be_invariant,pass,0.05620660767978199,0.05620660767978207,0.8660254037844387,0.0011241321535956398,,
-merfish_bregma4_allen_proxy,sc.chaos,depth_loss,must_be_invariant,pass,0.05620660767978199,0.05620660767978199,0.0,0.0011241321535956398,,
-merfish_bregma4_allen_proxy,sc.chaos,ambient,must_be_invariant,pass,0.05620660767978199,0.05620660767978199,0.0,0.0011241321535956398,,
-merfish_bregma4_allen_proxy,sc.chaos,merge,known_caveat,caveat_observed,0.05620660767978199,0.04792364916601929,-1.0,0.0011241321535956398,,Drops/inverts on merge.
-merfish_bregma4_allen_proxy,sc.chaos,infiltration,known_caveat,caveat_observed,0.05620660767978199,0.06163179391599762,1.0,0.0011241321535956398,0.25,False-alarms on infiltration.
-merfish_bregma4_allen_proxy,sc.chaos,patch_error,known_caveat,caveat_observed,0.05620660767978199,0.052859548400366815,-1.0,0.0011241321535956398,,Blind/inverts on compact mislabeled border patches.
+dataset,metric,perturbation,role,verdict,v0,v_end,rho,threshold,first_level,sd0,mad0,n_seeds,thr_source,detail,independence_class,tier
+xenium_breast_golden,ext.macro_f1,label_noise,must_detect,pass,1.0,0.4453526927351813,1.0,0.02,0.1,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,ext.macro_f1,merge,must_detect,pass,1.0,0.3333333333333333,1.0,0.02,1.0,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,ext.macro_f1,type_swap,must_detect,pass,1.0,0.3333333333333333,1.0,0.02,1.0,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,ext.macro_f1,sibling_confusion,must_detect,pass,1.0,0.8801158802388663,1.0,0.02,0.2,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,ext.macro_f1,patch_error,must_detect,pass,1.0,0.9204773392402871,1.0,0.02,0.2,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,ext.macro_f1,nuisance_shuffle,must_be_invariant,pass,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,ext.macro_f1,coord_shuffle,must_be_invariant,pass,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,ext.macro_f1,depth_loss,must_be_invariant,pass,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,ext.macro_f1,ambient,must_be_invariant,pass,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,fid.mean_auc,label_noise,must_detect,pass,0.9605322156756145,0.6598373535283206,1.0,0.01921064431351229,0.1,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,fid.mean_auc,nuisance_shuffle,must_be_invariant,pass,0.9605322156756145,0.9605322156756145,0.0,0.01921064431351229,,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,fid.mean_auc,coord_shuffle,must_be_invariant,pass,0.9605322156756145,0.9605322156756145,0.0,0.01921064431351229,,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,fid.mean_auc,infiltration,must_be_invariant,pass,0.9605322156756145,0.9605322156756145,0.0,0.01921064431351229,,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,fid.mean_auc,over_split,known_caveat,caveat_observed,0.9605322156756145,0.959198163665248,0.5,0.01921064431351229,,1.2412670766236366e-16,0.0,5,rel_tol,AUROC can remain flat when random halves keep markers.,same_modality_expert,tier_a
+xenium_breast_golden,fid.mean_auc,ambient,known_caveat,caveat_observed,0.9605322156756145,0.9506041553692709,1.0,0.01921064431351229,,1.2412670766236366e-16,0.0,5,rel_tol,Mild drop (< rel_tol=0.02) below ambient=0.3 when marker rank order survives.,same_modality_expert,tier_a
+xenium_breast_golden,fid.mean_auc,depth_loss,known_caveat,caveat_observed,0.9605322156756145,0.8903104711880339,1.0,0.01921064431351229,0.5,1.2412670766236366e-16,0.0,5,rel_tol,Rank-based marker AUROC degrades measurably under 50-75% thinning (-3.7% to -7.2% on real cohorts) as low-count marker dropout breaks rank order.,same_modality_expert,tier_a
+xenium_breast_golden,pmp,label_noise,must_detect,pass,0.670383348884386,0.3696125256341487,1.0,0.013407666977687721,0.1,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,pmp,ambient,must_detect,pass,0.670383348884386,0.5371777205927736,1.0,0.013407666977687721,0.05,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,pmp,nuisance_shuffle,must_be_invariant,pass,0.670383348884386,0.670383348884386,0.0,0.013407666977687721,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,pmp,coord_shuffle,must_be_invariant,pass,0.670383348884386,0.670383348884386,0.0,0.013407666977687721,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,pmp,spillover,known_caveat,caveat_observed,0.670383348884386,0.5781531143693307,1.0,0.013407666977687721,0.1,0.0,0.0,5,rel_tol,Drops only on marker-gene panels with high spillover.,same_modality_expert,tier_a
+xenium_breast_golden,pmp,depth_loss,known_caveat,caveat_observed,0.670383348884386,0.6700170244782366,0.7999999999999999,0.013407666977687721,,0.0,0.0,5,rel_tol,"Binomial thinning removes rare off-target counts first, so PMP stays flat or rises slightly.",same_modality_expert,tier_a
+xenium_breast_golden,resid_moran.explained,label_noise,must_detect,pass,0.5006894754197757,0.10468039166953991,1.0,0.010013789508395514,0.1,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,resid_moran.explained,merge,must_detect,pass,0.5006894754197757,0.270442046320603,1.0,0.010013789508395514,1.0,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,resid_moran.explained,nuisance_shuffle,must_be_invariant,pass,0.5006894754197757,0.5006894754197704,0.8660254037844387,0.010013789508395514,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,resid_moran.explained,infiltration,known_caveat,caveat_observed,0.5006894754197757,,-0.5,0.010013789508395514,0.25,0.0,0.0,5,rel_tol,Scattering a cluster lowers raw Moran so 1 - resid/raw can wobble slightly.,same_modality_expert,tier_a
+xenium_breast_golden,resid_moran.explained,coord_shuffle,known_caveat,caveat_observed,0.5006894754197757,,0.0,0.010013789508395514,,0.0,0.0,5,rel_tol,Gated on raw_median_moran > 0.05 (returns NaN once baseline spatial signal collapses).,same_modality_expert,tier_a
+xenium_breast_golden,resid_moran.residual,label_noise,must_detect,pass,0.04955695105107731,0.08886115517473636,1.0,0.001,0.1,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,resid_moran.residual,merge,must_detect,pass,0.04955695105107731,0.07240918430431569,1.0,0.001,1.0,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,resid_moran.residual,spillover,must_detect,pass,0.04955695105107731,0.13370686635221318,1.0,0.001,0.1,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,resid_moran.residual,nuisance_shuffle,must_be_invariant,pass,0.04955695105107731,0.04955695105107728,-0.8660254037844387,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,resid_moran.residual,infiltration,must_not_degrade,pass,0.04955695105107731,0.025628505390305346,-1.0,0.01,,0.0,0.0,5,abs_tol,,same_modality_expert,tier_a
+xenium_breast_golden,resid_moran.residual,coord_shuffle,known_caveat,caveat_observed,0.04955695105107731,-0.0013278883635624793,-1.0,0.001,,0.0,0.0,5,abs_floor,Raw spatial signal vanishes on shuffle so residual Moran drops near 0.,same_modality_expert,tier_a
+xenium_breast_golden,sc.mean_coherence,label_noise,must_detect,pass,0.47245,0.21404,1.0,0.009448999999999999,0.1,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,sc.mean_coherence,coord_shuffle,must_detect,pass,0.47245,0.23408,1.0,0.009448999999999999,0.25,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,sc.mean_coherence,nuisance_shuffle,must_be_invariant,pass,0.47245,0.47245,0.0,0.009448999999999999,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,sc.mean_coherence,depth_loss,must_be_invariant,pass,0.47245,0.47245,0.0,0.009448999999999999,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,sc.mean_coherence,ambient,must_be_invariant,pass,0.47245,0.47245,0.0,0.009448999999999999,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,sc.mean_coherence,merge,known_caveat,caveat_observed,0.47245,0.6090999999999999,-1.0,0.009448999999999999,,0.0,0.0,5,rel_tol,Inverts (rises) when neighboring cell types are merged.,same_modality_expert,tier_a
+xenium_breast_golden,sc.mean_coherence,infiltration,known_caveat,caveat_observed,0.47245,0.30996999999999997,1.0,0.009448999999999999,0.25,0.0,0.0,5,rel_tol,False-alarms on correctly labeled infiltrating cells.,same_modality_expert,tier_a
+xenium_breast_golden,sc.mean_coherence,patch_error,known_caveat,caveat_observed,0.47245,0.49365,-1.0,0.009448999999999999,,0.0,0.0,5,rel_tol,Blind/inverts on compact mislabeled border patches (neighbors share the wrong label).,same_modality_expert,tier_a
+xenium_breast_golden,sc.pas,label_noise,must_detect,pass,0.51,0.9031,1.0,0.0102,0.1,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,sc.pas,coord_shuffle,must_detect,pass,0.51,0.9113,1.0,0.0102,0.25,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,sc.pas,nuisance_shuffle,must_be_invariant,pass,0.51,0.51,0.0,0.0102,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,sc.pas,depth_loss,must_be_invariant,pass,0.51,0.51,0.0,0.0102,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,sc.pas,ambient,must_be_invariant,pass,0.51,0.51,0.0,0.0102,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,sc.pas,merge,known_caveat,caveat_observed,0.51,0.3155,-1.0,0.0102,,0.0,0.0,5,rel_tol,Inverts on adjacent-type merge.,same_modality_expert,tier_a
+xenium_breast_golden,sc.pas,infiltration,known_caveat,caveat_observed,0.51,0.7689,1.0,0.0102,0.25,0.0,0.0,5,rel_tol,False-alarms on infiltration.,same_modality_expert,tier_a
+xenium_breast_golden,sc.pas,patch_error,known_caveat,caveat_observed,0.51,0.4715,-1.0,0.0102,,0.0,0.0,5,rel_tol,Blind/inverts on compact mislabeled border patches.,same_modality_expert,tier_a
+xenium_breast_golden,sc.chaos,label_noise,must_detect,pass,0.07935664960935575,0.10196667031163406,1.0,0.001587132992187115,0.1,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,sc.chaos,coord_shuffle,must_detect,pass,0.07935664960935575,0.1006463111724603,1.0,0.001587132992187115,0.25,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,sc.chaos,nuisance_shuffle,must_be_invariant,pass,0.07935664960935575,0.0793566496093557,-0.8660254037844387,0.001587132992187115,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,sc.chaos,depth_loss,must_be_invariant,pass,0.07935664960935575,0.07935664960935575,0.0,0.001587132992187115,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,sc.chaos,ambient,must_be_invariant,pass,0.07935664960935575,0.07935664960935575,0.0,0.001587132992187115,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,sc.chaos,merge,known_caveat,caveat_observed,0.07935664960935575,0.07231899299649105,-1.0,0.001587132992187115,,0.0,0.0,5,rel_tol,Drops/inverts on merge.,same_modality_expert,tier_a
+xenium_breast_golden,sc.chaos,infiltration,known_caveat,caveat_observed,0.07935664960935575,0.0918476243432166,1.0,0.001587132992187115,0.25,0.0,0.0,5,rel_tol,False-alarms on infiltration.,same_modality_expert,tier_a
+xenium_breast_golden,sc.chaos,patch_error,known_caveat,caveat_observed,0.07935664960935575,0.07762974456975331,-1.0,0.001587132992187115,,0.0,0.0,5,rel_tol,Blind/inverts on compact mislabeled border patches.,same_modality_expert,tier_a
+xenium_breast_golden,annotation_quality_index,label_noise,must_detect,pass,0.7222865476698176,0.31180484251024315,1.0,0.014445730953396352,0.1,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,annotation_quality_index,type_swap,must_detect,pass,0.7222865476698176,0.1877738722604116,1.0,0.014445730953396352,1.0,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,annotation_quality_index,ambient,must_detect,pass,0.7222865476698176,0.5846334872069203,1.0,0.014445730953396352,0.05,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,annotation_quality_index,nuisance_shuffle,must_be_invariant,pass,0.7222865476698176,0.7222865476698176,0.0,0.014445730953396352,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,annotation_quality_index,coord_shuffle,must_be_invariant,pass,0.7222865476698176,0.7222865476698176,0.0,0.014445730953396352,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,annotation_quality_index,sibling_confusion,known_caveat,caveat_observed,0.7222865476698176,0.7365866009529978,-0.6000000000000001,0.014445730953396352,,0.0,0.0,5,rel_tol,"At high confusion, the source type drops below min_type_n and leaves the macro set.",same_modality_expert,tier_a
+xenium_breast_golden,annotation_quality_index,depth_loss,known_caveat,caveat_observed,0.7222865476698176,0.7156088812462603,0.19999999999999998,0.014445730953396352,,0.0,0.0,5,rel_tol,Non-monotone at mild thinning because PMP retention slightly rises before marker AUC falls.,same_modality_expert,tier_a
+xenium_breast_golden,calibration_error,depth_loss,must_detect,pass,0.023459078059580387,0.06556335768281592,1.0,0.001,0.25,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,calibration_error,nuisance_shuffle,must_be_invariant,pass,0.023459078059580387,0.0234590780595806,0.8660254037844387,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,calibration_error,coord_shuffle,must_be_invariant,pass,0.023459078059580387,0.023459078059580387,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,calibration_error,ambient,known_caveat,caveat_observed,0.023459078059580387,0.03404146204242046,0.39999999999999997,0.001,0.3,0.0,0.0,5,abs_floor,ECE direction depends on baseline over- vs under-confidence under additive noise.,same_modality_expert,tier_a
+xenium_breast_golden,risk_coverage_aurc,label_noise,must_detect,pass,0.0,0.4983405497463507,1.0,0.001,0.1,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,risk_coverage_aurc,sibling_confusion,must_detect,pass,0.0,0.01215548866626687,1.0,0.001,0.2,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,risk_coverage_aurc,patch_error,must_detect,pass,0.0,0.009469823511347064,1.0,0.001,0.2,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,risk_coverage_aurc,nuisance_shuffle,must_be_invariant,pass,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,risk_coverage_aurc,coord_shuffle,must_be_invariant,pass,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,multiclass_brier_score,depth_loss,must_detect,pass,0.08701027742832007,0.16239909098036415,1.0,0.0017402055485664014,0.25,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,multiclass_brier_score,ambient,must_detect,pass,0.08701027742832007,0.13610461122614687,1.0,0.0017402055485664014,0.05,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,multiclass_brier_score,nuisance_shuffle,must_be_invariant,pass,0.08701027742832007,0.08701027742832006,-0.8660254037844387,0.0017402055485664014,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,multiclass_brier_score,coord_shuffle,must_be_invariant,pass,0.08701027742832007,0.08701027742832007,0.0,0.0017402055485664014,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,smooth_ece,depth_loss,must_detect,pass,0.12963605648349025,0.15909717363766215,0.7999999999999999,0.002592721129669805,0.75,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,smooth_ece,nuisance_shuffle,must_be_invariant,pass,0.12963605648349025,0.12963605648349025,0.0,0.002592721129669805,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,smooth_ece,coord_shuffle,must_be_invariant,pass,0.12963605648349025,0.12963605648349025,0.0,0.002592721129669805,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,smooth_ece,ambient,known_caveat,caveat_observed,0.12963605648349025,0.2162032875012941,1.0,0.002592721129669805,0.05,0.0,0.0,5,rel_tol,Direction depends on baseline over- vs under-confidence under additive noise.,same_modality_expert,tier_a
+xenium_breast_golden,signed_cal_bias_abs,nuisance_shuffle,must_be_invariant,pass,0.12963605648350277,0.1296360564835028,0.8660254037844387,0.002592721129670055,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signed_cal_bias_abs,coord_shuffle,must_be_invariant,pass,0.12963605648350277,0.12963605648350277,0.0,0.002592721129670055,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signed_cal_bias_abs,depth_loss,known_caveat,caveat_observed,0.12963605648350277,0.159097173637664,0.7999999999999999,0.002592721129670055,0.75,0.0,0.0,5,rel_tol,Mean confidence and accuracy can shift together and cancel signed bias.,same_modality_expert,tier_a
+xenium_breast_golden,signed_cal_bias_abs,ambient,known_caveat,caveat_observed,0.12963605648350277,0.2162032875012942,1.0,0.002592721129670055,0.05,0.0,0.0,5,rel_tol,Direction depends on baseline calibration regime.,same_modality_expert,tier_a
+xenium_breast_golden,multiclass_brier_skill_score,depth_loss,must_detect,pass,0.7725347874704476,0.5754507991899427,1.0,0.015450695749408952,0.25,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,multiclass_brier_skill_score,ambient,must_detect,pass,0.7725347874704476,0.6441907182250741,1.0,0.015450695749408952,0.05,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,multiclass_brier_skill_score,nuisance_shuffle,must_be_invariant,pass,0.7725347874704476,0.7725347874704476,0.0,0.015450695749408952,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,multiclass_brier_skill_score,coord_shuffle,must_be_invariant,pass,0.7725347874704476,0.7725347874704476,0.0,0.015450695749408952,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,multiclass_brier_skill_score,merge,known_caveat,caveat_observed,0.7725347874704476,0.7725347874704476,0.0,0.015450695749408952,,0.0,0.0,5,rel_tol,Returns NaN if truth collapses to 1 class.,same_modality_expert,tier_a
+xenium_breast_golden,binary_top1_brier,depth_loss,must_detect,pass,0.044935191544746476,0.06299166448233394,0.7999999999999999,0.001,0.5,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,binary_top1_brier,ambient,must_detect,pass,0.044935191544746476,0.08467156939817748,1.0,0.001,0.05,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,binary_top1_brier,nuisance_shuffle,must_be_invariant,pass,0.044935191544746476,0.044935191544746476,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,binary_top1_brier,coord_shuffle,must_be_invariant,pass,0.044935191544746476,0.044935191544746476,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,crisp_purity,spillover,must_detect,pass,0.09004502251125568,0.0472,1.0,0.0018009004502251135,0.1,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,crisp_purity,ambient,must_detect,pass,0.09004502251125568,0.0004999999999999672,1.0,0.0018009004502251135,0.05,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,crisp_purity,nuisance_shuffle,must_be_invariant,pass,0.09004502251125568,0.09004502251125568,0.0,0.0018009004502251135,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,crisp_purity,coord_shuffle,must_be_invariant,pass,0.09004502251125568,0.09004502251125568,0.0,0.0018009004502251135,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,crisp_purity,label_noise,must_be_invariant,pass,0.09004502251125568,0.09004502251125568,0.0,0.0018009004502251135,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,crisp_purity,merge,must_be_invariant,pass,0.09004502251125568,0.09004502251125568,0.0,0.0018009004502251135,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,crisp_purity,over_split,must_be_invariant,pass,0.09004502251125568,0.09004502251125568,0.0,0.0018009004502251135,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,crisp_purity,type_swap,must_be_invariant,pass,0.09004502251125568,0.09004502251125568,0.0,0.0018009004502251135,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,crisp_purity,depth_loss,known_caveat,caveat_observed,0.09004502251125568,0.34743351683858437,-1.0,0.0018009004502251135,,0.0,0.0,5,rel_tol,"Thinning removes rare off-target detections first, raising raw crisp_purity; inspect vs_null.",same_modality_expert,tier_a
+xenium_breast_golden,mecr,spillover,must_detect,pass,0.3523109581790707,0.4481193910427036,1.0,0.007046219163581414,0.1,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,mecr,ambient,must_detect,pass,0.3523109581790707,0.749351109104659,1.0,0.007046219163581414,0.05,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,mecr,nuisance_shuffle,must_be_invariant,pass,0.3523109581790707,0.3523109581790707,0.0,0.007046219163581414,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,mecr,coord_shuffle,must_be_invariant,pass,0.3523109581790707,0.3523109581790707,0.0,0.007046219163581414,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,mecr,label_noise,must_be_invariant,pass,0.3523109581790707,0.3523109581790707,0.0,0.007046219163581414,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,mecr,merge,must_be_invariant,pass,0.3523109581790707,0.3523109581790707,0.0,0.007046219163581414,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,mecr,over_split,must_be_invariant,pass,0.3523109581790707,0.3523109581790707,0.0,0.007046219163581414,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,mecr,type_swap,must_be_invariant,pass,0.3523109581790707,0.3523109581790707,0.0,0.007046219163581414,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,mecr,depth_loss,known_caveat,caveat_observed,0.3523109581790707,0.16722834350867005,-1.0,0.007046219163581414,,0.0,0.0,5,rel_tol,"Thinning removes rare co-detections first, pulling raw MECR toward 0; inspect vs_null.",same_modality_expert,tier_a
+xenium_breast_golden,spatial_ari,label_noise,must_detect,pass,1.0,0.04225962623645922,1.0,0.02,0.1,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,spatial_ari,merge,must_detect,pass,1.0,0.6376953346004621,1.0,0.02,1.0,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,spatial_ari,sibling_confusion,must_detect,pass,1.0,0.9734798675540516,1.0,0.02,0.8,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,spatial_ari,nuisance_shuffle,must_be_invariant,pass,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,spatial_ari,depth_loss,must_be_invariant,pass,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,spatial_ari,ambient,must_be_invariant,pass,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,spatial_ari,coord_shuffle,known_caveat,caveat_observed,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,Alters pair distances used by spatial weighting.,same_modality_expert,tier_a
+xenium_breast_golden,spatial_ari,type_swap,known_caveat,caveat_observed,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,Full 100% bijective swap preserves partition similarity; partial swap degrades.,same_modality_expert,tier_a
+xenium_breast_golden,spatial_ari,patch_error,known_caveat,caveat_observed,1.0,0.9814985255971209,1.0,0.02,,0.0,0.0,5,rel_tol,Monotonic (rho=1.0) but compact single-type patch flips move spARI by ~1-2% (below rel_tol=0.02 when the perturbed type is a small fraction of cells).,same_modality_expert,tier_a
+xenium_breast_golden,neighbor_contamination,spillover,must_detect,pass,0.04999200605592573,0.07218928134251804,1.0,0.001,0.1,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,neighbor_contamination,nuisance_shuffle,must_be_invariant,pass,0.04999200605592573,0.04999200605592573,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,neighbor_contamination,ambient,known_caveat,caveat_observed,0.04999200605592573,0.02608421896611578,-1.0,0.001,,0.0,0.0,5,abs_floor,Raises raw contamination uniformly while excess stays near 0.,same_modality_expert,tier_a
+xenium_breast_golden,neighbor_contamination,coord_shuffle,known_caveat,caveat_observed,0.04999200605592573,0.046406290675955905,-0.39999999999999997,0.001,,0.0,0.0,5,abs_floor,Collapses adjacency spillover contrast toward 0.,same_modality_expert,tier_a
+xenium_breast_golden,neighbor_contamination,depth_loss,known_caveat,caveat_observed,0.04999200605592573,0.04031263547649465,-1.0,0.001,,0.0,0.0,5,abs_floor,Reduces evaluable border cells and marker detections.,same_modality_expert,tier_a
+xenium_breast_golden,neighbor_contamination,merge,known_caveat,caveat_observed,0.04999200605592573,0.004111111111111111,-1.0,0.001,,0.0,0.0,5,abs_floor,Drops merged labels lacking marker sets.,same_modality_expert,tier_a
+xenium_breast_golden,neighbor_contamination,panel_growth,known_caveat,caveat_observed,0.04999200605592573,0.028716805815059136,-1.0,0.001,,0.0,0.0,5,abs_floor,"Adding non-marker genes increases total cell counts in the per-cell denominator, mechanically diluting raw contamination.",same_modality_expert,tier_a
+xenium_breast_golden,ext.ecs,label_noise,must_detect,pass,1.0,0.2739850223265684,1.0,0.02,0.1,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,ext.ecs,merge,must_detect,pass,1.0,0.5743988739231793,1.0,0.02,1.0,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,ext.ecs,over_split,must_detect,pass,1.0,0.7157504378283713,1.0,0.02,1.0,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,ext.ecs,sibling_confusion,must_detect,pass,1.0,0.9386301165501164,1.0,0.02,0.2,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,ext.ecs,patch_error,must_detect,pass,1.0,0.9477892283728732,1.0,0.02,0.2,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,ext.ecs,nuisance_shuffle,must_be_invariant,pass,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,ext.ecs,coord_shuffle,must_be_invariant,pass,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,ext.ecs,depth_loss,must_be_invariant,pass,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,ext.ecs,ambient,must_be_invariant,pass,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,ext.ecs,type_swap,known_caveat,caveat_observed,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,Full 100% bijective swap is partition-invariant (ECS=1.0); partial swap degrades.,same_modality_expert,tier_a
+xenium_breast_golden,composition.l1,merge,must_detect,pass,0.0,1.8239999999999998,1.0,0.001,1.0,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,composition.l1,over_split,must_detect,pass,0.0,1.137,1.0,0.001,1.0,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,composition.l1,sibling_confusion,must_detect,pass,0.0,0.062000000000000034,1.0,0.001,0.2,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,composition.l1,patch_error,must_detect,pass,0.0,0.04700000000000002,1.0,0.001,0.2,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,composition.l1,nuisance_shuffle,must_be_invariant,pass,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,composition.l1,coord_shuffle,must_be_invariant,pass,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,composition.l1,depth_loss,must_be_invariant,pass,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,composition.l1,ambient,must_be_invariant,pass,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,composition.l1,type_swap,known_caveat,caveat_observed,0.0,0.294,1.0,0.001,1.0,0.0,0.0,5,abs_floor,Symmetric swap of equal-sized types preserves composition.,same_modality_expert,tier_a
+xenium_breast_golden,composition.l1,label_noise,known_caveat,caveat_observed,0.0,0.376,1.0,0.001,0.1,0.0,0.0,5,abs_floor,Uniform flipping shifts proportions gently toward uniform.,same_modality_expert,tier_a
+xenium_breast_golden,composition.jsd,merge,must_detect,pass,0.0,0.6321502286706701,1.0,0.001,1.0,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,composition.jsd,over_split,must_detect,pass,0.0,0.39405417214832883,1.0,0.001,1.0,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,composition.jsd,sibling_confusion,must_detect,pass,0.0,0.0060308934579017,1.0,0.001,0.5,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,composition.jsd,patch_error,must_detect,pass,0.0,0.002888265782223635,1.0,0.001,0.4,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,composition.jsd,nuisance_shuffle,must_be_invariant,pass,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,composition.jsd,coord_shuffle,must_be_invariant,pass,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,composition.jsd,depth_loss,must_be_invariant,pass,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,composition.jsd,ambient,must_be_invariant,pass,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+xenium_breast_golden,composition.jsd,type_swap,known_caveat,caveat_observed,0.0,0.03136551317165996,1.0,0.001,2.0,0.0,0.0,5,abs_floor,Symmetric swap of equal-sized types preserves composition.,same_modality_expert,tier_a
+xenium_breast_golden,composition.jsd,label_noise,known_caveat,caveat_observed,0.0,0.026081107153518683,1.0,0.001,0.1,0.0,0.0,5,abs_floor,Uniform flipping shifts proportions gently toward uniform.,same_modality_expert,tier_a
+xenium_breast_golden,marker_gene_overlap,type_swap,must_detect,pass,0.7916666666666666,0.2916666666666667,1.0,0.01583333333333333,1.0,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,marker_gene_overlap,nuisance_shuffle,must_be_invariant,pass,0.7916666666666666,0.7916666666666666,0.0,0.01583333333333333,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,marker_gene_overlap,coord_shuffle,must_be_invariant,pass,0.7916666666666666,0.7916666666666666,0.0,0.01583333333333333,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,marker_gene_overlap,infiltration,must_be_invariant,pass,0.7916666666666666,0.7916666666666666,0.0,0.01583333333333333,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,marker_gene_overlap,over_split,known_caveat,caveat_observed,0.7916666666666666,0.9375,-0.5,0.01583333333333333,,0.0,0.0,5,rel_tol,Random halves retain top DE genes.,same_modality_expert,tier_a
+xenium_breast_golden,marker_gene_overlap,merge,known_caveat,caveat_observed,0.7916666666666666,0.875,-0.5,0.01583333333333333,,0.0,0.0,5,rel_tol,Drops merged labels without marker sets.,same_modality_expert,tier_a
+xenium_breast_golden,marker_gene_overlap,depth_loss,known_caveat,caveat_observed,0.7916666666666666,0.9550000000000001,-1.0,0.01583333333333333,,0.0,0.0,5,rel_tol,Top-N DE rank order can survive high SNR.,same_modality_expert,tier_a
+xenium_breast_golden,marker_gene_overlap,ambient,known_caveat,caveat_observed,0.7916666666666666,0.9583333333333334,-0.7745966692414834,0.01583333333333333,,0.0,0.0,5,rel_tol,Top-N DE rank order can survive high SNR.,same_modality_expert,tier_a
+xenium_breast_golden,marker_gene_overlap,label_noise,known_caveat,caveat_observed,0.7916666666666666,0.8766666666666666,-0.7999999999999999,0.01583333333333333,,0.0,0.0,5,rel_tol,"Uniform label noise scales (mu_in - mu_out) by (1 - p) across all genes, preserving DE rank order and sometimes increasing top-50 curated marker overlap on small panels (541 genes); type_swap breaks rank identity.",same_modality_expert,tier_a
+xenium_breast_golden,per_cell_conf.margin,spillover,must_detect,pass,4.261775000000001,3.6700000000000004,1.0,0.08523550000000002,0.1,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,per_cell_conf.margin,depth_loss,must_detect,pass,4.261775000000001,1.123025,1.0,0.08523550000000002,0.25,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,per_cell_conf.margin,nuisance_shuffle,must_be_invariant,pass,4.261775000000001,4.261775,0.8660254037844387,0.08523550000000002,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,per_cell_conf.margin,coord_shuffle,must_be_invariant,pass,4.261775000000001,4.261775000000001,0.0,0.08523550000000002,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,per_cell_conf.margin,label_noise,must_be_invariant,pass,4.261775000000001,4.261775000000001,0.0,0.08523550000000002,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,per_cell_conf.margin,merge,must_be_invariant,pass,4.261775000000001,4.261775000000001,0.0,0.08523550000000002,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,per_cell_conf.margin,over_split,must_be_invariant,pass,4.261775000000001,4.261775000000001,0.0,0.08523550000000002,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,per_cell_conf.margin,type_swap,must_be_invariant,pass,4.261775000000001,4.261775000000001,0.0,0.08523550000000002,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,per_cell_conf.margin,ambient,known_caveat,caveat_observed,4.261775000000001,4.194585,1.0,0.08523550000000002,,0.0,0.0,5,rel_tol,Uniform additive ambient shifts cancel in raw-count top1-top2 margins (<2% drift at alpha<=0.3); directional ambient_soup is tested in Tier B.,same_modality_expert,tier_a
+xenium_breast_golden,per_cell_conf.entropy,spillover,must_detect,pass,0.4759574073387549,0.5040469428112655,1.0,0.009519148146775099,0.2,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,per_cell_conf.entropy,depth_loss,must_detect,pass,0.4759574073387549,0.8342931731134702,1.0,0.009519148146775099,0.25,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,per_cell_conf.entropy,nuisance_shuffle,must_be_invariant,pass,0.4759574073387549,0.4759574073387549,0.0,0.009519148146775099,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,per_cell_conf.entropy,coord_shuffle,must_be_invariant,pass,0.4759574073387549,0.4759574073387549,0.0,0.009519148146775099,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,per_cell_conf.entropy,label_noise,must_be_invariant,pass,0.4759574073387549,0.4759574073387549,0.0,0.009519148146775099,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,per_cell_conf.entropy,merge,must_be_invariant,pass,0.4759574073387549,0.4759574073387549,0.0,0.009519148146775099,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,per_cell_conf.entropy,over_split,must_be_invariant,pass,0.4759574073387549,0.4759574073387549,0.0,0.009519148146775099,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,per_cell_conf.entropy,type_swap,must_be_invariant,pass,0.4759574073387549,0.4759574073387549,0.0,0.009519148146775099,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,per_cell_conf.entropy,ambient,known_caveat,caveat_observed,0.4759574073387549,0.47219663237281717,-1.0,0.009519148146775099,,0.0,0.0,5,rel_tol,Uniform additive ambient cancels in softmax(S - max(S)) differences and can slightly decrease entropy via raw-count variance; directional ambient_soup is tested in Tier B.,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.moran,coord_shuffle,must_detect,pass,0.06669965671294417,-0.0012970684026503063,1.0,0.0013339931342588834,0.25,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.moran,ambient,must_detect,pass,0.06669965671294417,0.0303833952495658,1.0,0.0013339931342588834,0.05,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.moran,depth_loss,must_detect,pass,0.06669965671294417,0.022832201584183687,1.0,0.0013339931342588834,0.25,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.moran,nuisance_shuffle,must_be_invariant,pass,0.06669965671294417,0.06669965671294424,-0.8660254037844387,0.0013339931342588834,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.moran,label_noise,must_be_invariant,pass,0.06669965671294417,0.06669965671294417,0.0,0.0013339931342588834,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.moran,merge,must_be_invariant,pass,0.06669965671294417,0.06669965671294417,0.0,0.0013339931342588834,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.moran,over_split,must_be_invariant,pass,0.06669965671294417,0.06669965671294417,0.0,0.0013339931342588834,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.moran,type_swap,must_be_invariant,pass,0.06669965671294417,0.06669965671294417,0.0,0.0013339931342588834,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.moran,spillover,known_caveat,caveat_observed,0.06669965671294417,0.12235252022387036,-1.0,0.0013339931342588834,,0.0,0.0,5,rel_tol,Spatial smoothing increases Moran's I.,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.snr,ambient,must_detect,pass,0.5078041241407507,0.22989659486342434,1.0,0.010156082482815014,0.05,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.snr,nuisance_shuffle,must_be_invariant,pass,0.5078041241407507,0.5078041241407507,0.0,0.010156082482815014,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.snr,coord_shuffle,must_be_invariant,pass,0.5078041241407507,0.5078041241407507,0.0,0.010156082482815014,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.snr,label_noise,must_be_invariant,pass,0.5078041241407507,0.5078041241407507,0.0,0.010156082482815014,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.snr,merge,must_be_invariant,pass,0.5078041241407507,0.5078041241407507,0.0,0.010156082482815014,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.snr,over_split,must_be_invariant,pass,0.5078041241407507,0.5078041241407507,0.0,0.010156082482815014,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.snr,type_swap,must_be_invariant,pass,0.5078041241407507,0.5078041241407507,0.0,0.010156082482815014,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.snr,depth_loss,known_caveat,caveat_observed,0.5078041241407507,0.2311595149708662,1.0,0.010156082482815014,0.25,0.0,0.0,5,rel_tol,Uniform thinning preserves pooled gene/control ratio in expectation.,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.sparsity,depth_loss,must_detect,pass,0.9025462107208873,0.9604885397412201,1.0,0.018050924214417747,0.5,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.sparsity,nuisance_shuffle,must_be_invariant,pass,0.9025462107208873,0.9025462107208873,0.0,0.018050924214417747,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.sparsity,coord_shuffle,must_be_invariant,pass,0.9025462107208873,0.9025462107208873,0.0,0.018050924214417747,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.sparsity,label_noise,must_be_invariant,pass,0.9025462107208873,0.9025462107208873,0.0,0.018050924214417747,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.sparsity,merge,must_be_invariant,pass,0.9025462107208873,0.9025462107208873,0.0,0.018050924214417747,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.sparsity,over_split,must_be_invariant,pass,0.9025462107208873,0.9025462107208873,0.0,0.018050924214417747,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.sparsity,type_swap,must_be_invariant,pass,0.9025462107208873,0.9025462107208873,0.0,0.018050924214417747,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.sparsity,ambient,known_caveat,caveat_observed,0.9025462107208873,0.6683800369685767,-1.0,0.018050924214417747,,0.0,0.0,5,rel_tol,Additive non-zero noise decreases zero_fraction.,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.sparsity,spillover,known_caveat,caveat_observed,0.9025462107208873,0.893494639556377,-1.0,0.018050924214417747,,0.0,0.0,5,rel_tol,Neighbor mixing decreases zero_fraction.,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.detection_entropy,nuisance_shuffle,must_be_invariant,pass,0.9407232184840104,0.9407232184840104,0.0,0.01881446436968021,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.detection_entropy,coord_shuffle,must_be_invariant,pass,0.9407232184840104,0.9407232184840104,0.0,0.01881446436968021,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.detection_entropy,label_noise,must_be_invariant,pass,0.9407232184840104,0.9407232184840104,0.0,0.01881446436968021,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.detection_entropy,merge,must_be_invariant,pass,0.9407232184840104,0.9407232184840104,0.0,0.01881446436968021,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.detection_entropy,over_split,must_be_invariant,pass,0.9407232184840104,0.9407232184840104,0.0,0.01881446436968021,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.detection_entropy,type_swap,must_be_invariant,pass,0.9407232184840104,0.9407232184840104,0.0,0.01881446436968021,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.detection_entropy,ambient,known_caveat,caveat_observed,0.9407232184840104,0.968616431954737,-1.0,0.01881446436968021,,0.0,0.0,5,rel_tol,Flattens transcript distribution and raises entropy.,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.detection_entropy,spillover,known_caveat,caveat_observed,0.9407232184840104,0.9498242874772403,-1.0,0.01881446436968021,,0.0,0.0,5,rel_tol,Neighbor mixing raises entropy.,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.detection_entropy,depth_loss,known_caveat,caveat_observed,0.9407232184840104,0.9738866270819031,-1.0,0.01881446436968021,,0.0,0.0,5,rel_tol,Shallow 1-gene cells clamp normalized entropy.,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.tx_per_area,depth_loss,must_detect,pass,1.056031914269972,0.2615387415778282,1.0,0.021120638285399437,0.25,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.tx_per_area,nuisance_shuffle,must_be_invariant,pass,1.056031914269972,1.056031914269972,0.0,0.021120638285399437,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.tx_per_area,coord_shuffle,must_be_invariant,pass,1.056031914269972,1.056031914269972,0.0,0.021120638285399437,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.tx_per_area,label_noise,must_be_invariant,pass,1.056031914269972,1.056031914269972,0.0,0.021120638285399437,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.tx_per_area,merge,must_be_invariant,pass,1.056031914269972,1.056031914269972,0.0,0.021120638285399437,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.tx_per_area,over_split,must_be_invariant,pass,1.056031914269972,1.056031914269972,0.0,0.021120638285399437,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.tx_per_area,type_swap,must_be_invariant,pass,1.056031914269972,1.056031914269972,0.0,0.021120638285399437,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.tx_per_area,ambient,known_caveat,caveat_observed,1.056031914269972,2.9345516067046367,-1.0,0.021120638285399437,,0.0,0.0,5,rel_tol,Additive noise raises tx_per_area.,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.tx_per_cell,depth_loss,must_detect,pass,94.0,23.8,1.0,1.8800000000000001,0.25,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.tx_per_cell,nuisance_shuffle,must_be_invariant,pass,94.0,94.0,0.0,1.8800000000000001,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.tx_per_cell,coord_shuffle,must_be_invariant,pass,94.0,94.0,0.0,1.8800000000000001,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.tx_per_cell,label_noise,must_be_invariant,pass,94.0,94.0,0.0,1.8800000000000001,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.tx_per_cell,merge,must_be_invariant,pass,94.0,94.0,0.0,1.8800000000000001,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.tx_per_cell,over_split,must_be_invariant,pass,94.0,94.0,0.0,1.8800000000000001,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.tx_per_cell,type_swap,must_be_invariant,pass,94.0,94.0,0.0,1.8800000000000001,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.tx_per_cell,ambient,known_caveat,caveat_observed,94.0,188.8,-1.0,1.8800000000000001,,0.0,0.0,5,rel_tol,Additive noise raises tx_per_cell.,same_modality_expert,tier_a
+xenium_breast_golden,signal_qc.tx_per_cell,panel_growth,known_caveat,caveat_observed,94.0,154.6,-1.0,1.8800000000000001,,0.0,0.0,5,rel_tol,Appended genes raise tx_per_cell.,same_modality_expert,tier_a
+yerly2022_bcc_split,ext.macro_f1,label_noise,must_detect,pass,1.0,0.4803499036737304,1.0,0.02,0.1,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,ext.macro_f1,merge,must_detect,pass,1.0,0.5555555555555556,1.0,0.02,1.0,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,ext.macro_f1,type_swap,must_detect,pass,1.0,0.5555555555555556,1.0,0.02,1.0,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,ext.macro_f1,sibling_confusion,must_detect,pass,1.0,0.914914914914915,1.0,0.02,0.5,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,ext.macro_f1,patch_error,must_detect,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,ext.macro_f1,nuisance_shuffle,must_be_invariant,pass,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,ext.macro_f1,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,ext.macro_f1,depth_loss,must_be_invariant,pass,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,ext.macro_f1,ambient,must_be_invariant,pass,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,iv.integrated,label_noise,must_detect,pass,0.846055912585492,0.4639248411290417,1.0,0.01692111825170984,0.1,0.0019565807645206545,0.0007556201586623734,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,iv.integrated,over_split,must_detect,pass,0.846055912585492,0.7854912455661751,1.0,0.01692111825170984,1.0,0.0019565807645206545,0.0007556201586623734,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,iv.integrated,ambient,must_detect,pass,0.846055912585492,0.8198983349338155,1.0,0.01692111825170984,0.3,0.0019565807645206545,0.0007556201586623734,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,iv.integrated,nuisance_shuffle,must_be_invariant,pass,0.846055912585492,0.8467499005315415,-0.8660254037844387,0.01692111825170984,,0.0019565807645206545,0.0007556201586623734,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,iv.integrated,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,iv.integrated,infiltration,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,iv.integrated,sibling_confusion,known_caveat,caveat_observed,0.846055912585492,0.8299840628871381,1.0,0.01692111825170984,,0.0019565807645206545,0.0007556201586623734,5,rel_tol,Mild drop (< rel_tol=0.02) when only one close expression pair is confused.,same_modality_expert,tier_a
+yerly2022_bcc_split,iv.integrated,depth_loss,known_caveat,caveat_observed,0.846055912585492,0.798020416304413,1.0,0.01692111825170984,0.5,0.0019565807645206545,0.0007556201586623734,5,rel_tol,Only degrades beyond rel_tol=0.02 when baseline depth is shallow enough for thinning to merge clusters.,same_modality_expert,tier_a
+yerly2022_bcc_split,fid.mean_auc,label_noise,must_detect,pass,0.9600083765254563,0.6966191978669457,1.0,0.019200167530509127,0.1,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,fid.mean_auc,nuisance_shuffle,must_be_invariant,pass,0.9600083765254563,0.9600083765254563,0.0,0.019200167530509127,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,fid.mean_auc,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,fid.mean_auc,infiltration,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,fid.mean_auc,over_split,known_caveat,caveat_observed,0.9600083765254563,0.95741491579373,0.5,0.019200167530509127,,0.0,0.0,5,rel_tol,AUROC can remain flat when random halves keep markers.,same_modality_expert,tier_a
+yerly2022_bcc_split,fid.mean_auc,ambient,known_caveat,caveat_observed,0.9600083765254563,0.9504913337116353,1.0,0.019200167530509127,,0.0,0.0,5,rel_tol,Mild drop (< rel_tol=0.02) below ambient=0.3 when marker rank order survives.,same_modality_expert,tier_a
+yerly2022_bcc_split,fid.mean_auc,depth_loss,known_caveat,caveat_observed,0.9600083765254563,0.9225188412051795,1.0,0.019200167530509127,0.75,0.0,0.0,5,rel_tol,Rank-based marker AUROC degrades measurably under 50-75% thinning (-3.7% to -7.2% on real cohorts) as low-count marker dropout breaks rank order.,same_modality_expert,tier_a
+yerly2022_bcc_split,pmp,label_noise,must_detect,pass,0.8178561404316295,0.41935293537510737,1.0,0.01635712280863259,0.1,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,pmp,ambient,must_detect,pass,0.8178561404316295,0.6005845777459239,1.0,0.01635712280863259,0.05,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,pmp,nuisance_shuffle,must_be_invariant,pass,0.8178561404316295,0.8178561404316295,0.0,0.01635712280863259,,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,pmp,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,pmp,spillover,known_caveat,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,pmp,depth_loss,known_caveat,caveat_observed,0.8178561404316295,0.8270808744555158,-1.0,0.01635712280863259,,1.2412670766236366e-16,0.0,5,rel_tol,"Binomial thinning removes rare off-target counts first, so PMP stays flat or rises slightly.",same_modality_expert,tier_a
+yerly2022_bcc_split,nmp,label_noise,must_detect,pass,0.9475521882945515,0.3647304508039887,1.0,0.01895104376589103,0.1,0.00025295829672881764,0.00020615769215936997,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,nmp,type_swap,must_detect,pass,0.9475521882945515,0.3482120646946375,1.0,0.01895104376589103,1.0,0.00025295829672881764,0.00020615769215936997,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,nmp,ambient,must_detect,pass,0.9475521882945515,0.33435899795692964,1.0,0.01895104376589103,0.05,0.00025295829672881764,0.00020615769215936997,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,nmp,nuisance_shuffle,must_be_invariant,pass,0.9475521882945515,0.9475293378938673,0.8660254037844387,0.01895104376589103,,0.00025295829672881764,0.00020615769215936997,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,nmp,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,nmp,merge,known_caveat,caveat_observed,0.9475521882945515,0.732070622355738,1.0,0.01895104376589103,1.0,0.00025295829672881764,0.00020615769215936997,5,rel_tol,Skips merged types missing from the reference.,same_modality_expert,tier_a
+yerly2022_bcc_split,rel_pw_ct,label_noise,must_detect,pass,0.819233544604659,0.7035501804532371,1.0,0.01638467089209318,0.25,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,rel_pw_ct,type_swap,must_detect,pass,0.819233544604659,0.44983610885508873,1.0,0.01638467089209318,1.0,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,rel_pw_ct,depth_loss,must_detect,pass,0.819233544604659,0.7759209144521766,1.0,0.01638467089209318,0.5,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,rel_pw_ct,ambient,must_detect,pass,0.819233544604659,0.5577390296432287,1.0,0.01638467089209318,0.15,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,rel_pw_ct,nuisance_shuffle,must_be_invariant,pass,0.819233544604659,0.819233544604659,0.0,0.01638467089209318,,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,rel_pw_ct,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,rel_pw_ct,sibling_confusion,known_caveat,caveat_observed,0.819233544604659,0.7982800024365028,1.0,0.01638467089209318,0.8,1.2412670766236366e-16,0.0,5,rel_tol,Small shift (< rel_tol=0.02) when only one close expression pair is confused.,same_modality_expert,tier_a
+yerly2022_bcc_split,annotation_quality_index,label_noise,must_detect,pass,0.8922536274640862,0.32584290747302447,1.0,0.017845072549281724,0.1,0.0002680547594844168,0.00010352119552869965,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,annotation_quality_index,type_swap,must_detect,pass,0.8922536274640862,0.4297109131293936,1.0,0.017845072549281724,1.0,0.0002680547594844168,0.00010352119552869965,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,annotation_quality_index,ambient,must_detect,pass,0.8922536274640862,0.6781222308117355,1.0,0.017845072549281724,0.05,0.0002680547594844168,0.00010352119552869965,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,annotation_quality_index,nuisance_shuffle,must_be_invariant,pass,0.8922536274640862,0.8923487049458526,-0.8660254037844387,0.017845072549281724,,0.0002680547594844168,0.00010352119552869965,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,annotation_quality_index,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,annotation_quality_index,sibling_confusion,known_caveat,caveat_observed,0.8922536274640862,0.9008494900161426,-0.19999999999999998,0.017845072549281724,,0.0002680547594844168,0.00010352119552869965,5,rel_tol,"At high confusion, the source type drops below min_type_n and leaves the macro set.",same_modality_expert,tier_a
+yerly2022_bcc_split,annotation_quality_index,depth_loss,known_caveat,caveat_observed,0.8922536274640862,0.8584376321532412,1.0,0.017845072549281724,0.75,0.0002680547594844168,0.00010352119552869965,5,rel_tol,Non-monotone at mild thinning because PMP retention slightly rises before marker AUC falls.,same_modality_expert,tier_a
+yerly2022_bcc_split,calibration_error,depth_loss,must_detect,pass,0.057703243761158964,0.07977943402508511,1.0,0.0011540648752231793,0.25,7.757919228897728e-18,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,calibration_error,nuisance_shuffle,must_be_invariant,pass,0.057703243761158964,0.05770324376115869,-0.8660254037844387,0.0011540648752231793,,7.757919228897728e-18,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,calibration_error,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,calibration_error,ambient,known_caveat,caveat_observed,0.057703243761158964,0.021350933300285903,-0.7999999999999999,0.0011540648752231793,,7.757919228897728e-18,0.0,5,rel_tol,ECE direction depends on baseline over- vs under-confidence under additive noise.,same_modality_expert,tier_a
+yerly2022_bcc_split,risk_coverage_aurc,label_noise,must_detect,pass,0.0,0.5003109832984788,1.0,0.001,0.1,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_split,risk_coverage_aurc,sibling_confusion,must_detect,pass,0.0,0.004339500821974163,1.0,0.001,0.2,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_split,risk_coverage_aurc,patch_error,must_detect,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,risk_coverage_aurc,nuisance_shuffle,must_be_invariant,pass,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_split,risk_coverage_aurc,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,multiclass_brier_score,depth_loss,must_detect,pass,0.03316230231998143,0.08167558042857358,1.0,0.001,0.25,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_split,multiclass_brier_score,ambient,must_detect,pass,0.03316230231998143,0.1320638171767216,1.0,0.001,0.05,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_split,multiclass_brier_score,nuisance_shuffle,must_be_invariant,pass,0.03316230231998143,0.03316230231998143,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_split,multiclass_brier_score,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,smooth_ece,depth_loss,must_detect,pass,0.09249795496507013,0.17606385651210243,1.0,0.0018499590993014026,0.25,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,smooth_ece,nuisance_shuffle,must_be_invariant,pass,0.09249795496507013,0.09249795496507013,0.0,0.0018499590993014026,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,smooth_ece,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,smooth_ece,ambient,known_caveat,caveat_observed,0.09249795496507013,0.1873555917863009,1.0,0.0018499590993014026,0.05,0.0,0.0,5,rel_tol,Direction depends on baseline over- vs under-confidence under additive noise.,same_modality_expert,tier_a
+yerly2022_bcc_split,signed_cal_bias_abs,nuisance_shuffle,must_be_invariant,pass,0.09249795496505599,0.09249795496505597,-0.8660254037844387,0.0018499590993011198,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,signed_cal_bias_abs,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,signed_cal_bias_abs,depth_loss,known_caveat,caveat_observed,0.09249795496505599,0.17606385651209838,1.0,0.0018499590993011198,0.25,0.0,0.0,5,rel_tol,Mean confidence and accuracy can shift together and cancel signed bias.,same_modality_expert,tier_a
+yerly2022_bcc_split,signed_cal_bias_abs,ambient,known_caveat,caveat_observed,0.09249795496505599,0.18735559178630246,1.0,0.0018499590993011198,0.05,0.0,0.0,5,rel_tol,Direction depends on baseline calibration regime.,same_modality_expert,tier_a
+yerly2022_bcc_split,multiclass_brier_skill_score,depth_loss,must_detect,pass,0.9240527531124132,0.8129491911736693,1.0,0.018481055062248265,0.5,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,multiclass_brier_skill_score,ambient,must_detect,pass,0.9240527531124132,0.6975516587702582,1.0,0.018481055062248265,0.05,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,multiclass_brier_skill_score,nuisance_shuffle,must_be_invariant,pass,0.9240527531124132,0.9240527531124132,0.0,0.018481055062248265,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,multiclass_brier_skill_score,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,multiclass_brier_skill_score,merge,known_caveat,caveat_observed,0.9240527531124132,0.9240527531124132,0.0,0.018481055062248265,,0.0,0.0,5,rel_tol,Returns NaN if truth collapses to 1 class.,same_modality_expert,tier_a
+yerly2022_bcc_split,binary_top1_brier,depth_loss,must_detect,pass,0.03521654023946784,0.08232461093048085,1.0,0.001,0.25,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_split,binary_top1_brier,ambient,must_detect,pass,0.03521654023946784,0.07798729241625488,1.0,0.001,0.05,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_split,binary_top1_brier,nuisance_shuffle,must_be_invariant,pass,0.03521654023946784,0.03521654023946784,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_split,binary_top1_brier,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,crisp_purity,spillover,must_detect,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,crisp_purity,ambient,must_detect,pass,0.15767344078486334,0.0,1.0,0.0031534688156972667,0.05,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,crisp_purity,nuisance_shuffle,must_be_invariant,pass,0.15767344078486334,0.15767344078486334,0.0,0.0031534688156972667,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,crisp_purity,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,crisp_purity,label_noise,must_be_invariant,pass,0.15767344078486334,0.15767344078486334,0.0,0.0031534688156972667,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,crisp_purity,merge,must_be_invariant,pass,0.15767344078486334,0.15767344078486334,0.0,0.0031534688156972667,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,crisp_purity,over_split,must_be_invariant,pass,0.15767344078486334,0.15767344078486334,0.0,0.0031534688156972667,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,crisp_purity,type_swap,must_be_invariant,pass,0.15767344078486334,0.15767344078486334,0.0,0.0031534688156972667,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,crisp_purity,depth_loss,known_caveat,caveat_observed,0.15767344078486334,0.43548827578152094,-1.0,0.0031534688156972667,,0.0,0.0,5,rel_tol,"Thinning removes rare off-target detections first, raising raw crisp_purity; inspect vs_null.",same_modality_expert,tier_a
+yerly2022_bcc_split,mecr,spillover,must_detect,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,mecr,ambient,must_detect,pass,0.15728196893595753,0.6725302124553765,1.0,0.0031456393787191506,0.05,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,mecr,nuisance_shuffle,must_be_invariant,pass,0.15728196893595753,0.15728196893595753,0.0,0.0031456393787191506,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,mecr,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,mecr,label_noise,must_be_invariant,pass,0.15728196893595753,0.15728196893595753,0.0,0.0031456393787191506,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,mecr,merge,must_be_invariant,pass,0.15728196893595753,0.15728196893595753,0.0,0.0031456393787191506,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,mecr,over_split,must_be_invariant,pass,0.15728196893595753,0.15728196893595753,0.0,0.0031456393787191506,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,mecr,type_swap,must_be_invariant,pass,0.15728196893595753,0.15728196893595753,0.0,0.0031456393787191506,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,mecr,depth_loss,known_caveat,caveat_observed,0.15728196893595753,0.08350554090221485,-1.0,0.0031456393787191506,,0.0,0.0,5,rel_tol,"Thinning removes rare co-detections first, pulling raw MECR toward 0; inspect vs_null.",same_modality_expert,tier_a
+yerly2022_bcc_split,ncp,ambient,must_detect,pass,0.9445,0.0,1.0,0.01889,0.05,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,ncp,nuisance_shuffle,must_be_invariant,pass,0.9445,0.9445,0.0,0.01889,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,ncp,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,ncp,label_noise,must_be_invariant,pass,0.9445,0.9445,0.0,0.01889,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,ncp,merge,must_be_invariant,pass,0.9445,0.9445,0.0,0.01889,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,ncp,over_split,must_be_invariant,pass,0.9445,0.9445,0.0,0.01889,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,ncp,type_swap,must_be_invariant,pass,0.9445,0.9445,0.0,0.01889,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,ncp,spillover,known_caveat,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,ncp,depth_loss,known_caveat,caveat_observed,0.9445,0.9984999999999999,-1.0,0.01889,,0.0,0.0,5,rel_tol,Lower co-detection can inflate apparent non-coexpression preservation.,same_modality_expert,tier_a
+yerly2022_bcc_split,coexpression_similarity,nuisance_shuffle,must_be_invariant,pass,0.9458962990215699,0.9458962990215699,0.0,0.018917925980431398,,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,coexpression_similarity,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,coexpression_similarity,depth_loss,known_caveat,caveat_observed,0.9458962990215699,0.9404092615190128,1.0,0.018917925980431398,,1.2412670766236366e-16,0.0,5,rel_tol,Dropout attenuates gene-gene correlations.,same_modality_expert,tier_a
+yerly2022_bcc_split,coexpression_similarity,ambient,known_caveat,caveat_observed,0.9458962990215699,0.9454771386600875,0.7999999999999999,0.018917925980431398,,1.2412670766236366e-16,0.0,5,rel_tol,Monotonic (rho=0.80) but sub-1% effect across all gene pairs at alpha<=0.3 because most gene pairs are uncorrelated.,same_modality_expert,tier_a
+yerly2022_bcc_split,coexpression_similarity,label_noise,known_caveat,caveat_observed,0.9458962990215699,0.9418506220676791,0.7999999999999999,0.018917925980431398,,1.2412670766236366e-16,0.0,5,rel_tol,Monotonic (rho=0.80) but sub-1% effect averaged across all 2000-gene pairs because sparse near-zero pairs dominate the mean.,same_modality_expert,tier_a
+yerly2022_bcc_split,isolated_label.asw,label_noise,must_detect,pass,0.670467595483168,0.48038308554991005,1.0,0.01340935190966336,0.1,0.0018405194857600703,0.0012212947130485485,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,isolated_label.asw,over_split,must_detect,pass,0.670467595483168,0.6120500019514006,1.0,0.01340935190966336,1.0,0.0018405194857600703,0.0012212947130485485,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,isolated_label.asw,nuisance_shuffle,must_be_invariant,pass,0.670467595483168,0.67065395049201,-0.8660254037844387,0.01340935190966336,,0.0018405194857600703,0.0012212947130485485,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,isolated_label.asw,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,isolated_label.asw,infiltration,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,isolated_label.asw,depth_loss,known_caveat,caveat_observed,0.670467595483168,0.6186250574278869,1.0,0.01340935190966336,0.25,0.0018405194857600703,0.0012212947130485485,5,rel_tol,Drops only when baseline depth is shallow enough for thinning to merge clusters.,same_modality_expert,tier_a
+yerly2022_bcc_split,isolated_label.asw,ambient,known_caveat,caveat_observed,0.670467595483168,0.6445641781194006,1.0,0.01340935190966336,0.15,0.0018405194857600703,0.0012212947130485485,5,rel_tol,Uniform Poisson ambient up to alpha=0.3 preserves well-separated PCA neighborhoods on high-SNR scRNA-seq; directional ambient_soup is tested in Tier B.,same_modality_expert,tier_a
+yerly2022_bcc_split,isolated_label.f1,label_noise,must_detect,pass,0.9395450004880889,0.4443369174523887,1.0,0.018790900009761777,0.1,0.00338162158422746,0.001014438367685555,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,isolated_label.f1,over_split,must_detect,pass,0.9395450004880889,0.8172358141913092,1.0,0.018790900009761777,1.0,0.00338162158422746,0.001014438367685555,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,isolated_label.f1,nuisance_shuffle,must_be_invariant,pass,0.9395450004880889,0.9327909467560713,0.8660254037844387,0.018790900009761777,,0.00338162158422746,0.001014438367685555,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,isolated_label.f1,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,isolated_label.f1,infiltration,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,isolated_label.f1,depth_loss,known_caveat,caveat_observed,0.9395450004880889,0.8612019064546106,1.0,0.018790900009761777,0.25,0.00338162158422746,0.001014438367685555,5,rel_tol,Drops only when baseline depth is shallow enough for thinning to merge clusters.,same_modality_expert,tier_a
+yerly2022_bcc_split,isolated_label.f1,ambient,known_caveat,caveat_observed,0.9395450004880889,0.9102272612910494,0.7999999999999999,0.018790900009761777,0.3,0.00338162158422746,0.001014438367685555,5,rel_tol,Uniform Poisson ambient up to alpha=0.3 preserves well-separated PCA neighborhoods on high-SNR scRNA-seq; directional ambient_soup is tested in Tier B.,same_modality_expert,tier_a
+yerly2022_bcc_split,clisi,label_noise,must_detect,pass,1.0,0.7162824559460199,1.0,0.02,0.1,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,clisi,nuisance_shuffle,must_be_invariant,pass,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,clisi,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,clisi,infiltration,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,clisi,merge,known_caveat,caveat_observed,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,Rises when neighboring embedding clusters are merged.,same_modality_expert,tier_a
+yerly2022_bcc_split,clisi,over_split,known_caveat,caveat_observed,1.0,0.9998880278069533,1.0,0.02,,0.0,0.0,5,rel_tol,Mild or variable effect depending on split fraction.,same_modality_expert,tier_a
+yerly2022_bcc_split,clisi,depth_loss,known_caveat,caveat_observed,1.0,0.999589988517328,1.0,0.02,,0.0,0.0,5,rel_tol,Depends on baseline depth.,same_modality_expert,tier_a
+yerly2022_bcc_split,clisi,ambient,known_caveat,caveat_observed,1.0,0.9999491102320363,0.9486832980505139,0.02,,0.0,0.0,5,rel_tol,Uniform Poisson ambient up to alpha=0.3 preserves well-separated PCA neighborhoods on high-SNR scRNA-seq; directional ambient_soup is tested in Tier B.,same_modality_expert,tier_a
+yerly2022_bcc_split,leiden_agreement.nmi,label_noise,must_detect,pass,0.9108649990750326,0.20740158491333407,1.0,0.01821729998150065,0.1,0.002274660235025422,0.0022030513041011446,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,leiden_agreement.nmi,over_split,must_detect,pass,0.9108649990750326,0.8733282464426985,1.0,0.01821729998150065,1.0,0.002274660235025422,0.0022030513041011446,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,leiden_agreement.nmi,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,leiden_agreement.nmi,infiltration,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,leiden_agreement.nmi,nuisance_shuffle,must_not_degrade,pass,0.9108649990750326,0.910335995154848,0.8660254037844387,0.01821729998150065,,0.002274660235025422,0.0022030513041011446,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,leiden_agreement.nmi,ambient,known_caveat,caveat_observed,0.9108649990750326,0.9003080623907678,0.6000000000000001,0.01821729998150065,,0.002274660235025422,0.0022030513041011446,5,rel_tol,Mild drop when graph structure survives low ambient noise.,same_modality_expert,tier_a
+yerly2022_bcc_split,leiden_agreement.nmi,merge,known_caveat,caveat_observed,0.9108649990750326,0.8408045060343466,1.0,0.01821729998150065,1.0,0.002274660235025422,0.0022030513041011446,5,rel_tol,Can stay high when merged types share a single cluster.,same_modality_expert,tier_a
+yerly2022_bcc_split,kmeans_agreement.nmi,label_noise,must_detect,pass,0.8615225175834655,0.19345861564239616,1.0,0.12398510087876176,0.1,0.026929310612230587,0.011591934661537628,5,noise,,same_modality_expert,tier_a
+yerly2022_bcc_split,kmeans_agreement.nmi,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,kmeans_agreement.nmi,infiltration,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,kmeans_agreement.nmi,nuisance_shuffle,must_not_degrade,pass,0.8615225175834655,0.8326947514664518,0.8660254037844387,0.12398510087876176,,0.026929310612230587,0.011591934661537628,5,noise,,same_modality_expert,tier_a
+yerly2022_bcc_split,kmeans_agreement.nmi,ambient,known_caveat,caveat_observed,0.8615225175834655,0.823502348825302,0.7999999999999999,0.12398510087876176,,0.026929310612230587,0.011591934661537628,5,noise,Mild drop when embedding structure survives low ambient noise.,same_modality_expert,tier_a
+yerly2022_bcc_split,kmeans_agreement.nmi,merge,known_caveat,caveat_observed,0.8615225175834655,0.760057784001687,1.0,0.12398510087876176,,0.026929310612230587,0.011591934661537628,5,noise,Can stay high when merged types share one cluster.,same_modality_expert,tier_a
+yerly2022_bcc_split,kmeans_agreement.nmi,over_split,known_caveat,caveat_observed,0.8615225175834655,0.8009423402594855,1.0,0.12398510087876176,,0.026929310612230587,0.011591934661537628,5,noise,"Monotonic (rho=1.0, delta ~0.05-0.06), but k-means initialization variance (sd0 ~0.028 -> noise thr ~0.125 at 5 seeds) masks small 1-2 type splits.",same_modality_expert,tier_a
+yerly2022_bcc_split,avg_bio,label_noise,must_detect,pass,0.8928120490905421,0.36548987652259013,1.0,0.017856240981810843,0.1,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,avg_bio,merge,must_detect,pass,0.8928120490905421,0.8046423826960473,1.0,0.017856240981810843,1.0,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,avg_bio,over_split,must_detect,pass,0.8928120490905421,0.8468762236391285,1.0,0.017856240981810843,1.0,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,avg_bio,sibling_confusion,must_detect,pass,0.8928120490905421,0.8716198764791198,1.0,0.017856240981810843,0.8,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,avg_bio,patch_error,must_detect,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,avg_bio,nuisance_shuffle,must_be_invariant,pass,0.8928120490905421,0.8928120490905421,0.0,0.017856240981810843,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,avg_bio,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,avg_bio,type_swap,known_caveat,caveat_observed,0.8928120490905421,0.8928120490905421,0.0,0.017856240981810843,,0.0,0.0,5,rel_tol,Full 100% bijective swap leaves ARI/NMI=1.0; partial swap degrades.,same_modality_expert,tier_a
+yerly2022_bcc_split,avg_bio,depth_loss,known_caveat,caveat_observed,0.8928120490905421,0.8759619986548228,1.0,0.017856240981810843,,0.0,0.0,5,rel_tol,Degrades embedding ASW of true labels even when y_pred == y_true.,same_modality_expert,tier_a
+yerly2022_bcc_split,avg_bio,ambient,known_caveat,caveat_observed,0.8928120490905421,0.8844440221188788,1.0,0.017856240981810843,,0.0,0.0,5,rel_tol,Degrades embedding ASW of true labels even when y_pred == y_true.,same_modality_expert,tier_a
+yerly2022_bcc_split,ext.ecs,label_noise,must_detect,pass,1.0,0.2700077572722035,1.0,0.02,0.1,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,ext.ecs,merge,must_detect,pass,1.0,0.8007832221267075,1.0,0.02,1.0,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,ext.ecs,over_split,must_detect,pass,1.0,0.8608211551844119,1.0,0.02,1.0,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,ext.ecs,sibling_confusion,must_detect,pass,1.0,0.94368048187823,1.0,0.02,0.2,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,ext.ecs,patch_error,must_detect,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,ext.ecs,nuisance_shuffle,must_be_invariant,pass,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,ext.ecs,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,ext.ecs,depth_loss,must_be_invariant,pass,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,ext.ecs,ambient,must_be_invariant,pass,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,ext.ecs,type_swap,known_caveat,caveat_observed,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,Full 100% bijective swap is partition-invariant (ECS=1.0); partial swap degrades.,same_modality_expert,tier_a
+yerly2022_bcc_split,composition.l1,merge,must_detect,pass,0.0,0.9116214335421017,1.0,0.001,1.0,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_split,composition.l1,over_split,must_detect,pass,0.0,0.5567153792623522,1.0,0.001,1.0,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_split,composition.l1,sibling_confusion,must_detect,pass,0.0,0.06123869171885872,1.0,0.001,0.2,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_split,composition.l1,patch_error,must_detect,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,composition.l1,nuisance_shuffle,must_be_invariant,pass,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_split,composition.l1,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,composition.l1,depth_loss,must_be_invariant,pass,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_split,composition.l1,ambient,must_be_invariant,pass,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_split,composition.l1,type_swap,known_caveat,caveat_observed,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,Symmetric swap of equal-sized types preserves composition.,same_modality_expert,tier_a
+yerly2022_bcc_split,composition.l1,label_noise,known_caveat,caveat_observed,0.0,0.17647877522616567,1.0,0.001,0.1,0.0,0.0,5,abs_floor,Uniform flipping shifts proportions gently toward uniform.,same_modality_expert,tier_a
+yerly2022_bcc_split,composition.jsd,merge,must_detect,pass,0.0,0.3159439131988616,1.0,0.001,1.0,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_split,composition.jsd,over_split,must_detect,pass,0.0,0.19294284775502998,1.0,0.001,1.0,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_split,composition.jsd,sibling_confusion,must_detect,pass,0.0,0.00633070176118192,1.0,0.001,0.5,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_split,composition.jsd,patch_error,must_detect,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,composition.jsd,nuisance_shuffle,must_be_invariant,pass,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_split,composition.jsd,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,composition.jsd,depth_loss,must_be_invariant,pass,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_split,composition.jsd,ambient,must_be_invariant,pass,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_split,composition.jsd,type_swap,known_caveat,caveat_observed,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,Symmetric swap of equal-sized types preserves composition.,same_modality_expert,tier_a
+yerly2022_bcc_split,composition.jsd,label_noise,known_caveat,caveat_observed,0.0,0.008138622562398464,1.0,0.001,0.25,0.0,0.0,5,abs_floor,Uniform flipping shifts proportions gently toward uniform.,same_modality_expert,tier_a
+yerly2022_bcc_split,marker_gene_overlap,type_swap,must_detect,pass,0.75,0.387037037037037,1.0,0.015,1.0,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,marker_gene_overlap,nuisance_shuffle,must_be_invariant,pass,0.75,0.75,0.0,0.015,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,marker_gene_overlap,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,marker_gene_overlap,infiltration,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,marker_gene_overlap,over_split,known_caveat,caveat_observed,0.75,0.7357142857142857,0.5,0.015,,0.0,0.0,5,rel_tol,Random halves retain top DE genes.,same_modality_expert,tier_a
+yerly2022_bcc_split,marker_gene_overlap,merge,known_caveat,caveat_observed,0.75,0.7633333333333333,-0.5,0.015,,0.0,0.0,5,rel_tol,Drops merged labels without marker sets.,same_modality_expert,tier_a
+yerly2022_bcc_split,marker_gene_overlap,depth_loss,known_caveat,caveat_observed,0.75,0.6603703703703704,0.19999999999999998,0.015,0.75,0.0,0.0,5,rel_tol,Top-N DE rank order can survive high SNR.,same_modality_expert,tier_a
+yerly2022_bcc_split,marker_gene_overlap,ambient,known_caveat,caveat_observed,0.75,0.8848148148148148,-1.0,0.015,,0.0,0.0,5,rel_tol,Top-N DE rank order can survive high SNR.,same_modality_expert,tier_a
+yerly2022_bcc_split,marker_gene_overlap,label_noise,known_caveat,caveat_observed,0.75,0.5811111111111111,1.0,0.015,0.1,0.0,0.0,5,rel_tol,"Uniform label noise scales (mu_in - mu_out) by (1 - p) across all genes, preserving DE rank order and sometimes increasing top-50 curated marker overlap on small panels (541 genes); type_swap breaks rank identity.",same_modality_expert,tier_a
+yerly2022_bcc_split,per_cell_conf.margin,spillover,must_detect,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,per_cell_conf.margin,depth_loss,must_detect,pass,13.229911853398283,3.332607283692879,1.0,0.26459823706796565,0.25,1.9860273225978185e-15,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,per_cell_conf.margin,nuisance_shuffle,must_be_invariant,pass,13.229911853398283,13.229911853398283,0.0,0.26459823706796565,,1.9860273225978185e-15,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,per_cell_conf.margin,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,per_cell_conf.margin,label_noise,must_be_invariant,pass,13.229911853398283,13.229911853398283,0.0,0.26459823706796565,,1.9860273225978185e-15,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,per_cell_conf.margin,merge,must_be_invariant,pass,13.229911853398283,13.229911853398283,0.0,0.26459823706796565,,1.9860273225978185e-15,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,per_cell_conf.margin,over_split,must_be_invariant,pass,13.229911853398283,13.229911853398283,0.0,0.26459823706796565,,1.9860273225978185e-15,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,per_cell_conf.margin,type_swap,must_be_invariant,pass,13.229911853398283,13.229911853398283,0.0,0.26459823706796565,,1.9860273225978185e-15,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,per_cell_conf.margin,ambient,known_caveat,caveat_observed,13.229911853398283,13.095824634655532,1.0,0.26459823706796565,,1.9860273225978185e-15,0.0,5,rel_tol,Uniform additive ambient shifts cancel in raw-count top1-top2 margins (<2% drift at alpha<=0.3); directional ambient_soup is tested in Tier B.,same_modality_expert,tier_a
+yerly2022_bcc_split,per_cell_conf.entropy,spillover,must_detect,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,per_cell_conf.entropy,depth_loss,must_detect,pass,0.3444607392127869,0.6562525076166952,1.0,0.006889214784255739,0.25,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,per_cell_conf.entropy,nuisance_shuffle,must_be_invariant,pass,0.3444607392127869,0.34446073921278686,-0.8660254037844387,0.006889214784255739,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,per_cell_conf.entropy,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,per_cell_conf.entropy,label_noise,must_be_invariant,pass,0.3444607392127869,0.3444607392127869,0.0,0.006889214784255739,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,per_cell_conf.entropy,merge,must_be_invariant,pass,0.3444607392127869,0.3444607392127869,0.0,0.006889214784255739,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,per_cell_conf.entropy,over_split,must_be_invariant,pass,0.3444607392127869,0.3444607392127869,0.0,0.006889214784255739,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,per_cell_conf.entropy,type_swap,must_be_invariant,pass,0.3444607392127869,0.3444607392127869,0.0,0.006889214784255739,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,per_cell_conf.entropy,ambient,known_caveat,caveat_observed,0.3444607392127869,0.34146398376268183,-1.0,0.006889214784255739,,0.0,0.0,5,rel_tol,Uniform additive ambient cancels in softmax(S - max(S)) differences and can slightly decrease entropy via raw-count variance; directional ambient_soup is tested in Tier B.,same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.sparsity,depth_loss,must_detect,pass,0.8038754349338898,0.9053952679192762,1.0,0.016077508698677797,0.25,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.sparsity,nuisance_shuffle,must_be_invariant,pass,0.8038754349338898,0.80387543493389,0.8660254037844387,0.016077508698677797,,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.sparsity,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.sparsity,label_noise,must_be_invariant,pass,0.8038754349338898,0.8038754349338898,0.0,0.016077508698677797,,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.sparsity,merge,must_be_invariant,pass,0.8038754349338898,0.8038754349338898,0.0,0.016077508698677797,,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.sparsity,over_split,must_be_invariant,pass,0.8038754349338898,0.8038754349338898,0.0,0.016077508698677797,,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.sparsity,type_swap,must_be_invariant,pass,0.8038754349338898,0.8038754349338898,0.0,0.016077508698677797,,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.sparsity,ambient,known_caveat,caveat_observed,0.8038754349338898,0.5954635351426584,-1.0,0.016077508698677797,,1.2412670766236366e-16,0.0,5,rel_tol,Additive non-zero noise decreases zero_fraction.,same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.sparsity,spillover,known_caveat,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.detection_entropy,nuisance_shuffle,must_be_invariant,pass,0.8243642561732157,0.8243642561732157,0.0,0.016487285123464316,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.detection_entropy,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.detection_entropy,label_noise,must_be_invariant,pass,0.8243642561732157,0.8243642561732157,0.0,0.016487285123464316,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.detection_entropy,merge,must_be_invariant,pass,0.8243642561732157,0.8243642561732157,0.0,0.016487285123464316,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.detection_entropy,over_split,must_be_invariant,pass,0.8243642561732157,0.8243642561732157,0.0,0.016487285123464316,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.detection_entropy,type_swap,must_be_invariant,pass,0.8243642561732157,0.8243642561732157,0.0,0.016487285123464316,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.detection_entropy,ambient,known_caveat,caveat_observed,0.8243642561732157,0.8470271878916809,-1.0,0.016487285123464316,,0.0,0.0,5,rel_tol,Flattens transcript distribution and raises entropy.,same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.detection_entropy,spillover,known_caveat,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.detection_entropy,depth_loss,known_caveat,caveat_observed,0.8243642561732157,0.8827260705708959,-1.0,0.016487285123464316,,0.0,0.0,5,rel_tol,Shallow 1-gene cells clamp normalized entropy.,same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.tx_per_cell,depth_loss,must_detect,pass,1958.0,487.2,1.0,39.160000000000004,0.25,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.tx_per_cell,nuisance_shuffle,must_be_invariant,pass,1958.0,1958.0,0.0,39.160000000000004,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.tx_per_cell,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.tx_per_cell,label_noise,must_be_invariant,pass,1958.0,1958.0,0.0,39.160000000000004,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.tx_per_cell,merge,must_be_invariant,pass,1958.0,1958.0,0.0,39.160000000000004,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.tx_per_cell,over_split,must_be_invariant,pass,1958.0,1958.0,0.0,39.160000000000004,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.tx_per_cell,type_swap,must_be_invariant,pass,1958.0,1958.0,0.0,39.160000000000004,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.tx_per_cell,ambient,known_caveat,caveat_observed,1958.0,2558.2,-1.0,39.160000000000004,,0.0,0.0,5,rel_tol,Additive noise raises tx_per_cell.,same_modality_expert,tier_a
+yerly2022_bcc_split,signal_qc.tx_per_cell,panel_growth,known_caveat,caveat_observed,1958.0,2020.0,-1.0,39.160000000000004,,0.0,0.0,5,rel_tol,Appended genes raise tx_per_cell.,same_modality_expert,tier_a
+yerly2022_bcc_full7,ext.macro_f1,label_noise,must_detect,pass,1.0,0.48621653145389665,1.0,0.02,0.1,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,ext.macro_f1,merge,must_detect,pass,1.0,0.5555555555555556,1.0,0.02,1.0,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,ext.macro_f1,type_swap,must_detect,pass,1.0,0.5555555555555556,1.0,0.02,1.0,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,ext.macro_f1,sibling_confusion,must_detect,pass,1.0,0.9076949787695663,1.0,0.02,0.5,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,ext.macro_f1,patch_error,must_detect,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,ext.macro_f1,nuisance_shuffle,must_be_invariant,pass,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,ext.macro_f1,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,ext.macro_f1,depth_loss,must_be_invariant,pass,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,ext.macro_f1,ambient,must_be_invariant,pass,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,iv.integrated,label_noise,must_detect,pass,0.8445232041974602,0.4622940419786074,1.0,0.016890464083949203,0.1,0.0036022269675650043,0.0018509861476122547,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,iv.integrated,over_split,must_detect,pass,0.8445232041974602,0.789211710324767,1.0,0.016890464083949203,1.0,0.0036022269675650043,0.0018509861476122547,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,iv.integrated,ambient,must_detect,fail_blind,0.8445232041974602,0.8312027463078022,1.0,0.016890464083949203,,0.0036022269675650043,0.0018509861476122547,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,iv.integrated,nuisance_shuffle,must_be_invariant,pass,0.8445232041974602,0.8419833908682703,0.8660254037844387,0.016890464083949203,,0.0036022269675650043,0.0018509861476122547,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,iv.integrated,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,iv.integrated,infiltration,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,iv.integrated,sibling_confusion,known_caveat,caveat_observed,0.8445232041974602,0.8230326709969464,1.0,0.016890464083949203,0.8,0.0036022269675650043,0.0018509861476122547,5,rel_tol,Mild drop (< rel_tol=0.02) when only one close expression pair is confused.,same_modality_expert,tier_a
+yerly2022_bcc_full7,iv.integrated,depth_loss,known_caveat,caveat_observed,0.8445232041974602,0.8032347926059655,1.0,0.016890464083949203,0.75,0.0036022269675650043,0.0018509861476122547,5,rel_tol,Only degrades beyond rel_tol=0.02 when baseline depth is shallow enough for thinning to merge clusters.,same_modality_expert,tier_a
+yerly2022_bcc_full7,fid.mean_auc,label_noise,must_detect,pass,0.9713333092329958,0.7028491743720912,1.0,0.019426666184659915,0.1,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,fid.mean_auc,nuisance_shuffle,must_be_invariant,pass,0.9713333092329958,0.9713333092329958,0.0,0.019426666184659915,,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,fid.mean_auc,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,fid.mean_auc,infiltration,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,fid.mean_auc,over_split,known_caveat,caveat_observed,0.9713333092329958,0.9696634590794814,0.5,0.019426666184659915,,1.2412670766236366e-16,0.0,5,rel_tol,AUROC can remain flat when random halves keep markers.,same_modality_expert,tier_a
+yerly2022_bcc_full7,fid.mean_auc,ambient,known_caveat,caveat_observed,0.9713333092329958,0.9626246453943548,1.0,0.019426666184659915,,1.2412670766236366e-16,0.0,5,rel_tol,Mild drop (< rel_tol=0.02) below ambient=0.3 when marker rank order survives.,same_modality_expert,tier_a
+yerly2022_bcc_full7,fid.mean_auc,depth_loss,known_caveat,caveat_observed,0.9713333092329958,0.9359952898335315,1.0,0.019426666184659915,0.75,1.2412670766236366e-16,0.0,5,rel_tol,Rank-based marker AUROC degrades measurably under 50-75% thinning (-3.7% to -7.2% on real cohorts) as low-count marker dropout breaks rank order.,same_modality_expert,tier_a
+yerly2022_bcc_full7,pmp,label_noise,must_detect,pass,0.8154938684814159,0.41860906921487817,1.0,0.016309877369628318,0.1,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,pmp,ambient,must_detect,pass,0.8154938684814159,0.5962545245733526,1.0,0.016309877369628318,0.05,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,pmp,nuisance_shuffle,must_be_invariant,pass,0.8154938684814159,0.8154938684814159,0.0,0.016309877369628318,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,pmp,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,pmp,spillover,known_caveat,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,pmp,depth_loss,known_caveat,caveat_observed,0.8154938684814159,0.8220416310359824,-1.0,0.016309877369628318,,0.0,0.0,5,rel_tol,"Binomial thinning removes rare off-target counts first, so PMP stays flat or rises slightly.",same_modality_expert,tier_a
+yerly2022_bcc_full7,isc.integrated,label_noise,must_detect,pass,0.8838713620735381,0.3582920518654257,1.0,0.017677427241470763,0.1,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,isc.integrated,batch_shift,must_detect,pass,0.8838713620735381,0.2579762472114908,1.0,0.017677427241470763,0.5,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,isc.integrated,nuisance_shuffle,must_be_invariant,pass,0.8838713620735381,0.8838713620735381,0.0,0.017677427241470763,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,isc.integrated,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,isc.integrated,merge,known_caveat,caveat_observed,0.8838713620735381,0.8716178880222802,1.0,0.017677427241470763,,0.0,0.0,5,rel_tol,Can rise when noisy sibling labels are merged.,same_modality_expert,tier_a
+yerly2022_bcc_full7,annotation_quality_index,label_noise,must_detect,pass,0.8991229323966637,0.3365925221470794,1.0,0.017982458647933276,0.1,0.0004974274961214831,0.0002556006084715179,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,annotation_quality_index,type_swap,must_detect,pass,0.8991229323966637,0.44224723623469925,1.0,0.017982458647933276,1.0,0.0004974274961214831,0.0002556006084715179,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,annotation_quality_index,ambient,must_detect,pass,0.8991229323966637,0.692352393433292,1.0,0.017982458647933276,0.05,0.0004974274961214831,0.0002556006084715179,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,annotation_quality_index,nuisance_shuffle,must_be_invariant,pass,0.8991229323966637,0.8987722124125177,0.8660254037844387,0.017982458647933276,,0.0004974274961214831,0.0002556006084715179,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,annotation_quality_index,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,annotation_quality_index,sibling_confusion,known_caveat,caveat_observed,0.8991229323966637,0.887095260659299,0.7999999999999999,0.017982458647933276,,0.0004974274961214831,0.0002556006084715179,5,rel_tol,"At high confusion, the source type drops below min_type_n and leaves the macro set.",same_modality_expert,tier_a
+yerly2022_bcc_full7,annotation_quality_index,depth_loss,known_caveat,caveat_observed,0.8991229323966637,0.8731001666338711,0.7999999999999999,0.017982458647933276,0.75,0.0004974274961214831,0.0002556006084715179,5,rel_tol,Non-monotone at mild thinning because PMP retention slightly rises before marker AUC falls.,same_modality_expert,tier_a
+yerly2022_bcc_full7,calibration_error,depth_loss,must_detect,pass,0.03996323951385401,0.05366132984045039,1.0,0.001,0.25,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_full7,calibration_error,nuisance_shuffle,must_be_invariant,pass,0.03996323951385401,0.03996323951385376,-0.8660254037844387,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_full7,calibration_error,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,calibration_error,ambient,known_caveat,caveat_observed,0.03996323951385401,0.02307038531240424,-0.7999999999999999,0.001,0.05,0.0,0.0,5,abs_floor,ECE direction depends on baseline over- vs under-confidence under additive noise.,same_modality_expert,tier_a
+yerly2022_bcc_full7,risk_coverage_aurc,label_noise,must_detect,pass,0.0,0.49051058787135887,1.0,0.001,0.1,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_full7,risk_coverage_aurc,sibling_confusion,must_detect,pass,0.0,0.013222704992556253,1.0,0.001,0.2,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_full7,risk_coverage_aurc,patch_error,must_detect,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,risk_coverage_aurc,nuisance_shuffle,must_be_invariant,pass,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_full7,risk_coverage_aurc,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,multiclass_brier_score,depth_loss,must_detect,pass,0.03167986036343685,0.0803804583583653,1.0,0.001,0.25,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_full7,multiclass_brier_score,ambient,must_detect,pass,0.03167986036343685,0.14455757788347848,1.0,0.001,0.05,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_full7,multiclass_brier_score,nuisance_shuffle,must_be_invariant,pass,0.03167986036343685,0.031679860363436854,0.8660254037844387,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_full7,multiclass_brier_score,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,smooth_ece,depth_loss,must_detect,pass,0.07646192689509793,0.15638567378919488,1.0,0.0015292385379019585,0.25,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,smooth_ece,nuisance_shuffle,must_be_invariant,pass,0.07646192689509793,0.07646192689509793,0.0,0.0015292385379019585,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,smooth_ece,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,smooth_ece,ambient,known_caveat,caveat_observed,0.07646192689509793,0.18748482625557836,1.0,0.0015292385379019585,0.05,0.0,0.0,5,rel_tol,Direction depends on baseline over- vs under-confidence under additive noise.,same_modality_expert,tier_a
+yerly2022_bcc_full7,signed_cal_bias_abs,nuisance_shuffle,must_be_invariant,pass,0.07646192689510668,0.07646192689510668,0.0,0.0015292385379021337,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,signed_cal_bias_abs,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,signed_cal_bias_abs,depth_loss,known_caveat,caveat_observed,0.07646192689510668,0.15638567378918894,1.0,0.0015292385379021337,0.25,0.0,0.0,5,rel_tol,Mean confidence and accuracy can shift together and cancel signed bias.,same_modality_expert,tier_a
+yerly2022_bcc_full7,signed_cal_bias_abs,ambient,known_caveat,caveat_observed,0.07646192689510668,0.18748482625558177,1.0,0.0015292385379021337,0.05,0.0,0.0,5,rel_tol,Direction depends on baseline calibration regime.,same_modality_expert,tier_a
+yerly2022_bcc_full7,multiclass_brier_skill_score,depth_loss,must_detect,pass,0.9279032362568538,0.8170708188310914,1.0,0.018558064725137075,0.5,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,multiclass_brier_skill_score,ambient,must_detect,pass,0.9279032362568538,0.671017061932026,1.0,0.018558064725137075,0.05,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,multiclass_brier_skill_score,nuisance_shuffle,must_be_invariant,pass,0.9279032362568538,0.9279032362568538,0.0,0.018558064725137075,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,multiclass_brier_skill_score,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,multiclass_brier_skill_score,merge,known_caveat,caveat_observed,0.9279032362568538,0.9279032362568538,0.0,0.018558064725137075,,0.0,0.0,5,rel_tol,Returns NaN if truth collapses to 1 class.,same_modality_expert,tier_a
+yerly2022_bcc_full7,binary_top1_brier,depth_loss,must_detect,pass,0.02812218619464511,0.07164887106609219,1.0,0.001,0.25,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_full7,binary_top1_brier,ambient,must_detect,pass,0.02812218619464511,0.07946740834912812,1.0,0.001,0.05,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_full7,binary_top1_brier,nuisance_shuffle,must_be_invariant,pass,0.02812218619464511,0.02812218619464511,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_full7,binary_top1_brier,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,crisp_purity,spillover,must_detect,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,crisp_purity,ambient,must_detect,pass,0.15069018404907975,0.0,1.0,0.003013803680981595,0.05,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,crisp_purity,nuisance_shuffle,must_be_invariant,pass,0.15069018404907975,0.15069018404907975,0.0,0.003013803680981595,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,crisp_purity,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,crisp_purity,label_noise,must_be_invariant,pass,0.15069018404907975,0.15069018404907975,0.0,0.003013803680981595,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,crisp_purity,merge,must_be_invariant,pass,0.15069018404907975,0.15069018404907975,0.0,0.003013803680981595,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,crisp_purity,over_split,must_be_invariant,pass,0.15069018404907975,0.15069018404907975,0.0,0.003013803680981595,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,crisp_purity,type_swap,must_be_invariant,pass,0.15069018404907975,0.15069018404907975,0.0,0.003013803680981595,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,crisp_purity,depth_loss,known_caveat,caveat_observed,0.15069018404907975,0.4322485602869436,-1.0,0.003013803680981595,,0.0,0.0,5,rel_tol,"Thinning removes rare off-target detections first, raising raw crisp_purity; inspect vs_null.",same_modality_expert,tier_a
+yerly2022_bcc_full7,mecr,spillover,must_detect,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,mecr,ambient,must_detect,pass,0.16307888243848484,0.6783429062698466,1.0,0.0032615776487696967,0.05,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,mecr,nuisance_shuffle,must_be_invariant,pass,0.16307888243848484,0.16307888243848484,0.0,0.0032615776487696967,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,mecr,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,mecr,label_noise,must_be_invariant,pass,0.16307888243848484,0.16307888243848484,0.0,0.0032615776487696967,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,mecr,merge,must_be_invariant,pass,0.16307888243848484,0.16307888243848484,0.0,0.0032615776487696967,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,mecr,over_split,must_be_invariant,pass,0.16307888243848484,0.16307888243848484,0.0,0.0032615776487696967,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,mecr,type_swap,must_be_invariant,pass,0.16307888243848484,0.16307888243848484,0.0,0.0032615776487696967,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,mecr,depth_loss,known_caveat,caveat_observed,0.16307888243848484,0.08579824194048327,-1.0,0.0032615776487696967,,0.0,0.0,5,rel_tol,"Thinning removes rare co-detections first, pulling raw MECR toward 0; inspect vs_null.",same_modality_expert,tier_a
+yerly2022_bcc_full7,isolated_label.asw,label_noise,must_detect,pass,0.6710525933182201,0.48223842582284104,1.0,0.019984239217644625,0.1,0.00434053593074309,0.003405030912826179,5,noise,,same_modality_expert,tier_a
+yerly2022_bcc_full7,isolated_label.asw,over_split,must_detect,pass,0.6710525933182201,0.6115658544327793,1.0,0.019984239217644625,1.0,0.00434053593074309,0.003405030912826179,5,noise,,same_modality_expert,tier_a
+yerly2022_bcc_full7,isolated_label.asw,nuisance_shuffle,must_be_invariant,pass,0.6710525933182201,0.6669338559161544,0.8660254037844387,0.019984239217644625,,0.00434053593074309,0.003405030912826179,5,noise,,same_modality_expert,tier_a
+yerly2022_bcc_full7,isolated_label.asw,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,isolated_label.asw,infiltration,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,isolated_label.asw,depth_loss,known_caveat,caveat_observed,0.6710525933182201,0.6234237651754606,1.0,0.019984239217644625,0.5,0.00434053593074309,0.003405030912826179,5,noise,Drops only when baseline depth is shallow enough for thinning to merge clusters.,same_modality_expert,tier_a
+yerly2022_bcc_full7,isolated_label.asw,ambient,known_caveat,caveat_observed,0.6710525933182201,0.6521431783888831,1.0,0.019984239217644625,,0.00434053593074309,0.003405030912826179,5,noise,Uniform Poisson ambient up to alpha=0.3 preserves well-separated PCA neighborhoods on high-SNR scRNA-seq; directional ambient_soup is tested in Tier B.,same_modality_expert,tier_a
+yerly2022_bcc_full7,isolated_label.f1,label_noise,must_detect,pass,0.9302344293260338,0.45041819337314803,1.0,0.04518515766583549,0.1,0.009814123932808208,0.006104596394406192,5,noise,,same_modality_expert,tier_a
+yerly2022_bcc_full7,isolated_label.f1,over_split,must_detect,pass,0.9302344293260338,0.8187078896549951,1.0,0.04518515766583549,1.0,0.009814123932808208,0.006104596394406192,5,noise,,same_modality_expert,tier_a
+yerly2022_bcc_full7,isolated_label.f1,nuisance_shuffle,must_be_invariant,pass,0.9302344293260338,0.9359347039546403,-0.8660254037844387,0.04518515766583549,,0.009814123932808208,0.006104596394406192,5,noise,,same_modality_expert,tier_a
+yerly2022_bcc_full7,isolated_label.f1,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,isolated_label.f1,infiltration,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,isolated_label.f1,depth_loss,known_caveat,caveat_observed,0.9302344293260338,0.9004894282931033,0.7999999999999999,0.04518515766583549,,0.009814123932808208,0.006104596394406192,5,noise,Drops only when baseline depth is shallow enough for thinning to merge clusters.,same_modality_expert,tier_a
+yerly2022_bcc_full7,isolated_label.f1,ambient,known_caveat,caveat_observed,0.9302344293260338,0.9261435562353718,0.39999999999999997,0.04518515766583549,,0.009814123932808208,0.006104596394406192,5,noise,Uniform Poisson ambient up to alpha=0.3 preserves well-separated PCA neighborhoods on high-SNR scRNA-seq; directional ambient_soup is tested in Tier B.,same_modality_expert,tier_a
+yerly2022_bcc_full7,clisi,label_noise,must_detect,pass,1.0,0.7128999416444959,1.0,0.02,0.1,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,clisi,nuisance_shuffle,must_be_invariant,pass,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,clisi,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,clisi,infiltration,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,clisi,merge,known_caveat,caveat_observed,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,Rises when neighboring embedding clusters are merged.,same_modality_expert,tier_a
+yerly2022_bcc_full7,clisi,over_split,known_caveat,caveat_observed,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,Mild or variable effect depending on split fraction.,same_modality_expert,tier_a
+yerly2022_bcc_full7,clisi,depth_loss,known_caveat,caveat_observed,1.0,0.9999999999999998,0.7745966692414834,0.02,,0.0,0.0,5,rel_tol,Depends on baseline depth.,same_modality_expert,tier_a
+yerly2022_bcc_full7,clisi,ambient,known_caveat,caveat_observed,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,Uniform Poisson ambient up to alpha=0.3 preserves well-separated PCA neighborhoods on high-SNR scRNA-seq; directional ambient_soup is tested in Tier B.,same_modality_expert,tier_a
+yerly2022_bcc_full7,leiden_agreement.nmi,label_noise,must_detect,pass,0.9159979416541564,0.20354881176847833,1.0,0.03067506927060489,0.1,0.006662562377132442,9.404982691973984e-05,5,noise,,same_modality_expert,tier_a
+yerly2022_bcc_full7,leiden_agreement.nmi,over_split,must_detect,pass,0.9159979416541564,0.8799558171849681,1.0,0.03067506927060489,2.0,0.006662562377132442,9.404982691973984e-05,5,noise,,same_modality_expert,tier_a
+yerly2022_bcc_full7,leiden_agreement.nmi,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,leiden_agreement.nmi,infiltration,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,leiden_agreement.nmi,nuisance_shuffle,must_not_degrade,pass,0.9159979416541564,0.9184985748699521,-0.8660254037844387,0.03067506927060489,,0.006662562377132442,9.404982691973984e-05,5,noise,,same_modality_expert,tier_a
+yerly2022_bcc_full7,leiden_agreement.nmi,ambient,known_caveat,caveat_observed,0.9159979416541564,0.8970146483687765,0.7999999999999999,0.03067506927060489,,0.006662562377132442,9.404982691973984e-05,5,noise,Mild drop when graph structure survives low ambient noise.,same_modality_expert,tier_a
+yerly2022_bcc_full7,leiden_agreement.nmi,merge,known_caveat,caveat_observed,0.9159979416541564,0.8434010887350232,1.0,0.03067506927060489,2.0,0.006662562377132442,9.404982691973984e-05,5,noise,Can stay high when merged types share a single cluster.,same_modality_expert,tier_a
+yerly2022_bcc_full7,kmeans_agreement.nmi,label_noise,must_detect,pass,0.8508778583073136,0.18686181060133927,1.0,0.12935522552904988,0.1,0.02809569071523518,0.003345491303860193,5,noise,,same_modality_expert,tier_a
+yerly2022_bcc_full7,kmeans_agreement.nmi,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,kmeans_agreement.nmi,infiltration,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,kmeans_agreement.nmi,nuisance_shuffle,must_not_degrade,pass,0.8508778583073136,0.8393596531324844,0.8660254037844387,0.12935522552904988,,0.02809569071523518,0.003345491303860193,5,noise,,same_modality_expert,tier_a
+yerly2022_bcc_full7,kmeans_agreement.nmi,ambient,known_caveat,caveat_observed,0.8508778583073136,0.8393303362105815,0.19999999999999998,0.12935522552904988,,0.02809569071523518,0.003345491303860193,5,noise,Mild drop when embedding structure survives low ambient noise.,same_modality_expert,tier_a
+yerly2022_bcc_full7,kmeans_agreement.nmi,merge,known_caveat,caveat_observed,0.8508778583073136,0.78037076036741,1.0,0.12935522552904988,,0.02809569071523518,0.003345491303860193,5,noise,Can stay high when merged types share one cluster.,same_modality_expert,tier_a
+yerly2022_bcc_full7,kmeans_agreement.nmi,over_split,known_caveat,caveat_observed,0.8508778583073136,0.8037482200238648,1.0,0.12935522552904988,,0.02809569071523518,0.003345491303860193,5,noise,"Monotonic (rho=1.0, delta ~0.05-0.06), but k-means initialization variance (sd0 ~0.028 -> noise thr ~0.125 at 5 seeds) masks small 1-2 type splits.",same_modality_expert,tier_a
+yerly2022_bcc_full7,avg_bio,label_noise,must_detect,pass,0.8909789299162171,0.3624014676359132,1.0,0.01781957859832434,0.1,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,avg_bio,merge,must_detect,pass,0.8909789299162171,0.7943831820410004,1.0,0.01781957859832434,1.0,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,avg_bio,over_split,must_detect,pass,0.8909789299162171,0.8472734276600707,1.0,0.01781957859832434,1.0,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,avg_bio,sibling_confusion,must_detect,pass,0.8909789299162171,0.8561200687061223,1.0,0.01781957859832434,0.5,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,avg_bio,patch_error,must_detect,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,avg_bio,nuisance_shuffle,must_be_invariant,pass,0.8909789299162171,0.8909789299162171,0.0,0.01781957859832434,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,avg_bio,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,avg_bio,type_swap,known_caveat,caveat_observed,0.8909789299162171,0.8909789299162171,0.0,0.01781957859832434,,0.0,0.0,5,rel_tol,Full 100% bijective swap leaves ARI/NMI=1.0; partial swap degrades.,same_modality_expert,tier_a
+yerly2022_bcc_full7,avg_bio,depth_loss,known_caveat,caveat_observed,0.8909789299162171,0.8756686615537269,1.0,0.01781957859832434,,0.0,0.0,5,rel_tol,Degrades embedding ASW of true labels even when y_pred == y_true.,same_modality_expert,tier_a
+yerly2022_bcc_full7,avg_bio,ambient,known_caveat,caveat_observed,0.8909789299162171,0.8849548262752167,1.0,0.01781957859832434,,0.0,0.0,5,rel_tol,Degrades embedding ASW of true labels even when y_pred == y_true.,same_modality_expert,tier_a
+yerly2022_bcc_full7,ext.ecs,label_noise,must_detect,pass,1.0,0.2684954421127144,1.0,0.02,0.1,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,ext.ecs,merge,must_detect,pass,1.0,0.7776936075986247,1.0,0.02,1.0,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,ext.ecs,over_split,must_detect,pass,1.0,0.8664122137404581,1.0,0.02,1.0,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,ext.ecs,sibling_confusion,must_detect,pass,1.0,0.9133827193788486,1.0,0.02,0.2,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,ext.ecs,patch_error,must_detect,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,ext.ecs,nuisance_shuffle,must_be_invariant,pass,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,ext.ecs,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,ext.ecs,depth_loss,must_be_invariant,pass,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,ext.ecs,ambient,must_be_invariant,pass,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,ext.ecs,type_swap,known_caveat,caveat_observed,1.0,1.0,0.0,0.02,,0.0,0.0,5,rel_tol,Full 100% bijective swap is partition-invariant (ECS=1.0); partial swap degrades.,same_modality_expert,tier_a
+yerly2022_bcc_full7,composition.l1,merge,must_detect,pass,0.0,0.9343511450381679,1.0,0.001,1.0,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_full7,composition.l1,over_split,must_detect,pass,0.0,0.5343511450381679,1.0,0.001,1.0,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_full7,composition.l1,sibling_confusion,must_detect,pass,0.0,0.1061068702290076,1.0,0.001,0.2,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_full7,composition.l1,patch_error,must_detect,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,composition.l1,nuisance_shuffle,must_be_invariant,pass,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_full7,composition.l1,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,composition.l1,depth_loss,must_be_invariant,pass,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_full7,composition.l1,ambient,must_be_invariant,pass,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_full7,composition.l1,type_swap,known_caveat,caveat_observed,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,Symmetric swap of equal-sized types preserves composition.,same_modality_expert,tier_a
+yerly2022_bcc_full7,composition.l1,label_noise,known_caveat,caveat_observed,0.0,0.15755725190839692,1.0,0.001,0.1,0.0,0.0,5,abs_floor,Uniform flipping shifts proportions gently toward uniform.,same_modality_expert,tier_a
+yerly2022_bcc_full7,composition.jsd,merge,must_detect,pass,0.0,0.32382143091808135,1.0,0.001,1.0,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_full7,composition.jsd,over_split,must_detect,pass,0.0,0.1851919948060922,1.0,0.001,1.0,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_full7,composition.jsd,sibling_confusion,must_detect,pass,0.0,0.01183211249581527,1.0,0.001,0.5,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_full7,composition.jsd,patch_error,must_detect,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,composition.jsd,nuisance_shuffle,must_be_invariant,pass,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_full7,composition.jsd,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,composition.jsd,depth_loss,must_be_invariant,pass,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_full7,composition.jsd,ambient,must_be_invariant,pass,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,,same_modality_expert,tier_a
+yerly2022_bcc_full7,composition.jsd,type_swap,known_caveat,caveat_observed,0.0,0.0,0.0,0.001,,0.0,0.0,5,abs_floor,Symmetric swap of equal-sized types preserves composition.,same_modality_expert,tier_a
+yerly2022_bcc_full7,composition.jsd,label_noise,known_caveat,caveat_observed,0.0,0.005517715525809805,1.0,0.001,0.25,0.0,0.0,5,abs_floor,Uniform flipping shifts proportions gently toward uniform.,same_modality_expert,tier_a
+yerly2022_bcc_full7,marker_gene_overlap,type_swap,must_detect,pass,0.8092592592592591,0.4462962962962963,1.0,0.016185185185185184,1.0,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,marker_gene_overlap,nuisance_shuffle,must_be_invariant,pass,0.8092592592592591,0.8092592592592591,0.0,0.016185185185185184,,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,marker_gene_overlap,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,marker_gene_overlap,infiltration,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,marker_gene_overlap,over_split,known_caveat,caveat_observed,0.8092592592592591,0.8119047619047619,-1.0,0.016185185185185184,,1.2412670766236366e-16,0.0,5,rel_tol,Random halves retain top DE genes.,same_modality_expert,tier_a
+yerly2022_bcc_full7,marker_gene_overlap,merge,known_caveat,caveat_observed,0.8092592592592591,0.8033333333333333,0.5,0.016185185185185184,,1.2412670766236366e-16,0.0,5,rel_tol,Drops merged labels without marker sets.,same_modality_expert,tier_a
+yerly2022_bcc_full7,marker_gene_overlap,depth_loss,known_caveat,caveat_observed,0.8092592592592591,0.7966666666666666,0.632455532033676,0.016185185185185184,,1.2412670766236366e-16,0.0,5,rel_tol,Top-N DE rank order can survive high SNR.,same_modality_expert,tier_a
+yerly2022_bcc_full7,marker_gene_overlap,ambient,known_caveat,caveat_observed,0.8092592592592591,0.835925925925926,-0.39999999999999997,0.016185185185185184,,1.2412670766236366e-16,0.0,5,rel_tol,Top-N DE rank order can survive high SNR.,same_modality_expert,tier_a
+yerly2022_bcc_full7,marker_gene_overlap,label_noise,known_caveat,caveat_observed,0.8092592592592591,0.6485185185185186,0.7999999999999999,0.016185185185185184,0.1,1.2412670766236366e-16,0.0,5,rel_tol,"Uniform label noise scales (mu_in - mu_out) by (1 - p) across all genes, preserving DE rank order and sometimes increasing top-50 curated marker overlap on small panels (541 genes); type_swap breaks rank identity.",same_modality_expert,tier_a
+yerly2022_bcc_full7,per_cell_conf.margin,spillover,must_detect,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,per_cell_conf.margin,depth_loss,must_detect,pass,15.036221374045805,3.7760394402035624,1.0,0.3007244274809161,0.25,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,per_cell_conf.margin,nuisance_shuffle,must_be_invariant,pass,15.036221374045805,15.0362213740458,0.8660254037844387,0.3007244274809161,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,per_cell_conf.margin,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,per_cell_conf.margin,label_noise,must_be_invariant,pass,15.036221374045805,15.036221374045805,0.0,0.3007244274809161,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,per_cell_conf.margin,merge,must_be_invariant,pass,15.036221374045805,15.036221374045805,0.0,0.3007244274809161,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,per_cell_conf.margin,over_split,must_be_invariant,pass,15.036221374045805,15.036221374045805,0.0,0.3007244274809161,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,per_cell_conf.margin,type_swap,must_be_invariant,pass,15.036221374045805,15.036221374045805,0.0,0.3007244274809161,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,per_cell_conf.margin,ambient,known_caveat,caveat_observed,15.036221374045805,14.897709923664124,1.0,0.3007244274809161,,0.0,0.0,5,rel_tol,Uniform additive ambient shifts cancel in raw-count top1-top2 margins (<2% drift at alpha<=0.3); directional ambient_soup is tested in Tier B.,same_modality_expert,tier_a
+yerly2022_bcc_full7,per_cell_conf.entropy,spillover,must_detect,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,per_cell_conf.entropy,depth_loss,must_detect,pass,0.34697663995309297,0.6613298759117343,1.0,0.006939532799061859,0.25,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,per_cell_conf.entropy,nuisance_shuffle,must_be_invariant,pass,0.34697663995309297,0.346976639953093,0.8660254037844387,0.006939532799061859,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,per_cell_conf.entropy,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,per_cell_conf.entropy,label_noise,must_be_invariant,pass,0.34697663995309297,0.34697663995309297,0.0,0.006939532799061859,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,per_cell_conf.entropy,merge,must_be_invariant,pass,0.34697663995309297,0.34697663995309297,0.0,0.006939532799061859,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,per_cell_conf.entropy,over_split,must_be_invariant,pass,0.34697663995309297,0.34697663995309297,0.0,0.006939532799061859,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,per_cell_conf.entropy,type_swap,must_be_invariant,pass,0.34697663995309297,0.34697663995309297,0.0,0.006939532799061859,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,per_cell_conf.entropy,ambient,known_caveat,caveat_observed,0.34697663995309297,0.3446962286305023,-1.0,0.006939532799061859,,0.0,0.0,5,rel_tol,Uniform additive ambient cancels in softmax(S - max(S)) differences and can slightly decrease entropy via raw-count variance; directional ambient_soup is tested in Tier B.,same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.sparsity,depth_loss,must_detect,pass,0.8002921755725192,0.9034453816793894,1.0,0.016005843511450384,0.25,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.sparsity,nuisance_shuffle,must_be_invariant,pass,0.8002921755725192,0.8002921755725192,0.0,0.016005843511450384,,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.sparsity,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.sparsity,label_noise,must_be_invariant,pass,0.8002921755725192,0.8002921755725192,0.0,0.016005843511450384,,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.sparsity,merge,must_be_invariant,pass,0.8002921755725192,0.8002921755725192,0.0,0.016005843511450384,,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.sparsity,over_split,must_be_invariant,pass,0.8002921755725192,0.8002921755725192,0.0,0.016005843511450384,,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.sparsity,type_swap,must_be_invariant,pass,0.8002921755725192,0.8002921755725192,0.0,0.016005843511450384,,1.2412670766236366e-16,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.sparsity,ambient,known_caveat,caveat_observed,0.8002921755725192,0.5928677480916031,-1.0,0.016005843511450384,,1.2412670766236366e-16,0.0,5,rel_tol,Additive non-zero noise decreases zero_fraction.,same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.sparsity,spillover,known_caveat,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.detection_entropy,nuisance_shuffle,must_be_invariant,pass,0.8241032372999826,0.8241032372999826,0.0,0.016482064745999652,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.detection_entropy,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.detection_entropy,label_noise,must_be_invariant,pass,0.8241032372999826,0.8241032372999826,0.0,0.016482064745999652,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.detection_entropy,merge,must_be_invariant,pass,0.8241032372999826,0.8241032372999826,0.0,0.016482064745999652,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.detection_entropy,over_split,must_be_invariant,pass,0.8241032372999826,0.8241032372999826,0.0,0.016482064745999652,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.detection_entropy,type_swap,must_be_invariant,pass,0.8241032372999826,0.8241032372999826,0.0,0.016482064745999652,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.detection_entropy,ambient,known_caveat,caveat_observed,0.8241032372999826,0.8475970962242828,-1.0,0.016482064745999652,,0.0,0.0,5,rel_tol,Flattens transcript distribution and raises entropy.,same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.detection_entropy,spillover,known_caveat,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.detection_entropy,depth_loss,known_caveat,caveat_observed,0.8241032372999826,0.8820450032531403,-1.0,0.016482064745999652,,0.0,0.0,5,rel_tol,Shallow 1-gene cells clamp normalized entropy.,same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.tx_per_cell,depth_loss,must_detect,pass,1913.5,477.1,1.0,38.27,0.25,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.tx_per_cell,nuisance_shuffle,must_be_invariant,pass,1913.5,1913.5,0.0,38.27,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.tx_per_cell,coord_shuffle,must_be_invariant,skipped,,,,,,,,0,skipped,missing obsm['spatial'],same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.tx_per_cell,label_noise,must_be_invariant,pass,1913.5,1913.5,0.0,38.27,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.tx_per_cell,merge,must_be_invariant,pass,1913.5,1913.5,0.0,38.27,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.tx_per_cell,over_split,must_be_invariant,pass,1913.5,1913.5,0.0,38.27,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.tx_per_cell,type_swap,must_be_invariant,pass,1913.5,1913.5,0.0,38.27,,0.0,0.0,5,rel_tol,,same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.tx_per_cell,ambient,known_caveat,caveat_observed,1913.5,2518.3,-1.0,38.27,,0.0,0.0,5,rel_tol,Additive noise raises tx_per_cell.,same_modality_expert,tier_a
+yerly2022_bcc_full7,signal_qc.tx_per_cell,panel_growth,known_caveat,caveat_observed,1913.5,1973.9,-1.0,38.27,,0.0,0.0,5,rel_tol,Appended genes raise tx_per_cell.,same_modality_expert,tier_a

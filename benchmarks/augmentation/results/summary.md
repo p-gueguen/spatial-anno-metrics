@@ -727,3 +727,11 @@
 | yerly2022_bcc_full7 | same_modality_expert | signal_qc.tx_per_cell | type_swap | must_be_invariant | pass | 1913.5000 | 1913.5000 | 0.0000 | 0.0000 | rel_tol | nan |
 | yerly2022_bcc_full7 | same_modality_expert | signal_qc.tx_per_cell | ambient | known_caveat | caveat_observed | 1913.5000 | 2518.3000 | -1.0000 | 0.0000 | rel_tol | nan |
 | yerly2022_bcc_full7 | same_modality_expert | signal_qc.tx_per_cell | panel_growth | known_caveat | caveat_observed | 1913.5000 | 1973.9000 | -1.0000 | 0.0000 | rel_tol | nan |
+
+## Invariance Non-Triviality & Fail-Blind Audit (`INT-NEW-12`)
+
+- `must_be_invariant` exact `v0 == v_end` (structural): 228
+- `must_be_invariant` non-trivial (`v0 != v_end`): 21
+- `known_caveat` exact `v0 == v_end` (structural): 18
+- `known_caveat` NaN `v_end`: 9
+- `fail_blind` count: 1 (`yerly2022_bcc_full7` / `iv.integrated` / `ambient`: v0=0.844523, v_end=0.831203, rho=1.0, thr=0.01689)

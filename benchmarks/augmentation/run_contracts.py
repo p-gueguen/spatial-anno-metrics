@@ -459,6 +459,28 @@ def _md_table(df: pd.DataFrame) -> str:
     return "\n".join(lines)
 
 
+def classify_invariance_rows(report_df: pd.DataFrame) -> pd.DataFrame:
+    """Tag invariance contract rows to separate structural exact identity (v0 == v_end) from non-trivial checks."""
+    out = report_df.copy()
+    if out.empty:
+        out["invariance_kind"] = pd.Series(dtype=str)
+        return out
+    v0_num = pd.to_numeric(out["v0"], errors="coerce")
+    ve_num = pd.to_numeric(out["v_end"], errors="coerce")
+    exact_eq = v0_num.notna() & ve_num.notna() & (v0_num == ve_num)
+    inv_role = out["role"].astype(str).isin(["must_be_invariant", "known_caveat"])
+    out["invariance_kind"] = np.where(
+        ~inv_role,
+        "directional",
+        np.where(
+            ve_num.isna(),
+            "nan_v_end",
+            np.where(exact_eq, "structural_exact_eq", "nontrivial_check"),
+        ),
+    )
+    return out
+
+
 def main() -> None:
     """Execute behavioral contract checks on local (and optional ROI) cohorts and write report files."""
     ap = argparse.ArgumentParser()
@@ -543,6 +565,7 @@ def main() -> None:
         )
 
     report_df = pd.concat(all_summaries, ignore_index=True) if all_summaries else pd.DataFrame()
+    report_df = classify_invariance_rows(report_df)
     report_df.to_csv(args.out / "contract_report.csv", index=False)
     cohort_df = pd.DataFrame(cohort_rows)
     roi_df = ds_reg.roi_inventory(args.cache_dir)
@@ -555,6 +578,27 @@ def main() -> None:
     ]
     for ind_cls, sub_c in cohort_df.groupby("independence_class", sort=True):
         md.extend([f"### `{ind_cls}`", "", _md_table(sub_c), ""])
+
+    if not report_df.empty:
+        n_inv_triv = int(((report_df["role"] == "must_be_invariant") & (report_df["invariance_kind"] == "structural_exact_eq")).sum())
+        n_inv_nt = int(((report_df["role"] == "must_be_invariant") & (report_df["invariance_kind"] == "nontrivial_check")).sum())
+        n_cav_triv = int(((report_df["role"] == "known_caveat") & (report_df["invariance_kind"] == "structural_exact_eq")).sum())
+        n_cav_nan = int(((report_df["role"] == "known_caveat") & report_df["v_end"].isna()).sum())
+        fb_df = report_df[report_df["verdict"] == "fail_blind"]
+        md.extend(
+            [
+                "## Invariance Non-Triviality & Fail-Blind Audit (`INT-NEW-12`)",
+                "",
+                f"- `must_be_invariant` exact `v0 == v_end` (structural): {n_inv_triv}",
+                f"- `must_be_invariant` non-trivial (`v0 != v_end`): {n_inv_nt}",
+                f"- `known_caveat` exact `v0 == v_end` (structural): {n_cav_triv}",
+                f"- `known_caveat` NaN `v_end`: {n_cav_nan}",
+                f"- `fail_blind` count: {len(fb_df)}",
+                "",
+            ]
+        )
+        if not fb_df.empty:
+            md.extend([_md_table(fb_df[["dataset", "metric", "perturbation", "role", "v0", "v_end", "rho", "threshold"]]), ""])
 
     if smoke_notes:
         md.extend(["## Orchestrator Smoke Notes", "", *[f"- {n}" for n in smoke_notes], ""])

@@ -48,7 +48,7 @@ from ._validate import get_counts, skip
 from .thresholds import value as _thr
 
 __all__ = ["moran_signal", "signal_to_noise", "sparsity", "detection_entropy", "tx_per_area", "tx_per_cell",
-           "transcript_qc", "run_signal_qc"]
+           "transcript_qc", "extended_spatialqm_metrics", "run_signal_qc"]
 
 
 _ONE_GENE = _thr("signal_qc", "single_gene_entropy")
@@ -555,6 +555,97 @@ def transcript_qc(transcripts, negative_features, *, feature_key: str = "feature
             "fdr": n_neg / n * (n_gene_det / n_neg_det) if n_neg_det else None,
             "n_transcripts": n, "n_unassigned": unassigned, "n_negative_tx": n_neg,
             "n_genes_detected": n_gene_det, "n_negatives_detected": n_neg_det}
+
+
+def extended_spatialqm_metrics(
+    adata,
+    *,
+    nuclear_counts_col: str | None = None,
+    assigned_tx: float | None = None,
+    total_tx: float | None = None,
+    layer: str | None = "counts",
+    protein_mode: bool = False,
+) -> dict:
+    """Compute extended SpatialQM RNA and CosMx-protein metrics (fixes upstream ``getComplexity`` bug).
+
+    Computes:
+      * ``tpn``: mean nuclear transcripts per cell when ``nuclear_counts_col`` is in ``adata.obs``;
+      * ``norm_complexity``: minimum share of non-control panel features accounting for ``>= 50%``
+        of total counts after **sorting features descending** (note: upstream R
+        ``SpatialQM::getComplexity`` omitted sorting, making it dependent on matrix row order);
+      * ``ftc``: ``assigned_tx / total_tx`` when both are given and ``total_tx > 0``;
+      * when ``protein_mode=True``: ``fpc`` (mean total intensity/cell), ``protein_sparsity``
+        (fraction of entries > 2 SD below the marker mean), and ``protein_mean_snr`` (mean over
+        markers of mean top 20% cells / mean bottom 10% cells).
+    """
+    if adata.n_obs == 0 or adata.n_vars == 0:
+        return skip("empty AnnData for extended_spatialqm_metrics")
+    if protein_mode:
+        import scipy.sparse as sp
+
+        X = adata.layers[layer] if (layer is not None and layer in adata.layers) else adata.X
+        Xd = X.toarray().astype(np.float64) if sp.issparse(X) else np.asarray(X, dtype=np.float64)
+        fpc = float(np.mean(np.sum(Xd, axis=1)))
+        col_mean = np.mean(Xd, axis=0, keepdims=True)
+        col_std = np.std(Xd, axis=0, keepdims=True)
+        prot_sparsity = float(np.mean(Xd < (col_mean - 2.0 * col_std)))
+        snrs = []
+        n_c = Xd.shape[0]
+        k_hi = max(1, int(np.ceil(0.20 * n_c)))
+        k_lo = max(1, int(np.ceil(0.10 * n_c)))
+        for j in range(Xd.shape[1]):
+            col = np.sort(Xd[:, j])
+            lo_m = float(np.mean(col[:k_lo]))
+            hi_m = float(np.mean(col[-k_hi:]))
+            if lo_m > 1e-12:
+                snrs.append(hi_m / lo_m)
+        mean_snr = float(np.mean(snrs)) if snrs else float("nan")
+        return {
+            "status": "ok",
+            "mode": "protein",
+            "fpc": fpc,
+            "protein_sparsity": prot_sparsity,
+            "protein_mean_snr": mean_snr,
+            "n_markers_snr": int(len(snrs)),
+        }
+
+    X, mat_name = get_counts(adata, layer=layer)
+    ctrl = _control_mask(adata)
+    keep = ~ctrl
+    if not np.any(keep):
+        return skip("no non-control genes available for extended_spatialqm_metrics")
+    Xg = X[:, keep]
+    gene_sums = np.asarray(Xg.sum(axis=0), dtype=np.float64).ravel()
+    total_counts = float(np.sum(gene_sums))
+    if total_counts > 0.0:
+        # Sort descending so norm_complexity is strictly invariant to gene row order.
+        sorted_sums = np.sort(gene_sums)[::-1]
+        csum = np.cumsum(sorted_sums)
+        k50 = int(np.searchsorted(csum, 0.5 * total_counts, side="left")) + 1
+        norm_complexity = float(k50 / gene_sums.size)
+    else:
+        norm_complexity = float("nan")
+
+    tpn = float("nan")
+    if nuclear_counts_col is not None and nuclear_counts_col in adata.obs.columns:
+        nuc = np.asarray(adata.obs[nuclear_counts_col], dtype=np.float64)
+        fin = nuc[np.isfinite(nuc)]
+        if fin.size:
+            tpn = float(np.mean(fin))
+
+    ftc = float("nan")
+    if assigned_tx is not None and total_tx is not None and float(total_tx) > 0.0:
+        ftc = float(assigned_tx) / float(total_tx)
+
+    return {
+        "status": "ok",
+        "mode": "rna",
+        "matrix": mat_name,
+        "tpn": tpn,
+        "norm_complexity": norm_complexity,
+        "ftc": ftc,
+        "n_panel_genes": int(gene_sums.size),
+    }
 
 
 # --------------------------------------------------------------------------- #

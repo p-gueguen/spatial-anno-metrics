@@ -393,3 +393,28 @@ def test_signal_qc_stored_zeros_and_edge_skips():
     tx_na = pd.DataFrame({"feature_name": [None, b"A", b"NEG1"], "cell_id": [None, b"c1", b"UNASSIGNED"]})
     out_na = sq.transcript_qc(tx_na, ["NEG1"])
     assert out_na["n_unassigned"] == 2 and out_na["n_negative_tx"] == 1
+
+
+def test_extended_spatialqm_metrics_order_invariant_and_protein_mode():
+    from spatial_anno_metrics import signal_qc as sq
+
+    # Gene 3 holds 60% of counts; regardless of column order norm_complexity must be 1/4 = 0.25!
+    X1 = np.array([[1, 1, 1, 10], [1, 1, 1, 10], [1, 1, 1, 10]], dtype="float32")
+    X2 = X1[:, [3, 0, 1, 2]]
+    a1 = anndata.AnnData(X=sp.csr_matrix(X1))
+    a1.obs["nuc_tx"] = [4.0, 5.0, 6.0]
+    a2 = anndata.AnnData(X=sp.csr_matrix(X2))
+    r1 = sq.extended_spatialqm_metrics(a1, nuclear_counts_col="nuc_tx", assigned_tx=85, total_tx=100)
+    r2 = sq.extended_spatialqm_metrics(a2)
+    assert r1["status"] == "ok" and r1["norm_complexity"] == pytest.approx(0.25)
+    assert r2["norm_complexity"] == pytest.approx(0.25)
+    assert r1["tpn"] == pytest.approx(5.0)
+    assert r1["ftc"] == pytest.approx(0.85)
+
+    # Protein mode: FPC, sparsity, meanSNR
+    Xp = np.vstack([np.full((10, 2), 1.0), np.full((10, 2), 10.0)])
+    ap = anndata.AnnData(X=Xp)
+    rp = sq.extended_spatialqm_metrics(ap, protein_mode=True)
+    assert rp["status"] == "ok" and rp["mode"] == "protein"
+    assert rp["fpc"] == pytest.approx(11.0)
+    assert rp["protein_mean_snr"] == pytest.approx(10.0)

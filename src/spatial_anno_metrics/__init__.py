@@ -25,26 +25,33 @@ See ``docs/cell-annotation-quality-metrics.md`` for the catalog + the sources ea
 from importlib.metadata import PackageNotFoundError as _PackageNotFoundError
 from importlib.metadata import version as _version
 
-from . import (aqi, augment, battery, confidence, conformal, consensus, decomposition, external, fidelity, internal,
-               io, isc, ontology, panel, purity, signal_qc, spatial, thresholds)
+from . import (aqi, augment, battery, cna, confidence, conformal, consensus, decomposition, denoising,
+               domains_audit, external, fidelity, internal, io, isc, metric_registry, ontology, panel, purity,
+               signal_qc, spatial, spatial_stats, thresholds, virtual_st)
 from .aqi import *  # noqa: F403
 from .augment import *  # noqa: F403
 from .battery import *  # noqa: F403
+from .cna import *  # noqa: F403
 from .confidence import *  # noqa: F403
 from .conformal import *  # noqa: F403
 from .consensus import *  # noqa: F403
 from .decomposition import *  # noqa: F403
+from .denoising import *  # noqa: F403
+from .domains_audit import *  # noqa: F403
 from .external import *  # noqa: F403
 from .fidelity import *  # noqa: F403
 from .internal import *  # noqa: F403
 from .io import *  # noqa: F403
 from .isc import *  # noqa: F403
+from .metric_registry import *  # noqa: F403
 from .ontology import *  # noqa: F403
 from .panel import *  # noqa: F403
 from .purity import *  # noqa: F403
 from .signal_qc import *  # noqa: F403
 from .spatial import *  # noqa: F403
+from .spatial_stats import *  # noqa: F403
 from .thresholds import *  # noqa: F403
+from .virtual_st import *  # noqa: F403
 
 try:
     __version__ = _version("spatial-anno-metrics")
@@ -53,7 +60,8 @@ except _PackageNotFoundError:  # running from a source tree that is not installe
 
 # The public API is each module's __all__, in catalog order. eval_metrics (deprecated shim) is not imported here.
 __all__ = [name for mod in (internal, isc, fidelity, external, panel, battery, aqi, augment, conformal, consensus,
-                            purity, spatial, confidence, signal_qc, ontology, decomposition, io, thresholds)
+                            purity, spatial, confidence, signal_qc, ontology, decomposition, io, thresholds,
+                            metric_registry, virtual_st, denoising, domains_audit, cna, spatial_stats)
            for name in mod.__all__]
 
 

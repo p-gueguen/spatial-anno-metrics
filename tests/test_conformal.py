@@ -515,3 +515,149 @@ def test_multiclass_brier_skill_score_controls_and_oracle():
     assert cm.multiclass_brier_skill_score(y, P_wrong, cls) < 0.0
     # Degenerate single ground-truth class -> ref_bs=0 -> NaN
     assert np.isnan(cm.multiclass_brier_skill_score(["A", "A"], np.array([[1.0, 0.0], [1.0, 0.0]]), ["A", "B"]))
+
+
+def test_ontology_fallback_conformal_closure_and_donor_overlap_warning():
+    """CellBridge COF module on cl_tiny.obo: hits nominal coverage, enforces disjoint branches,
+    applies ontology closure, and warns when donor_cal overlaps donor_query."""
+    from pathlib import Path
+
+    from spatial_anno_metrics import conformal as cm
+
+    obo = str(Path(__file__).resolve().parent / "data" / "cl_tiny.obo")
+    classes = ["T", "B", "Mono", "Macro"]
+    onto_map = {"T": "CL:0000084", "B": "CL:0000236", "Mono": "CL:0000576", "Macro": "CL:0000235"}
+    branch_map = {"T": "lymphoid", "B": "lymphoid", "Mono": "myeloid", "Macro": "myeloid"}
+
+    y_cal = np.repeat(classes, 40)
+    P_cal = _peaked_proba(y_cal, np.array(classes), peak=0.75, seed=1)
+    y_q = np.repeat(classes, 50)
+    P_q = _peaked_proba(y_q, np.array(classes), peak=0.75, seed=2)
+
+    res = cm.ontology_fallback_conformal(
+        P_q, classes, P_cal, y_cal, obo, onto_map, branch_map, alpha=0.1, y_query=y_q,
+        donor_cal=["d1"] * len(y_cal), donor_query=["d2"] * len(y_q),
+    )
+    assert res["status"] == "ok"
+    assert res["coverage"] >= 0.85
+    assert res["donor_overlap_warning"] is False
+    assert "covgap" in res and np.isfinite(res["summary"]["singleton_rate"])
+
+    # Same-donor calibration triggers donor_overlap_warning
+    res_ov = cm.ontology_fallback_conformal(
+        P_q, classes, P_cal, y_cal, obo, onto_map, branch_map, alpha=0.1,
+        donor_cal=["d1"] * len(y_cal), donor_query=["d1"] * len(y_q),
+    )
+    assert res_ov["donor_overlap_warning"] is True
+    assert res_ov["overlapping_donors"] == ["d1"]
+
+    # Non-disjoint / invalid branch assignment raises ValueError
+    with pytest.raises(ValueError, match="branch_map"):
+        cm.ontology_fallback_conformal(
+            P_q, classes, P_cal, y_cal, obo, onto_map, {**branch_map, "T": ""}
+        )
+
+
+def test_cof_nested_scores_uncertain_sibling_vs_confident_cell():
+    """CellBridge COF uses m(a_{k-1}) (step threshold entering a_k), not m(a_k).
+
+    An uncertain sibling pair [0.45, 0.45, 0.05, 0.05] assigns a strictly smaller COF score to the
+    runner-up sibling (0.45) than a confident prediction [0.90, 0.05, 0.03, 0.02] (0.90).
+    Note: in cl_tiny.obo, macrophage (CL:0000235) has a second is_a parent via CL:0000145 ->
+    leukocyte (CL:0000738), so leukocyte covers {T, B, Macro} before hematopoietic cell (CL:0000988)
+    covers Mono.
+    """
+    from pathlib import Path
+
+    from spatial_anno_metrics import conformal as cm
+    from spatial_anno_metrics.ontology import _read_obo
+
+    obo = str(Path(__file__).resolve().parent / "data" / "cl_tiny.obo")
+    classes = ["T", "B", "Mono", "Macro"]
+    onto_map = {"T": "CL:0000084", "B": "CL:0000236", "Mono": "CL:0000576", "Macro": "CL:0000235"}
+    branch_map = {"T": "lymphoid", "B": "lymphoid", "Mono": "myeloid", "Macro": "myeloid"}
+
+    cl_to_classes = {cl_id: [c] for c, cl_id in onto_map.items()}
+    pruned_parents, desc_leaves = cm._cof_prune_dag(sorted(cl_to_classes), _read_obo(obo))
+
+    s_conf = cm._cof_nested_scores(
+        np.array([0.90, 0.05, 0.03, 0.02]), classes, onto_map, cl_to_classes, pruned_parents, desc_leaves
+    )
+    assert s_conf[0] == pytest.approx(0.0)
+    assert s_conf[1] == pytest.approx(0.90)
+    assert s_conf[3] == pytest.approx(0.95)  # Macro joins via CL:0000738 after lymphocyte (0.95)
+    assert s_conf[2] == pytest.approx(0.97)  # Mono joins via CL:0000988 after leukocyte (0.97)
+
+    s_amb = cm._cof_nested_scores(
+        np.array([0.45, 0.45, 0.05, 0.05]), classes, onto_map, cl_to_classes, pruned_parents, desc_leaves
+    )
+    assert s_amb[0] == pytest.approx(0.0)
+    assert s_amb[1] == pytest.approx(0.45)
+    assert s_amb[1] < s_conf[1]
+    assert s_amb[3] == pytest.approx(0.90)
+    assert s_amb[2] == pytest.approx(0.95)
+
+    # End-to-end COF: 40 lymphoid calibration cells with 4 sibling-confused errors (score 0.80)
+    # and 36 correct predictions (score 0.0) gives rank=ceil(41*0.9)=37 -> qhat=0.80.
+    # Confident query cell stays singleton ["T"]; uncertain sibling cell returns ["B", "T"].
+    y_cal = np.repeat(classes, 20)
+    P_cal = np.zeros((len(y_cal), len(classes)), dtype=np.float64)
+    for idx, lbl in enumerate(y_cal):
+        ci = classes.index(lbl)
+        P_cal[idx] = 0.2 / 3.0
+        P_cal[idx, ci] = 0.80
+    # Inject 4 lymphoid sibling swaps (T predicted as B at 0.80, B predicted as T at 0.80)
+    for idx in (0, 1, 20, 21):
+        true_i = classes.index(y_cal[idx])
+        sib_i = 1 - true_i
+        P_cal[idx] = 0.05
+        P_cal[idx, sib_i] = 0.80
+        P_cal[idx, true_i] = 0.10
+    P_q = np.array([
+        [0.90, 0.05, 0.03, 0.02],
+        [0.45, 0.45, 0.05, 0.05],
+    ])
+    res = cm.ontology_fallback_conformal(
+        P_q, classes, P_cal, y_cal, obo, onto_map, branch_map, alpha=0.1
+    )
+    assert res["qhat_by_branch"]["lymphoid"] == pytest.approx(0.80)
+    assert res["sets"][0] == ["T"]
+    assert res["closed_nodes"][0] == "CL:0000084"
+    assert res["sets"][1] == ["B", "T"]
+    assert res["closed_nodes"][1] == "CL:0000542"
+
+
+def test_ontology_fallback_conformal_parents_dag_in_memory():
+    """parents_dag bypasses OBO parsing cleanly and reproduces identical closure behavior."""
+    from spatial_anno_metrics import conformal as cm
+
+    classes = ["T", "B", "Mono", "Macro"]
+    parents_dag = {
+        "cell": [],
+        "Lymph": ["cell"],
+        "Myel": ["cell"],
+        "T": ["Lymph"],
+        "B": ["Lymph"],
+        "Mono": ["Myel"],
+        "Macro": ["Myel"],
+    }
+    branch_map = {"T": "lymphoid", "B": "lymphoid", "Mono": "myeloid", "Macro": "myeloid"}
+    y_cal = np.repeat(classes, 20)
+    P_cal = np.full((len(y_cal), 4), 0.2 / 3.0)
+    for idx, lbl in enumerate(y_cal):
+        P_cal[idx, classes.index(lbl)] = 0.80
+    for idx in (0, 1, 20, 21):
+        ti = classes.index(y_cal[idx])
+        P_cal[idx] = 0.05
+        P_cal[idx, 1 - ti] = 0.80
+        P_cal[idx, ti] = 0.10
+    P_q = np.array([[0.90, 0.05, 0.03, 0.02], [0.45, 0.45, 0.05, 0.05]])
+    res = cm.ontology_fallback_conformal(
+        P_q, classes, P_cal, y_cal, parents_dag=parents_dag, branch_map=branch_map, alpha=0.1
+    )
+    assert res["status"] == "ok"
+    assert res["sets"][0] == ["T"]
+    assert res["sets"][1] == ["B", "T"]
+    assert res["closed_nodes"][1] == "Lymph"
+    with pytest.raises(ValueError, match="obo_path or parents_dag"):
+        cm.ontology_fallback_conformal(P_q, classes, P_cal, y_cal, branch_map=branch_map)

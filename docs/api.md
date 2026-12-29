@@ -107,6 +107,7 @@ Conformal prediction sets, calibration error and conformal novelty p-values for 
    :toctree: generated
 
    conformal_prediction_sets
+   ontology_fallback_conformal
    calibration_error
    conformal_novelty
    multiclass_brier_score
@@ -188,6 +189,7 @@ Annotation-independent signal / QC metrics, squidpy-compatible.
    tx_per_area
    tx_per_cell
    transcript_qc
+   extended_spatialqm_metrics
    run_signal_qc
 ```
 
@@ -249,6 +251,106 @@ Controlled AnnData data augmentation and behavioral contract verification.
    METRIC_CONTRACTS
    perturb_anndata
    verify_metric_contracts
+```
+
+## `metric_registry`
+
+Machine-readable directionality, anti-Goodhart pairing, dual ``_qc_pass`` reporting, and spatial-proteomics QC.
+
+```{eval-rst}
+.. autosummary::
+   :toctree: generated
+
+   MetricDirection
+   MetricStrength
+   MetricInfo
+   is_rankable_direction
+   evaluate_with_qc_pass
+   protein_qc_metrics
+```
+
+## `virtual_st`
+
+Virtual spatial transcriptomics uncertainty, multiscale RSC, pairwise accuracy, and held-out-gene control ladders.
+
+```{eval-rst}
+.. autosummary::
+   :toctree: generated
+
+   partial_spearman_uncertainty
+   per_group_sparsification
+   nonrandomized_pit_calibration
+   marginal_baseline_pit
+   reproducible_signal_correlation
+   normalized_pairwise_accuracy
+   heldout_gene_control_ladder
+```
+
+## `denoising`
+
+Spatial denoising and spillover calibration slopes, boundary leakage, background-aware MCV, and 3-view selection audits.
+
+```{eval-rst}
+.. autosummary::
+   :toctree: generated
+
+   cross_split_contrast_slopes
+   boundary_marker_leakage
+   background_aware_mcv
+   three_view_selection_audit
+   cellspa_coverage_adjusted_score
+```
+
+## `domains_audit`
+
+Spatial domain entropy, SCS, construct validity, halo edge retention, seed reproducibility, and coverage-adjusted ranking.
+
+```{eval-rst}
+.. autosummary::
+   :toctree: generated
+
+   smoothness_entropy
+   cross_method_entropy
+   spatial_coherence_score_scs
+   domain_construct_validity
+   halo_edge_retention
+   seed_reproducibility_audit
+   integration_coverage_ranking
+```
+
+## `cna`
+
+Spatial copy number alteration segment matching, tumor classification audit, dual-view subclones, and bin specificity.
+
+```{eval-rst}
+.. autosummary::
+   :toctree: generated
+
+   cna_segment_matching
+   cna_tumor_classification_audit
+   cna_dual_view_subclone_eval
+   cna_signal_and_specificity
+```
+
+## `spatial_stats`
+
+Directional neighbor preference, residual Moran pseudoreplication gate, ctSVG metrics, anti-replication, spatial holdout, and array geometry.
+
+```{eval-rst}
+.. autosummary::
+   :toctree: generated
+
+   conditional_neighbor_preference_cozi
+   residual_moran_pseudoreplication_gate
+   ctsvg_evaluation
+   spatial_grid_antireplication
+   buffered_spatial_holdout_split
+   reliability_gated_pearson_delta
+   energy_distance
+   compute_witness_hmac
+   verify_witness_hmac
+   sampling_geometry_metrics
+   aggreg_mass_prior_diagnostic
 ```
 
 

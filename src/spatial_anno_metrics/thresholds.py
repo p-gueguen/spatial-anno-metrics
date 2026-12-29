@@ -203,6 +203,76 @@ THRESHOLDS: dict[str, dict[str, dict]] = {
         "rwr_restart": _e(0.5, "Wang et al. 2025 (Genome Biol, doi 10.1186/s13059-025-03781-6) scGraph-OntoRWR: "
                                "random-walk-with-restart probability on the ontology graph", False),
     },
+    "virtual_st": {
+        "partial_spearman_min_n": _e(30, "uncertainty-vst-2026 (MIT): minimum group size for partial Spearman "
+                                         "(paper notebook uses N_MIN=60; 30 default balances smaller cohorts)"),
+        "sparsification_fractions": _e(
+            (0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45,
+             0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9),
+            "uncertainty-vst-2026 (MIT): withholding fractions f in {0.0, 0.05, ..., 0.90}",
+            False,
+        ),
+        "pit_n_levels": _e(19, "uncertainty-vst-2026 (MIT): 19 evenly spaced alpha in [0.05, 0.95]", False),
+        "rsc_n_splits": _e(5, "stRSC (Ouyang et al. 2026, MIT): minimum binomial count-splitting replicates",
+                           False),
+    },
+    "denoising": {
+        "contrast_k_spatial": _e(10, "openproblems-bio/task_spatial_denoising (MIT): spatial contrast kNN",
+                                 False),
+        "contrast_k_within_pool": _e(30, "openproblems-bio/task_spatial_denoising (MIT): pool for same-type "
+                                         "neighbors", False),
+        "contrast_top_n_genes": _e(2000, "openproblems-bio/task_spatial_denoising (MIT): top training-mean "
+                                         "genes weighted by 1/m_j", False),
+        "boundary_k": _e(6, "openproblems-bio/task_spatial_denoising (MIT): kNN defining boundary cells",
+                         False),
+        "marker_min_cells": _e(20, "openproblems-bio/task_spatial_denoising (MIT): minimum cells per type",
+                               False),
+        "marker_min_det": _e(0.1, "openproblems-bio/task_spatial_denoising (MIT): minimum detection fraction",
+                             False),
+        "marker_fold_enrichment": _e(3.0, "openproblems-bio/task_spatial_denoising (MIT): marker mean share "
+                                          "vs max other type", False),
+        "mcv_bg_knn": _e(15, "openproblems-bio/task_spatial_denoising (MIT): kNN pooling for background MCV",
+                         False),
+        "cellspa_min_tx": _e(20.0, "Martinez-de-Morentin et al. 2026 (Nature Methods): HQ cell min transcripts",
+                             False),
+        "cellspa_max_tx": _e(2000.0, "Martinez-de-Morentin et al. 2026 (Nature Methods): HQ cell max transcripts",
+                             False),
+        "cellspa_min_genes": _e(20, "Martinez-de-Morentin et al. 2026 (Nature Methods): HQ cell min genes (>20)",
+                                False),
+    },
+    "domains_audit": {
+        "se_k": _e(6, "SACCELERATOR (Sun et al. 2026, MIT-0): kNN size for Smoothness Entropy (SE)", False),
+        "scs_k": _e(6, "SpaBEAT (Zhao et al. 2026, MIT): kNN graph size for O'Neill edge entropy SCS"),
+        "scs_n_perm": _e(100, "SpaBEAT (Zhao et al. 2026, MIT): label permutations for SCS z-score"),
+        "boundary_k": _e(10, "spatial-domain-audit (MIT): undirected kNN graph size for boundary-F1", False),
+        "rare_frac": _e(0.05, "spatial-domain-audit (MIT): rare-domain primary share threshold (<= 5%)", False),
+        "iso_tol": _e(0.02, "spatial-domain-seed-reproducibility (MIT): iso-accuracy |delta ARI| tolerance",
+                      False),
+        "decouple_instability": _e(0.30, "spatial-domain-seed-reproducibility (MIT): partition instability "
+                                         "threshold for score_map_decoupling", False),
+    },
+    "cna": {
+        "min_reciprocal_overlap": _e(0.5, "ST-CNABench (Han et al. 2026, MIT): reciprocal overlap for "
+                                          "MatchingRate", False),
+        "coherence_k": _e(6, "ST-CNABench (Han et al. 2026, MIT): spatial neighbor count for coherence"),
+    },
+    "spatial_stats": {
+        "cozi_k": _e(10, "COZIpy (Schiller et al. 2026, MIT): default spatial kNN graph size", False),
+        "cozi_n_perm": _e(300, "COZIpy (Schiller et al. 2026, MIT): default label permutation count", False),
+        "residual_moran_k": _e(6, "GBM-EV-spatial-pseudoreplication (clean-room): row-standardized kNN",
+                               False),
+        "ctsvg_fdr": _e(0.05, "Li et al. 2025: target FDR for ctSVG FDP/Power", False),
+        "grid_coarse": _e(4, f"{_PKG}: coarse grid resolution for global anti-replication similarity"),
+        "grid_fine": _e(16, f"{_PKG}: fine grid resolution for local anti-replication similarity"),
+        "holdout_buffer_um": _e(200.0, "openproblems-bio/task_spatial_perturbation (MIT): spatial holdout "
+                                       "buffer ring in um", False),
+        "tile_size_um": _e(400.0, "openproblems-bio/task_spatial_perturbation (MIT): tile width for A/B "
+                                  "reliability splits", False),
+        "min_reliability": _e(0.8, "openproblems-bio/task_spatial_perturbation (MIT): Spearman-Brown "
+                                   "reliability gate for observational contexts", False),
+        "aggreg_min_unique_frac": _e(0.5, "AggReg-seq (MIT): provisional min unique mapped coordinate share "
+                                          "before flagging registration collapse"),
+    },
     # Recorded, not wired: aqi.py keeps these literals. tests/test_thresholds.py checks that its parameter
     # defaults agree; the body literals (w_coh_range, softmin_floor, default_target_depth,
     # coverage_limited_no_dict_frac) are recorded only.

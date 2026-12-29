@@ -6,6 +6,9 @@ p-values in the reference's feature space.
 """
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
+from typing import Any
+
 import numpy as np
 
 from ._hierarchy import validate_hierarchy
@@ -15,6 +18,7 @@ from .thresholds import value as _thr
 
 __all__ = [
     "conformal_prediction_sets",
+    "ontology_fallback_conformal",
     "calibration_error",
     "conformal_novelty",
     "multiclass_brier_score",
@@ -740,3 +744,278 @@ def conformal_novelty(X_query, X_ref, *, method: str = "pca", fdr: float = _thr(
             summary["ranking_auroc"] = float("nan")
             summary["ranking_auprc"] = float("nan")
     return {"status": "ok", "pvalues": p, "qvalues": q, "novel": novel, "score": s_q, "summary": summary}
+
+
+# --------------------------------------------------------------------------- #
+# Cell-Ontology-Fallback (COF) branch-conditional conformal prediction
+# --------------------------------------------------------------------------- #
+def _cof_prune_dag(leaves: list[str], parents_raw: dict[str, list[str]]) -> tuple[dict[str, list[str]], dict[str, set[str]]]:
+    """Prune an OBO ``is_a`` DAG to ``leaves`` plus their ancestors and map each node to leaf descendants."""
+    needed: set[str] = set()
+    stack = list(leaves)
+    while stack:
+        cur = stack.pop()
+        if cur in needed:
+            continue
+        needed.add(cur)
+        for p in parents_raw.get(cur, ()):
+            if p not in needed:
+                stack.append(p)
+    pruned: dict[str, list[str]] = {
+        node: [p for p in parents_raw.get(node, ()) if p in needed] for node in needed
+    }
+    children: dict[str, list[str]] = {node: [] for node in needed}
+    for node, ps in pruned.items():
+        for p in ps:
+            children[p].append(node)
+    leaf_set = set(leaves)
+    desc: dict[str, set[str]] = {}
+
+    def _get_desc(node: str) -> set[str]:
+        if node in desc:
+            return desc[node]
+        out: set[str] = {node} if node in leaf_set else set()
+        for ch in children.get(node, ()):
+            out |= _get_desc(ch)
+        desc[node] = out
+        return out
+
+    for node in needed:
+        _get_desc(node)
+    return pruned, desc
+
+
+def _cof_nested_scores(
+    proba_row: np.ndarray,
+    classes: list[str],
+    cls_to_cl: dict[str, str],
+    cl_to_classes: dict[str, list[str]],
+    pruned_parents: dict[str, list[str]],
+    desc_leaves: dict[str, set[str]],
+) -> np.ndarray:
+    """Compute CellBridge COF nested nonconformity scores ``s(x, y)`` for every class ``y``."""
+    p = np.asarray(proba_row, dtype=np.float64)
+    p_sum = float(p.sum())
+    if p_sum > 0.0:
+        p = p / p_sum
+    else:
+        p = np.full(len(classes), 1.0 / len(classes), dtype=np.float64)
+
+    cls_idx = {c: j for j, c in enumerate(classes)}
+    leaf_mass = {
+        cl_id: float(sum(p[cls_idx[c]] for c in cs)) for cl_id, cs in cl_to_classes.items()
+    }
+    node_mass = {
+        node: float(sum(leaf_mass.get(lf, 0.0) for lf in lfs)) for node, lfs in desc_leaves.items()
+    }
+    yhat_cls = classes[int(np.argmax(p))]
+    start_cl = cls_to_cl[yhat_cls]
+
+    # Collect ancestors reachable from argmax node (including self) and sort by ascending descendant mass
+    ancestors: set[str] = set()
+    stack = [start_cl]
+    while stack:
+        cur = stack.pop()
+        if cur in ancestors:
+            continue
+        ancestors.add(cur)
+        for parent in pruned_parents.get(cur, ()):
+            if parent not in ancestors:
+                stack.append(parent)
+    anc_chain = sorted(ancestors, key=lambda a: (node_mass[a], len(desc_leaves.get(a, ())), a))
+
+    # For each leaf class y, smallest threshold lambda where y enters nested set S_lambda(x)
+    # = L(v) where v is the smallest-mass ancestor of argmax with m(v) >= lambda.
+    # Crossing m(a_{k-1}) forces v to step up from a_{k-1} to a_k, so s(x, y) = m(a_{k-1})
+    # (0.0 when covered at k = 0, 1.0 when unreachable in the DAG).
+    scores = np.ones(len(classes), dtype=np.float64)
+    for j, c in enumerate(classes):
+        cl_c = cls_to_cl[c]
+        k = next((idx for idx, a in enumerate(anc_chain) if cl_c in desc_leaves.get(a, ())), None)
+        if k is None:
+            scores[j] = 1.0
+        elif k == 0:
+            scores[j] = 0.0
+        else:
+            scores[j] = float(np.clip(node_mass[anc_chain[k - 1]], 0.0, 1.0))
+    return scores
+
+
+def ontology_fallback_conformal(
+    proba_query: np.ndarray,
+    classes: list[str] | np.ndarray,
+    proba_cal: np.ndarray,
+    y_cal: list[str] | np.ndarray,
+    obo_path: str | None = None,
+    ontology_map: dict[str, str] | None = None,
+    branch_map: dict[str, str] | None = None,
+    *,
+    parents_dag: Mapping[str, Sequence[str]] | None = None,
+    alpha: float = _thr("conformal", "alpha"),
+    y_query: list[str] | np.ndarray | None = None,
+    donor_cal: list[str] | np.ndarray | None = None,
+    donor_query: list[str] | np.ndarray | None = None,
+) -> dict[str, Any]:
+    """Cell-Ontology-Fallback (COF) branch-conditional Mondrian conformal prediction.
+
+    Adapts the Apache-2.0 COF module from ``Lotfollahi-lab/cellbridge`` (Ogut et al. 2026) on top
+    of :func:`spatial_anno_metrics.ontology._read_obo` (always pass ``cl-basic.obo``, never full
+    ``cl.obo``) or an in-memory ``parents_dag`` (mapping each node to its parent nodes). Computes
+    ontology-DAG nested nonconformity scores, disjoint branch-conditional Mondrian quantiles
+    ``q_hat_beta``, minimum-cardinality ancestor closure ``L(v*)``, ``CovGap``, and singleton rate.
+    Emits ``donor_overlap_warning`` whenever ``donor_cal`` and ``donor_query`` share any donor
+    (always calibrate across donor-disjoint folds in multi-donor benchmarks!).
+    """
+    from .ontology import _read_obo
+
+    if not 0.0 < alpha < 1.0:
+        raise ValueError(f"alpha must be in (0, 1), got {alpha}")
+    if obo_path is None and parents_dag is None:
+        raise ValueError("Provide either obo_path or parents_dag")
+    if branch_map is None:
+        raise ValueError("branch_map must be provided")
+    if len(y_cal) == 0:
+        return skip("empty calibration set: COF needs calibration probabilities and true labels")
+    cls_list = [str(c) for c in classes]
+    if len(cls_list) == 0 or len(set(cls_list)) != len(cls_list):
+        raise ValueError("classes must be non-empty with unique names")
+    if ontology_map is None:
+        if parents_dag is not None:
+            ontology_map = {c: c for c in cls_list}
+        else:
+            raise ValueError("ontology_map must be provided when using obo_path")
+    Pq = np.asarray(proba_query, dtype=np.float64)
+    Pc = np.asarray(proba_cal, dtype=np.float64)
+    yc = check_labels(y_cal)
+    if (
+        Pq.ndim != 2
+        or Pc.ndim != 2
+        or Pq.shape[1] != len(cls_list)
+        or Pc.shape != (len(yc), len(cls_list))
+    ):
+        raise ValueError("proba_query and proba_cal shapes must align with len(classes) and len(y_cal)")
+    if not (np.all(np.isfinite(Pq)) and np.all(np.isfinite(Pc))):
+        raise ValueError("proba_query and proba_cal must be finite")
+    if (Pq < 0).any() or (Pc < 0).any():
+        raise ValueError("proba_query and proba_cal must be non-negative")
+
+    unmapped_cl = sorted(c for c in cls_list if c not in ontology_map)
+    if unmapped_cl:
+        raise ValueError(f"classes missing from ontology_map: {unmapped_cl[:5]}")
+    unmapped_br = sorted(c for c in cls_list if c not in branch_map)
+    if unmapped_br:
+        raise ValueError(f"classes missing from branch_map: {unmapped_br[:5]}")
+    missing_cal = sorted(set(yc) - set(cls_list))
+    if missing_cal:
+        raise ValueError(f"y_cal labels not in classes: {missing_cal[:5]}")
+
+    # Check disjoint branch assignments (reject ambiguous multi-branch lists/tuples)
+    clean_branch: dict[str, str] = {}
+    for c in cls_list:
+        bv = branch_map[c]
+        if not isinstance(bv, str) or not bv.strip():
+            raise ValueError(f"branch_map[{c!r}] must be a single non-empty branch string (disjoint)")
+        clean_branch[c] = bv.strip()
+
+    if parents_dag is not None:
+        parents_raw: dict[str, list[str]] = {
+            str(node): [str(parent) for parent in ps] for node, ps in parents_dag.items()
+        }
+    else:
+        parents_raw = _read_obo(str(obo_path))
+    cls_to_cl = {c: str(ontology_map[c]) for c in cls_list}
+    cl_to_classes: dict[str, list[str]] = {}
+    for c, cl_id in cls_to_cl.items():
+        cl_to_classes.setdefault(cl_id, []).append(c)
+    leaves = sorted(cl_to_classes.keys())
+    pruned_parents, desc_leaves = _cof_prune_dag(leaves, parents_raw)
+
+    # Branch-conditional Mondrian quantiles on calibration nonconformity scores
+    cls_idx = {c: j for j, c in enumerate(cls_list)}
+    cal_scores_by_branch: dict[str, list[float]] = {b: [] for b in sorted(set(clean_branch.values()))}
+    for i, true_lbl in enumerate(yc):
+        s_vec = _cof_nested_scores(Pc[i], cls_list, cls_to_cl, cl_to_classes, pruned_parents, desc_leaves)
+        cal_scores_by_branch[clean_branch[true_lbl]].append(float(s_vec[cls_idx[true_lbl]]))
+
+    qhat_by_branch: dict[str, float] = {}
+    for b, scs in cal_scores_by_branch.items():
+        arr = np.asarray(scs, dtype=np.float64)
+        n_b = arr.size
+        if n_b == 0:
+            qhat_by_branch[b] = 1.0
+        else:
+            rank = int(np.ceil((n_b + 1) * (1.0 - alpha)))
+            if rank > n_b:
+                qhat_by_branch[b] = 1.0
+            else:
+                qhat_by_branch[b] = float(np.sort(arr)[rank - 1])
+
+    thr_vec = np.array([qhat_by_branch[clean_branch[c]] for c in cls_list], dtype=np.float64)
+
+    # Precompute leaf-class sets per ontology node for minimum-cardinality ancestor closure
+    node_class_sets: dict[str, set[str]] = {
+        node: {c for lf in lfs for c in cl_to_classes.get(lf, ())} for node, lfs in desc_leaves.items()
+    }
+
+    sets: list[list[str]] = []
+    closed_sets: list[list[str]] = []
+    closed_nodes: list[str | None] = []
+    for i in range(Pq.shape[0]):
+        s_vec = _cof_nested_scores(Pq[i], cls_list, cls_to_cl, cl_to_classes, pruned_parents, desc_leaves)
+        cand = [cls_list[j] for j in range(len(cls_list)) if s_vec[j] <= thr_vec[j]]
+        sets.append(cand)
+        if not cand:
+            closed_sets.append([])
+            closed_nodes.append(None)
+        else:
+            cset = set(cand)
+            holders = [(len(ucs), node, ucs) for node, ucs in node_class_sets.items() if cset <= ucs]
+            if holders:
+                holders.sort(key=lambda x: (x[0], x[1]))
+                closed_nodes.append(holders[0][1])
+                closed_sets.append(sorted(holders[0][2]))
+            else:
+                closed_nodes.append(None)
+                closed_sets.append(sorted(cset))
+
+    sizes = np.array([len(s) for s in closed_sets], dtype=int)
+    out: dict[str, Any] = {
+        "status": "ok",
+        "sets": closed_sets,
+        "raw_sets": sets,
+        "closed_nodes": closed_nodes,
+        "set_size": sizes,
+        "qhat_by_branch": qhat_by_branch,
+        "summary": {
+            "mean_set_size": float(sizes.mean()) if sizes.size else float("nan"),
+            "singleton_rate": float((sizes == 1).mean()) if sizes.size else float("nan"),
+            "pct_ambiguous": float((sizes > 1).mean()) if sizes.size else float("nan"),
+            "pct_empty_novel": float((sizes == 0).mean()) if sizes.size else float("nan"),
+            "alpha": float(alpha),
+            "n_branches": int(len(qhat_by_branch)),
+        },
+        "donor_overlap_warning": False,
+        "overlapping_donors": [],
+    }
+
+    if donor_cal is not None and donor_query is not None:
+        dc = {str(d) for d in donor_cal}
+        dq = {str(d) for d in donor_query}
+        ov = sorted(dc & dq)
+        out["overlapping_donors"] = ov
+        out["donor_overlap_warning"] = bool(len(ov) > 0)
+
+    if y_query is not None:
+        yq = check_labels(y_query)
+        if len(yq) != len(closed_sets):
+            raise ValueError("y_query length must match proba_query rows")
+        cov_arr = np.array([yq[i] in closed_sets[i] for i in range(len(yq))], dtype=bool)
+        per_t = {
+            c: float(np.mean(cov_arr[yq == c])) for c in sorted(np.unique(yq))
+        }
+        out["coverage"] = float(cov_arr.mean()) if cov_arr.size else float("nan")
+        out["per_type_coverage"] = per_t
+        out["covgap"] = (
+            float(np.mean([abs(v - (1.0 - alpha)) for v in per_t.values()])) if per_t else float("nan")
+        )
+    return out

@@ -160,3 +160,5 @@ version accordingly. Tests: `pip install -e ".[spatial,dev]" && pytest`.
 ## License
 
 MIT.
+
+Maintained by [Paul Gueguen](https://p-gueguen.github.io/) (Functional Genomics Center Zurich, ETH / UZH).
